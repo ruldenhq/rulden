@@ -1,0 +1,54 @@
+schema_version: 1
+id: TASK-0029
+title: Document canonical ready_for_pr task board format
+status: proposed
+workflow: .forge/workflows/feature.yaml
+goal: >
+  Document and reinforce the canonical ready_for_pr task board format required
+  by the Forge completion command so future reviewed tasks can move through
+  implementation PR and completion PR flow without manual board recovery.
+in_scope:
+  - Document the exact ready_for_pr task board lines expected by complete-task.mjs.
+  - Update prompt templates so Reviewer and PR stages preserve the canonical ready_for_pr board format.
+  - Update prompt template documentation with the canonical ready_for_pr board requirement.
+  - Update operator script documentation with the completion precondition.
+  - Move the planned prompt generator follow-up from TASK-0029 to TASK-0030.
+out_of_scope:
+  - Building the prompt generator.
+  - Changing complete-task.mjs behavior.
+  - Changing validator tests.
+  - Changing operator script behavior.
+  - Changing GitHub Actions.
+  - Adding new CLI commands.
+allowed_files:
+  - .forge/tasks/TASK-0029.yaml
+  - .forge/artifacts/TASK-0029/plan-001.md
+  - .forge/artifacts/TASK-0029/build-report-001.md
+  - .forge/artifacts/TASK-0029/test-report-001.md
+  - .forge/artifacts/TASK-0029/review-report-001.md
+  - docs/TASKS.md
+  - .forge/prompts/reviewer.md
+  - .forge/prompts/implementation-pr.md
+  - .forge/prompts/completion-pr.md
+  - docs/PROMPT_TEMPLATES.md
+  - docs/OPERATOR_SCRIPTS.md
+protected_files: []
+acceptance_criteria:
+  - id: AC-001
+    description: Documentation states the exact canonical ready_for_pr Now line expected by complete-task.mjs.
+  - id: AC-002
+    description: Documentation states the exact canonical ready_for_pr Next line expected by complete-task.mjs.
+  - id: AC-003
+    description: Reviewer prompt tells the AI to set the canonical ready_for_pr task board format when accepting a task.
+  - id: AC-004
+    description: Implementation PR prompt explains that the implementation PR must preserve the ready_for_pr task board format on main.
+  - id: AC-005
+    description: Completion PR prompt explains that completion requires the canonical ready_for_pr task board format before running completion.
+  - id: AC-006
+    description: Operator script documentation mentions the completion precondition and expected board format.
+  - id: AC-007
+    description: Task board moves the prompt generator follow-up to TASK-0030.
+  - id: AC-008
+    description: Forge verify passes.
+required_checks:
+  - verify
