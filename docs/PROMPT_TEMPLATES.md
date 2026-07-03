@@ -1,0 +1,101 @@
+# Forge Prompt Templates
+
+Forge prompt templates standardize how an AI assistant participates in the Forge workflow.
+
+Location:
+
+    .forge/prompts/
+
+These templates do not replace task contracts, validator checks, artifacts, CI, or operator scripts. They make AI handoff more consistent.
+
+## Why this exists
+
+Without templates, every task requires manually repeating the same rules:
+
+- read the task contract
+- respect allowed_files
+- stay inside scope
+- create the correct artifact
+- run required checks
+- do not skip lifecycle stages
+- do not mark work completed early
+- stop before PR or merge actions
+
+## Recommended sequence
+
+1. planner.md
+2. builder.md
+3. tester.md
+4. reviewer.md
+5. implementation-pr.md
+6. completion-pr.md
+
+Use recovery.md only when branch, task, artifact, PR, CI, or working-tree state becomes inconsistent.
+
+## Template map
+
+| Stage | Template | Main output |
+| --- | --- | --- |
+| Plan | .forge/prompts/planner.md | plan-001.md |
+| Build | .forge/prompts/builder.md | implementation + build-report-001.md |
+| Test | .forge/prompts/tester.md | test-report-001.md |
+| Review | .forge/prompts/reviewer.md | review-report-001.md |
+| Recovery | .forge/prompts/recovery.md | diagnosis + minimal fix |
+| Implementation PR | .forge/prompts/implementation-pr.md | implementation PR guidance |
+| Completion PR | .forge/prompts/completion-pr.md | completion PR guidance |
+
+## How to use
+
+1. Open the relevant template.
+2. Copy it into ChatGPT, Codex, Cursor, or another assistant.
+3. Replace placeholders:
+   - {{TASK_ID}}
+   - {{TASK_TITLE}}
+   - {{REPO_PATH}}
+   - {{BRANCH_NAME}}
+   - {{PR_NUMBER}}
+4. Add current terminal output or file snippets.
+5. Ask for the next exact command.
+6. Run locally and paste output back.
+
+## Boundaries
+
+Do not use templates to bypass Forge.
+
+Do not:
+
+- implement before planning
+- test without build evidence
+- review without test evidence
+- open PR before reviewer ACCEPT
+- complete task in implementation PR
+- skip completion PR
+- modify files outside allowed_files
+- invent schema keys or artifact outcomes
+
+## Operator scripts
+
+Prompt templates guide reasoning. Operator scripts execute repeated local PR operations.
+
+Use:
+
+    bash scripts/operator/create-implementation-pr.sh TASK-XXXX "TASK-XXXX: Title" task/TASK-XXXX-branch-name
+    bash scripts/operator/check-pr.sh PR_NUMBER
+    bash scripts/operator/merge-implementation-pr.sh PR_NUMBER TASK-XXXX task/TASK-XXXX-branch-name
+    bash scripts/operator/create-completion-pr.sh TASK-XXXX
+    bash scripts/operator/check-completion-pr.sh PR_NUMBER
+    bash scripts/operator/merge-completion-pr.sh PR_NUMBER TASK-XXXX chore/complete-TASK-XXXX
+    bash scripts/operator/post-task-check.sh TASK-XXXX
+
+## Out of scope
+
+This documentation task does not add:
+
+- prompt generator
+- CLI command
+- validator changes
+- operator script changes
+- OpenAI API integration
+- autonomous agent execution
+
+Prompt generation can be added as a separate task.

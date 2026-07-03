@@ -1,0 +1,68 @@
+schema_version: 1
+id: TASK-0028
+title: Add role prompt templates for Forge workflow
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+goal: >
+  Add reusable role prompt templates for the Forge workflow so Planner,
+  Builder, Tester, Reviewer, Recovery, Implementation PR, and Completion PR
+  work can be performed with standardized copy-ready prompts instead of
+  ad-hoc ChatGPT instructions.
+in_scope:
+  - Add a documented .forge/prompts directory.
+  - Add prompt templates for Planner, Builder, Tester, Reviewer, Recovery, Implementation PR, and Completion PR roles.
+  - Add user-facing documentation explaining when and how to use the templates.
+  - Ensure templates describe task contracts, allowed files, required artifacts, role expectations, checks, and Forge lifecycle boundaries.
+  - Ensure the templates stay generic enough to be reused across Forge-based projects.
+out_of_scope:
+  - Building a prompt generator command.
+  - Adding a new CLI command.
+  - Changing Forge validator behavior.
+  - Changing operator PR scripts.
+  - Creating prompts for project-specific application development outside Forge.
+allowed_files:
+  - .forge/tasks/TASK-0028.yaml
+  - .forge/artifacts/TASK-0028/plan-001.md
+  - .forge/artifacts/TASK-0028/build-report-001.md
+  - .forge/artifacts/TASK-0028/test-report-001.md
+  - .forge/artifacts/TASK-0028/review-report-001.md
+  - docs/TASKS.md
+  - .forge/prompts/README.md
+  - .forge/prompts/planner.md
+  - .forge/prompts/builder.md
+  - .forge/prompts/tester.md
+  - .forge/prompts/reviewer.md
+  - .forge/prompts/recovery.md
+  - .forge/prompts/implementation-pr.md
+  - .forge/prompts/completion-pr.md
+  - docs/PROMPT_TEMPLATES.md
+protected_files: []
+acceptance_criteria:
+  - id: AC-001
+    description: Prompt directory exists at .forge/prompts.
+  - id: AC-002
+    description: Planner prompt template exists and explains planning expectations.
+  - id: AC-003
+    description: Builder prompt template exists and explains implementation expectations.
+  - id: AC-004
+    description: Tester prompt template exists and explains testing expectations.
+  - id: AC-005
+    description: Reviewer prompt template exists and explains review expectations.
+  - id: AC-006
+    description: Recovery prompt template exists and explains safe recovery expectations.
+  - id: AC-007
+    description: Implementation PR prompt template exists and explains implementation PR expectations.
+  - id: AC-008
+    description: Completion PR prompt template exists and explains completion PR expectations.
+  - id: AC-009
+    description: Documentation explains how to use the prompt templates in the Forge workflow.
+  - id: AC-010
+    description: Templates mention task contracts, allowed files, required artifacts, checks, and role expectations.
+  - id: AC-011
+    description: Templates warn users not to bypass the Forge lifecycle.
+  - id: AC-012
+    description: Templates avoid unnecessary project-specific hardcoding.
+  - id: AC-013
+    description: Forge verify passes.
+required_checks:
+  - verify
