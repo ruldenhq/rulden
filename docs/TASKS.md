@@ -2,15 +2,15 @@
 
 ## Now
 
-- [ ] No active task.
+- [ ] TASK-0030 — Add prompt generator for Forge roles.
 
 ## Next
 
-- [ ] Define the next task.
+- [ ] Plan TASK-0030.
 
 ## Later
 
-- [ ] TASK-0030 — Add prompt generator for Forge roles.
+- [ ] No later tasks.
 
 ## Completed
 

@@ -1,0 +1,59 @@
+schema_version: 1
+id: TASK-0030
+title: Add prompt generator for Forge roles
+status: proposed
+workflow: .forge/workflows/feature.yaml
+goal: >
+  Add a local prompt generator that renders reusable Forge role prompt templates
+  with task-specific values, reducing manual copy/paste while keeping the
+  existing Forge lifecycle, artifacts, validator, and operator flow intact.
+in_scope:
+  - Add a local operator script for rendering Forge role prompt templates.
+  - Support Planner, Builder, Tester, Reviewer, Recovery, Implementation PR, and Completion PR roles.
+  - Read task title from the selected task contract when available.
+  - Substitute common placeholders such as TASK_ID, TASK_TITLE, REPO_PATH, BRANCH_NAME, and PR_NUMBER.
+  - Print copy-ready prompts to stdout without modifying repository files.
+  - Document usage examples and supported roles.
+  - Keep the generator shell-based and dependency-light.
+out_of_scope:
+  - No OpenAI API integration.
+  - No autonomous agent runner.
+  - No changes to validator behavior.
+  - No changes to GitHub Actions.
+  - No npm package publishing.
+  - No replacement of existing prompt templates.
+  - No automatic PR creation or merge from the prompt generator.
+allowed_files:
+  - .forge/tasks/TASK-0030.yaml
+  - .forge/artifacts/TASK-0030/plan-001.md
+  - .forge/artifacts/TASK-0030/build-report-001.md
+  - .forge/artifacts/TASK-0030/test-report-001.md
+  - .forge/artifacts/TASK-0030/review-report-001.md
+  - docs/TASKS.md
+  - scripts/operator/prompt.sh
+  - docs/PROMPT_TEMPLATES.md
+  - docs/OPERATOR_SCRIPTS.md
+protected_files: []
+acceptance_criteria:
+  - id: AC-001
+    description: A local prompt generator script exists at scripts/operator/prompt.sh.
+  - id: AC-002
+    description: The generator supports planner, builder, tester, reviewer, recovery, implementation-pr, and completion-pr roles.
+  - id: AC-003
+    description: The generator renders an existing template from .forge/prompts without modifying repository files.
+  - id: AC-004
+    description: The generator substitutes TASK_ID, TASK_TITLE, REPO_PATH, and BRANCH_NAME placeholders.
+  - id: AC-005
+    description: The generator supports an optional PR_NUMBER value for PR-related templates.
+  - id: AC-006
+    description: The generator fails clearly for unknown roles, missing templates, or invalid task IDs.
+  - id: AC-007
+    description: Documentation explains usage, arguments, examples, and supported roles.
+  - id: AC-008
+    description: The generator does not create PRs, merge branches, call AI APIs, or modify task state.
+  - id: AC-009
+    description: Shell syntax check passes for scripts/operator/prompt.sh.
+  - id: AC-010
+    description: Forge verify passes.
+required_checks:
+  - verify
