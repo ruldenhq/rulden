@@ -2,15 +2,15 @@
 
 ## Now
 
-- [ ] No active task.
+- [ ] `TASK-0029` — Document canonical ready_for_pr task board format (`ready_for_pr`).
 
 ## Next
 
-- [ ] Define the next task.
+- [ ] Prepare PR for `TASK-0029`.
 
 ## Later
 
-- [ ] TASK-0029 — Add prompt generator for Forge roles.
+- [ ] TASK-0030 — Add prompt generator for Forge roles.
 
 ## Completed
 

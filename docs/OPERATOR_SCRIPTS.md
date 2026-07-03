@@ -96,3 +96,25 @@ Then run:
 and recover by completing the missing artifact or commit for that stage.
 
 Prefer fixing the actual state instead of resetting unless you understand exactly what changed.
+
+## Completion Precondition: Canonical ready_for_pr Board Format
+
+Before running:
+
+    bash scripts/operator/create-completion-pr.sh TASK-XXXX
+
+the task must already be merged to `main` and `docs/TASKS.md` must show the canonical `ready_for_pr` board format expected by `complete-task.mjs`.
+
+Expected `Now` line:
+
+    - [ ] `TASK-XXXX` — Task title (`ready_for_pr`).
+
+Expected `Next` line:
+
+    - [ ] Prepare PR for `TASK-XXXX`.
+
+If the board says something similar but different, for example `Create implementation PR for TASK-XXXX`, the completion command can fail with:
+
+    docs/TASKS.md does not show TASK-XXXX as the active ready_for_pr task.
+
+Recovery should be minimal: correct the board format, verify, then rerun the completion flow. Do not mark the task completed manually unless you are intentionally performing a controlled recovery.

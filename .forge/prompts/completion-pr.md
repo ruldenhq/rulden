@@ -44,3 +44,19 @@ Final check:
 - task status is completed
 - task board has no active task
 - Forge verify passes
+
+## Completion Precondition: Canonical Board Format
+
+Before running completion commands, confirm that `main` still shows the task in the canonical `ready_for_pr` task board format:
+
+    ## Now
+
+    - [ ] `{{TASK_ID}}` — {{TASK_TITLE}} (`ready_for_pr`).
+
+    ## Next
+
+    - [ ] Prepare PR for `{{TASK_ID}}`.
+
+`complete-task.mjs` expects these lines. If the board uses different wording, completion can fail even when the implementation PR, artifacts, and checks are correct.
+
+If the board format is wrong, stop and recover the board state before creating the completion PR.
