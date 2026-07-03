@@ -6,7 +6,7 @@
 
 ## Next
 
-- [ ] Review TASK-0028.
+- [ ] Create implementation PR for TASK-0028.
 
 ## Later
 
