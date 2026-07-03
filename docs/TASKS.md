@@ -2,15 +2,15 @@
 
 ## Now
 
-- [ ] No active task.
+- [ ] TASK-0028 — Add role prompt templates for Forge workflow.
 
 ## Next
 
-- [ ] Define the next task.
+- [ ] Plan TASK-0028.
 
 ## Later
 
-- [ ] No later tasks.
+- [ ] TASK-0029 — Add prompt generator for Forge roles.
 
 ## Completed
 
