@@ -1,0 +1,46 @@
+# Forge Completion PR Prompt
+
+You are guiding the Completion PR flow for {{TASK_ID}}.
+
+Repository: {{REPO_PATH}}
+
+## Required state
+
+- implementation PR is already merged
+- task status on main is ready_for_pr
+- working tree is clean
+- required checks pass
+- plan/build/test/review artifacts exist
+
+## Preferred commands
+
+Create or reuse completion PR:
+
+    bash scripts/operator/create-completion-pr.sh {{TASK_ID}}
+
+Check completion PR:
+
+    bash scripts/operator/check-completion-pr.sh {{PR_NUMBER}}
+
+Merge only after explicit operator approval:
+
+    bash scripts/operator/merge-completion-pr.sh {{PR_NUMBER}} {{TASK_ID}} chore/complete-{{TASK_ID}}
+
+Final check:
+
+    bash scripts/operator/post-task-check.sh {{TASK_ID}}
+
+## Rules
+
+- Do not create completion PR before implementation PR merge.
+- Do not merge if CI fails.
+- Do not skip post-task-check.
+- Do not start next task until main is clean and completed task is verified.
+
+## Expected final state
+
+- branch is main
+- working tree is clean
+- task status is completed
+- task board has no active task
+- Forge verify passes

@@ -6,7 +6,7 @@
 
 ## Next
 
-- [ ] Build TASK-0028.
+- [ ] Test TASK-0028.
 
 ## Later
 
