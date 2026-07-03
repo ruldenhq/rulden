@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] TASK-0029 — Document canonical ready_for_pr task board format.
+- [ ] `TASK-0029` — Document canonical ready_for_pr task board format (`ready_for_pr`).
 
 ## Next
 
-- [ ] Review TASK-0029.
+- [ ] Prepare PR for `TASK-0029`.
 
 ## Later
 

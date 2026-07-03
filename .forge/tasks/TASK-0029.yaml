@@ -1,7 +1,7 @@
 schema_version: 1
 id: TASK-0029
 title: Document canonical ready_for_pr task board format
-status: in_progress
+status: ready_for_pr
 workflow: .forge/workflows/feature.yaml
 goal: >
   Document and reinforce the canonical ready_for_pr task board format required
