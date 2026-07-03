@@ -99,3 +99,33 @@ This documentation task does not add:
 - autonomous agent execution
 
 Prompt generation can be added as a separate task.
+
+## Canonical ready_for_pr Board Format
+
+Forge completion uses `complete-task.mjs`, and that command expects a strict task board format before it can mark a task completed.
+
+Before completion, `docs/TASKS.md` must contain this canonical `Now` line:
+
+    - [ ] `TASK-XXXX` — Task title (`ready_for_pr`).
+
+It must also contain this canonical `Next` line:
+
+    - [ ] Prepare PR for `TASK-XXXX`.
+
+Example:
+
+    ## Now
+
+    - [ ] `TASK-0029` — Document canonical ready_for_pr task board format (`ready_for_pr`).
+
+    ## Next
+
+    - [ ] Prepare PR for `TASK-0029`.
+
+Do not replace this with similar but different wording such as:
+
+    - [ ] Create implementation PR for TASK-0029.
+
+That wording may be understandable to a human, but it is not the format expected by the completion command.
+
+The Reviewer prompt is responsible for setting this canonical format when it accepts a task. The Implementation PR prompt must preserve it on `main`. The Completion PR prompt must verify it before running completion.

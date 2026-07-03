@@ -51,3 +51,21 @@ Do not use ACCEPTED.
 - Run required checks.
 - Show changed files and verification result.
 - Stop before PR creation.
+
+## Canonical ready_for_pr Board Format
+
+When review outcome is `ACCEPT`, set the task contract status to `ready_for_pr` and update `docs/TASKS.md` to the canonical board format expected by `complete-task.mjs`.
+
+Use this exact pattern:
+
+    ## Now
+
+    - [ ] `{{TASK_ID}}` — {{TASK_TITLE}} (`ready_for_pr`).
+
+    ## Next
+
+    - [ ] Prepare PR for `{{TASK_ID}}`.
+
+Do not replace this with informal wording such as "Create implementation PR for TASK-XXXX".
+
+The implementation PR must preserve this board format on `main` so the later completion PR flow can run without manual recovery.

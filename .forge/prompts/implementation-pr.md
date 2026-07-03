@@ -42,3 +42,19 @@ Merge only after explicit operator approval:
 - task remains ready_for_pr on main
 - Forge verify passes
 - next step is completion PR
+
+## Canonical ready_for_pr Board Requirement
+
+Before creating the implementation PR, confirm `docs/TASKS.md` uses the canonical `ready_for_pr` board format expected by `complete-task.mjs`:
+
+    ## Now
+
+    - [ ] `{{TASK_ID}}` — {{TASK_TITLE}} (`ready_for_pr`).
+
+    ## Next
+
+    - [ ] Prepare PR for `{{TASK_ID}}`.
+
+The implementation PR must merge the task work while preserving this `ready_for_pr` state on `main`.
+
+Do not complete the task in the implementation PR. Completion belongs to the separate completion PR.
