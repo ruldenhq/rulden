@@ -6,7 +6,7 @@
 
 ## Next
 
-- [ ] Plan TASK-0028.
+- [ ] Build TASK-0028.
 
 ## Later
 
