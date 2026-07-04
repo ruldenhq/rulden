@@ -6,7 +6,7 @@
 
 ## Next
 
-- [ ] Test TASK-0031.
+- [ ] Review TASK-0031.
 
 ## Later
 
