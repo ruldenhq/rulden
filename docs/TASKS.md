@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] No active task.
+- [ ] TASK-0035 — Release Forge v0.3.0.
 
 ## Next
 
-- [ ] Define the next task.
+- [ ] Plan TASK-0035.
 
 ## Later
 
