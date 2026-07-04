@@ -166,3 +166,37 @@ It substitutes:
 The generator does not modify repository files, create PRs, merge PRs, call AI APIs, or change Forge task state.
 
 Use it to reduce manual copy/paste, not to bypass the Forge lifecycle.
+
+## Prompt generator UX
+
+`bash scripts/operator/prompt.sh --help` prints usage, supported roles, active-task behavior, and examples.
+
+`bash scripts/operator/prompt.sh --list` prints the supported roles:
+
+    planner
+    builder
+    tester
+    reviewer
+    recovery
+    implementation-pr
+    completion-pr
+
+Explicit usage remains supported:
+
+    bash scripts/operator/prompt.sh builder TASK-0032
+    bash scripts/operator/prompt.sh reviewer TASK-0032
+    bash scripts/operator/prompt.sh implementation-pr TASK-0032 66
+    bash scripts/operator/prompt.sh completion-pr TASK-0032 67
+
+When `docs/TASKS.md` has exactly one active task in the `## Now` section, the task id can be omitted:
+
+    bash scripts/operator/prompt.sh builder
+    bash scripts/operator/prompt.sh tester
+    bash scripts/operator/prompt.sh reviewer
+
+For PR roles, the task id can also be omitted while keeping the PR number:
+
+    bash scripts/operator/prompt.sh implementation-pr 66
+    bash scripts/operator/prompt.sh completion-pr 67
+
+If there is no active task or the active task board is ambiguous, pass the task id explicitly.
