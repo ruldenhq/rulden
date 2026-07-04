@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] No active task.
+- [ ] TASK-0031 — Add automated tests for prompt generator.
 
 ## Next
 
-- [ ] Define the next task.
+- [ ] Plan TASK-0031.
 
 ## Later
 
