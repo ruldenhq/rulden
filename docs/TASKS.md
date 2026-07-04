@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] No active task.
+- [ ] TASK-0032 — Improve prompt generator UX.
 
 ## Next
 
-- [ ] Define the next task.
+- [ ] Plan TASK-0032.
 
 ## Later
 
