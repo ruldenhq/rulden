@@ -129,3 +129,40 @@ Do not replace this with similar but different wording such as:
 That wording may be understandable to a human, but it is not the format expected by the completion command.
 
 The Reviewer prompt is responsible for setting this canonical format when it accepts a task. The Implementation PR prompt must preserve it on `main`. The Completion PR prompt must verify it before running completion.
+
+## Prompt Generator
+
+Use the local prompt generator to render a role template with task-specific values:
+
+    bash scripts/operator/prompt.sh ROLE TASK_ID [PR_NUMBER]
+
+Supported roles:
+
+- `planner`
+- `builder`
+- `tester`
+- `reviewer`
+- `recovery`
+- `implementation-pr`
+- `completion-pr`
+
+Examples:
+
+    bash scripts/operator/prompt.sh planner TASK-0030
+    bash scripts/operator/prompt.sh builder TASK-0030
+    bash scripts/operator/prompt.sh implementation-pr TASK-0030 62
+    bash scripts/operator/prompt.sh completion-pr TASK-0030 63
+
+The generator reads templates from `.forge/prompts/` and prints the rendered prompt to stdout.
+
+It substitutes:
+
+- `{{TASK_ID}}`
+- `{{TASK_TITLE}}`
+- `{{REPO_PATH}}`
+- `{{BRANCH_NAME}}`
+- `{{PR_NUMBER}}`
+
+The generator does not modify repository files, create PRs, merge PRs, call AI APIs, or change Forge task state.
+
+Use it to reduce manual copy/paste, not to bypass the Forge lifecycle.
