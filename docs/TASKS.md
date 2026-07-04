@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] TASK-0035 — Release Forge v0.3.0.
+- [ ] `TASK-0035` — Release Forge v0.3.0 (`ready_for_pr`).
 
 ## Next
 
-- [ ] Review TASK-0035.
+- [ ] Prepare PR for `TASK-0035`.
 
 ## Later
 
