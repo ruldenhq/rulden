@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 const currentFile = fileURLToPath(import.meta.url);
 const srcDir = path.dirname(currentFile);
 const packageRoot = path.resolve(srcDir, "..");
+const repoRoot = path.resolve(packageRoot, "../..");
 
 const scriptByCommand = {
   status: "status.mjs",
@@ -44,6 +45,9 @@ export function renderHelp() {
     "  forge task stage -- --id TASK-XXXX --stage planner",
     "  forge task complete -- --id TASK-XXXX",
     "  forge artifact new -- --id TASK-XXXX --type plan",
+    "  forge prompt ROLE [TASK_ID] [PR_NUMBER]",
+    "  forge prompt --help",
+    "  forge prompt --list",
     "",
     "Notes:",
     "  Existing pnpm scripts remain supported.",
@@ -74,6 +78,19 @@ export function resolveCommand(rawArgs) {
       kind: "package-script",
       command: "pnpm",
       args: ["run", "verify", ...stripSeparator([subcommand, ...rest].filter((value) => value !== undefined))],
+    };
+  }
+
+  if (command === "prompt") {
+    const promptArgs = stripSeparator([subcommand, ...rest].filter((value) => value !== undefined));
+
+    if (promptArgs[0] === "help") {
+      promptArgs[0] = "--help";
+    }
+
+    return {
+      kind: "prompt-script",
+      args: promptArgs,
     };
   }
 
@@ -164,6 +181,14 @@ export async function runResolvedCommand(resolved) {
     const scriptPath = path.join(srcDir, resolved.script);
 
     return spawnCommand(process.execPath, [scriptPath, ...resolved.args]);
+  }
+
+  if (resolved.kind === "prompt-script") {
+    const scriptPath = path.join(repoRoot, "scripts", "operator", "prompt.sh");
+
+    return spawnCommand("bash", [scriptPath, ...resolved.args], {
+      cwd: repoRoot,
+    });
   }
 
   if (resolved.kind === "package-script") {

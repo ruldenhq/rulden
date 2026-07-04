@@ -178,3 +178,34 @@ Active-task shorthand:
 Active-task shorthand reads the active task from the `## Now` section in `docs/TASKS.md`. It is intentionally conservative: if there is no active task or the board is ambiguous, the script fails and asks for an explicit task id.
 
 The prompt generator prints to stdout only. It does not create PRs, merge branches, call AI APIs, or mutate repository state.
+
+<!-- TASK-0033-FORGE-PROMPT-CLI:START -->
+## Forge prompt CLI command
+
+Use the Forge CLI prompt command as the preferred operator interface:
+
+    forge prompt builder
+    forge prompt tester
+    forge prompt reviewer
+    forge prompt implementation-pr 68
+    forge prompt completion-pr 69
+
+From the repository, the same command can be run through pnpm exec:
+
+    pnpm -C tools/forge-validator exec forge prompt builder
+    pnpm -C tools/forge-validator exec forge prompt implementation-pr 68
+
+Help and role discovery:
+
+    forge prompt --help
+    forge prompt --list
+
+The command is read-only. It renders prompt text only.
+
+It does not create PRs, merge branches, call AI APIs, complete tasks, or mutate repository state.
+
+Lower-level fallback:
+
+    bash scripts/operator/prompt.sh builder
+    bash scripts/operator/prompt.sh implementation-pr 68
+<!-- TASK-0033-FORGE-PROMPT-CLI:END -->
