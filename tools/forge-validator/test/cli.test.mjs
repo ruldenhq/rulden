@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -27,6 +28,42 @@ function gitStatus(cwd = repoRoot) {
   assert.equal(result.status, 0, result.stderr);
 
   return result.stdout;
+}
+
+function withActiveTaskBoard(fn) {
+  const boardPath = path.join(repoRoot, "docs", "TASKS.md");
+  const original = readFileSync(boardPath, "utf8");
+
+  const marker = "## Completed";
+  assert.ok(original.includes(marker), "docs/TASKS.md must include Completed section");
+
+  const completed = original.slice(original.indexOf(marker));
+
+  const activeBoard = [
+    "# Tasks",
+    "",
+    "## Now",
+    "",
+    "- [ ] `TASK-0033` — Add Forge prompt CLI command (`ready_for_pr`).",
+    "",
+    "## Next",
+    "",
+    "- [ ] Prepare PR for `TASK-0033`.",
+    "",
+    "## Later",
+    "",
+    "- [ ] No later tasks.",
+    "",
+    completed,
+  ].join("\n");
+
+  writeFileSync(boardPath, activeBoard);
+
+  try {
+    return fn();
+  } finally {
+    writeFileSync(boardPath, original);
+  }
 }
 
 test("renderHelp includes the concise Forge commands", () => {
@@ -197,23 +234,27 @@ test("forge prompt reports delegated failures", () => {
 
 
 test("forge prompt resolves active task shorthand without mutating the working tree", () => {
-  const before = gitStatus();
+  withActiveTaskBoard(() => {
+    const before = gitStatus();
 
-  const result = runCli(["prompt", "builder"]);
+    const result = runCli(["prompt", "builder"]);
 
-  const after = gitStatus();
+    const after = gitStatus();
 
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /TASK-0033/);
-  assert.equal(result.stderr, "");
-  assert.equal(after, before, "forge prompt active-task shorthand must not modify repository state");
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /TASK-0033/);
+    assert.equal(result.stderr, "");
+    assert.equal(after, before, "forge prompt active-task shorthand must not modify repository state");
+  });
 });
 
 test("forge prompt forwards active-task PR shorthand arguments", () => {
-  const result = runCli(["prompt", "implementation-pr", "68"]);
+  withActiveTaskBoard(() => {
+    const result = runCli(["prompt", "implementation-pr", "68"]);
 
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /TASK-0033/);
-  assert.match(result.stdout, /68/);
-  assert.equal(result.stderr, "");
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /TASK-0033/);
+    assert.match(result.stdout, /68/);
+    assert.equal(result.stderr, "");
+  });
 });
