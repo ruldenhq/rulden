@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] No active task.
+- [ ] TASK-0033 — Add Forge prompt CLI command.
 
 ## Next
 
-- [ ] Define the next task.
+- [ ] Plan TASK-0033.
 
 ## Later
 

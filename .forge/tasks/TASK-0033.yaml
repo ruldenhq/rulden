@@ -1,0 +1,71 @@
+schema_version: 1
+id: TASK-0033
+title: Add Forge prompt CLI command
+status: proposed
+workflow: .forge/workflows/feature.yaml
+goal: Add a first-class Forge CLI prompt command that delegates to the existing operator prompt generator, so operators can render role prompts through the normal Forge command surface instead of calling scripts/operator/prompt.sh directly.
+in_scope:
+  - Add a CLI command path for prompt rendering, such as `forge prompt ROLE [TASK_ID] [PR_NUMBER]`.
+  - Preserve the existing `scripts/operator/prompt.sh` behavior as the source of truth.
+  - Delegate to the existing prompt generator rather than duplicating prompt rendering logic.
+  - Support explicit task usage through the CLI.
+  - Support active-task shorthand through the CLI.
+  - Support PR-number shorthand for PR roles through the CLI.
+  - Support help/list behavior through the CLI where appropriate.
+  - Add automated tests for the new CLI command.
+  - Update operator documentation with the preferred CLI usage.
+  - Keep the existing bash script documented as a lower-level fallback.
+out_of_scope:
+  - Do not add new prompt roles.
+  - Do not rewrite prompt template content.
+  - Do not replace scripts/operator/prompt.sh.
+  - Do not call AI APIs.
+  - Do not create autonomous agent execution.
+  - Do not create, merge, or close PRs from the prompt command.
+  - Do not change Forge lifecycle semantics.
+  - Do not create release notes.
+allowed_files:
+  - .forge/tasks/TASK-0033.yaml
+  - .forge/artifacts/TASK-0033/plan-001.md
+  - .forge/artifacts/TASK-0033/build-report-001.md
+  - .forge/artifacts/TASK-0033/test-report-001.md
+  - .forge/artifacts/TASK-0033/review-report-001.md
+  - docs/TASKS.md
+  - docs/PROMPT_TEMPLATES.md
+  - docs/OPERATOR_SCRIPTS.md
+  - tools/forge-validator/src/cli.mjs
+  - tools/forge-validator/test/cli.test.mjs
+protected_files:
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - .forge/roles/recovery.md
+acceptance_criteria:
+  - id: AC-001
+    description: Forge CLI supports `prompt ROLE [TASK_ID] [PR_NUMBER]`.
+  - id: AC-002
+    description: CLI prompt command delegates to `scripts/operator/prompt.sh` instead of duplicating prompt rendering logic.
+  - id: AC-003
+    description: CLI explicit usage renders the same task prompt behavior as the existing script.
+  - id: AC-004
+    description: CLI active-task shorthand works when TASK_ID is omitted.
+  - id: AC-005
+    description: CLI PR-number shorthand works for implementation/completion PR prompt roles.
+  - id: AC-006
+    description: CLI help/list behavior for prompt usage is discoverable.
+  - id: AC-007
+    description: CLI prompt command fails clearly when the delegated prompt generator fails.
+  - id: AC-008
+    description: Existing script usage remains backward compatible.
+  - id: AC-009
+    description: Automated CLI tests cover prompt command success and failure behavior.
+  - id: AC-010
+    description: Documentation explains preferred CLI usage and lower-level script fallback.
+  - id: AC-011
+    description: Prompt rendering through the CLI does not mutate repository state.
+  - id: AC-012
+    description: Forge verification passes.
+required_checks:
+  - verify
