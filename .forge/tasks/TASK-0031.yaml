@@ -1,7 +1,7 @@
 schema_version: 1
 id: TASK-0031
 title: Add automated tests for prompt generator
-status: proposed
+status: approved
 workflow: .forge/workflows/feature.yaml
 goal: >
   Add permanent automated tests for scripts/operator/prompt.sh so the prompt
