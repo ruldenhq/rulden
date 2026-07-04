@@ -1,7 +1,7 @@
 schema_version: 1
 id: TASK-0030
 title: Add prompt generator for Forge roles
-status: in_progress
+status: ready_for_pr
 workflow: .forge/workflows/feature.yaml
 goal: >
   Add a local prompt generator that renders reusable Forge role prompt templates

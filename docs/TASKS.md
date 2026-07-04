@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] TASK-0030 — Add prompt generator for Forge roles.
+- [ ] `TASK-0030` — Add prompt generator for Forge roles (`ready_for_pr`).
 
 ## Next
 
-- [ ] Review TASK-0030.
+- [ ] Prepare PR for `TASK-0030`.
 
 ## Later
 
