@@ -145,3 +145,36 @@ Supported roles:
 - `completion-pr`
 
 The helper prints to stdout only. It does not modify files, create PRs, merge PRs, call AI APIs, or change task state.
+
+## Prompt generator UX
+
+Use the prompt generator to render Forge role prompts from local templates.
+
+Help and role discovery:
+
+    bash scripts/operator/prompt.sh --help
+    bash scripts/operator/prompt.sh -h
+    bash scripts/operator/prompt.sh --list
+
+Explicit task usage:
+
+    bash scripts/operator/prompt.sh planner TASK-0032
+    bash scripts/operator/prompt.sh builder TASK-0032
+    bash scripts/operator/prompt.sh tester TASK-0032
+    bash scripts/operator/prompt.sh reviewer TASK-0032
+    bash scripts/operator/prompt.sh recovery TASK-0032
+
+PR prompt usage:
+
+    bash scripts/operator/prompt.sh implementation-pr TASK-0032 66
+    bash scripts/operator/prompt.sh completion-pr TASK-0032 67
+
+Active-task shorthand:
+
+    bash scripts/operator/prompt.sh builder
+    bash scripts/operator/prompt.sh tester
+    baspts/operator/prompt.sh reviewer
+
+Active-task shorthand reads the active task from the `## Now` section in `docs/TASKS.md`. It is intentionally conservative: if there is no active task or the board is ambiguous, the script fails and asks for an explicit task id.
+
+The prompt generator prints to stdout only. It does not create PRs, merge branches, call AI APIs, or mutate repository state.

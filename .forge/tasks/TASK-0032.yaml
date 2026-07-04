@@ -1,0 +1,67 @@
+schema_version: 1
+id: TASK-0032
+title: Improve prompt generator UX
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+goal: >
+  Improve scripts/operator/prompt.sh so it is easier to use during normal Forge
+  operation by adding help/list commands and active-task auto-detection while
+  preserving the existing rendering contract.
+in_scope:
+  - Add a clear help output for scripts/operator/prompt.sh.
+  - Add a role listing mode for supported prompt roles.
+  - Allow rendering a role without explicitly passing TASK_ID when docs/TASKS.md has one active task.
+  - Keep the existing explicit ROLE TASK_ID [PR_NUMBER] usage working.
+  - Keep optional PR_NUMBER substitution working.
+  - Add clear failure behavior when no TASK_ID is provided and no active task exists.
+  - Add clear failure behavior when no TASK_ID is provided and the active task board cannot be parsed.
+  - Update automated prompt generator tests to cover the new UX behavior.
+  - Update operator documentation with new usage examples.
+out_of_scope:
+  - No new prompt template roles.
+  - No changes to prompt template wording unless required by the UX change.
+  - No autonomous agent runner.
+  - No OpenAI API integration.
+  - No GitHub API integration.
+  - No PR creation or merge behavior changes.
+  - No changes to Forge task lifecycle semantics.
+  - No release notes.
+allowed_files:
+  - .forge/tasks/TASK-0032.yaml
+  - .forge/artifacts/TASK-0032/plan-001.md
+  - .forge/artifacts/TASK-0032/build-report-001.md
+  - .forge/artifacts/TASK-0032/test-report-001.md
+  - .forge/artifacts/TASK-0032/review-report-001.md
+  - docs/TASKS.md
+  - scripts/operator/prompt.sh
+  - docs/PROMPT_TEMPLATES.md
+  - docs/OPERATOR_SCRIPTS.md
+  - tools/forge-validator/test/prompt-generator.test.mjs
+protected_files: []
+acceptance_criteria:
+  - id: AC-001
+    description: scripts/operator/prompt.sh supports a help mode.
+  - id: AC-002
+    description: scripts/operator/prompt.sh supports a role listing mode.
+  - id: AC-003
+    description: Existing explicit usage ROLE TASK_ID [PR_NUMBER] keeps working.
+  - id: AC-004
+    description: ROLE without TASK_ID uses the active task from docs/TASKS.md when exactly one active task exists.
+  - id: AC-005
+    description: ROLE without TASK_ID fails clearly when there is no active task.
+  - id: AC-006
+    description: ROLE without TASK_ID fails clearly when the active task board cannot be parsed.
+  - id: AC-007
+    description: Optional PR_NUMBER substitution keeps working.
+  - id: AC-008
+    description: Unknown roles and invalid task IDs still fail clearly.
+  - id: AC-009
+    description: Automated prompt generator tests cover the new UX behavior.
+  - id: AC-010
+    description: Operator documentation explains the new help, list, explicit, and active-task usage.
+  - id: AC-011
+    description: Rendering prompts still does not modify repository state.
+  - id: AC-012
+    description: Forge verify passes.
+required_checks:
+  - verify
