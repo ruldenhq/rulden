@@ -56,7 +56,7 @@ function currentBranch(cwd = repoRoot) {
 
   assert.equal(result.status, 0, result.stderr);
 
-  return result.stdout.trim() || 'BRANCH_NAME';
+  return result.stdout.trim() || process.env.GITHUB_HEAD_REF || process.env.GITHUB_REF_NAME || '';
 }
 
 function escapedRegExp(value) {
@@ -190,7 +190,10 @@ test('prompt generator renders every supported role explicitly without mutating 
   assert.match(combined, /TASK-0030/);
   assert.match(combined, escapedRegExp(explicitTaskTitle));
   assert.match(combined, escapedRegExp(repoRoot));
-  assert.match(combined, escapedRegExp(branchName));
+  if (branchName) {
+    assert.match(combined, escapedRegExp(branchName));
+  }
+
   assert.match(combined, escapedRegExp(prNumber));
 
   for (const placeholder of [

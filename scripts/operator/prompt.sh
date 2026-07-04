@@ -188,6 +188,10 @@ render_template() {
   local branch_name
   branch_name="$(git -C "$root" branch --show-current 2>/dev/null || true)"
 
+  if [ -z "$branch_name" ]; then
+    branch_name="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-}}"
+  fi
+
   export TASK_ID="$task_id"
   export TASK_TITLE="$task_title"
   export REPO_PATH="$root"
