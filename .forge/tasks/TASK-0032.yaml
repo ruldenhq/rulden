@@ -1,7 +1,7 @@
 schema_version: 1
 id: TASK-0032
 title: Improve prompt generator UX
-status: proposed
+status: approved
 workflow: .forge/workflows/feature.yaml
 goal: >
   Improve scripts/operator/prompt.sh so it is easier to use during normal Forge
