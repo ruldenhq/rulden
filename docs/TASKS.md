@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0034` — Prepare Forge v0.3.0 release notes (`ready_for_pr`).
+- [ ] No active task.
 
 ## Next
 
-- [ ] Prepare PR for `TASK-0034`.
+- [ ] Define the next task.
 
 ## Later
 
@@ -14,6 +14,7 @@
 
 ## Completed
 
+- [x] `TASK-0034` — Prepare Forge v0.3.0 release notes (`completed`, 2026-07-05).
 - [x] `TASK-0033` — Add Forge prompt CLI command (`completed`, 2026-07-04).
 - [x] `TASK-0032` — Improve prompt generator UX (`completed`, 2026-07-04).
 - [x] `TASK-0031` — Add automated tests for prompt generator (`completed`, 2026-07-04).
