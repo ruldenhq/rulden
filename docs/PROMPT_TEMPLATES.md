@@ -200,3 +200,27 @@ For PR roles, the task id can also be omitted while keeping the PR number:
     bash scripts/operator/prompt.sh completion-pr 67
 
 If there is no active task or the active task board is ambiguous, pass the task id explicitly.
+
+<!-- TASK-0033-FORGE-PROMPT-CLI:START -->
+## Forge prompt CLI command
+
+Preferred CLI usage:
+
+    forge prompt ROLE [TASK_ID] [PR_NUMBER]
+    forge prompt --help
+    forge prompt --list
+
+When working from this repository without a global Forge install, use pnpm exec:
+
+    pnpm -C tools/forge-validator exec forge prompt builder
+    pnpm -C tools/forge-validator exec forge prompt tester
+    pnpm -C tools/forge-validator exec forge prompt reviewer
+    pnpm -C tools/forge-validator exec forge prompt implementation-pr 68
+    pnpm -C tools/forge-validator exec forge prompt completion-pr 69
+
+The CLI command delegates to the lower-level script:
+
+    bash scripts/operator/prompt.sh ROLE [TASK_ID] [PR_NUMBER]
+
+The script remains the source of truth for prompt rendering behavior.
+<!-- TASK-0033-FORGE-PROMPT-CLI:END -->
