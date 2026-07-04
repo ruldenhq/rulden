@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] TASK-0032 — Improve prompt generator UX.
+- [ ] `TASK-0032` — Improve prompt generator UX (`ready_for_pr`).
 
 ## Next
 
-- [ ] Review TASK-0032.
+- [ ] Prepare PR for `TASK-0032`.
 
 ## Later
 
