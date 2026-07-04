@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] TASK-0031 — Add automated tests for prompt generator.
+- [ ] `TASK-0031` — Add automated tests for prompt generator (`ready_for_pr`).
 
 ## Next
 
-- [ ] Review TASK-0031.
+- [ ] Prepare PR for `TASK-0031`.
 
 ## Later
 
