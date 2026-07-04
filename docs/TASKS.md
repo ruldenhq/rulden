@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] TASK-0034 — Prepare Forge v0.3.0 release notes.
+- [ ] `TASK-0034` — Prepare Forge v0.3.0 release notes (`ready_for_pr`).
 
 ## Next
 
-- [ ] Review TASK-0034.
+- [ ] Prepare PR for `TASK-0034`.
 
 ## Later
 
