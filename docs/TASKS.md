@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] No active task.
+- [ ] TASK-0034 — Prepare Forge v0.3.0 release notes.
 
 ## Next
 
-- [ ] Define the next task.
+- [ ] Plan TASK-0034.
 
 ## Later
 

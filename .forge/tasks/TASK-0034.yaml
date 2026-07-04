@@ -1,0 +1,66 @@
+schema_version: 1
+id: TASK-0034
+title: Prepare Forge v0.3.0 release notes
+status: proposed
+workflow: .forge/workflows/feature.yaml
+goal: Prepare release notes for the future Forge v0.3.0 release, summarizing the operator workflow, prompt template, prompt generator, prompt generator test, UX, and CLI prompt command improvements completed after v0.2.2.
+in_scope:
+  - Create docs/releases/v0.3.0.md.
+  - Summarize the completed milestone from TASK-0027 through TASK-0033 where relevant.
+  - Explain the operator workflow improvements.
+  - Explain the role prompt templates and prompt generator improvements.
+  - Explain the new Forge prompt CLI command.
+  - Document the verification baseline for the release notes task.
+  - Include a later tagging checklist for v0.3.0.
+  - Make clear that this task prepares release notes only.
+out_of_scope:
+  - Do not create the v0.3.0 git tag.
+  - Do not push a release tag.
+  - Do not create a GitHub release.
+  - Do not change runtime behavior.
+  - Do not change validator behavior.
+  - Do not change workflow contracts.
+  - Do not change role contracts.
+  - Do not change prompt generator behavior.
+  - Do not change CLI behavior.
+allowed_files:
+  - .forge/tasks/TASK-0034.yaml
+  - .forge/artifacts/TASK-0034/plan-001.md
+  - .forge/artifacts/TASK-0034/build-report-001.md
+  - .forge/artifacts/TASK-0034/test-report-001.md
+  - .forge/artifacts/TASK-0034/review-report-001.md
+  - docs/TASKS.md
+  - docs/releases/v0.3.0.md
+protected_files:
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - .forge/roles/recovery.md
+  - tools/forge-validator/src/cli.mjs
+  - tools/forge-validator/test/cli.test.mjs
+  - scripts/operator/prompt.sh
+acceptance_criteria:
+  - id: AC-001
+    description: docs/releases/v0.3.0.md exists.
+  - id: AC-002
+    description: Release notes summarize the v0.3.0 milestone after v0.2.2.
+  - id: AC-003
+    description: Release notes cover local operator scripts and PR workflow improvements.
+  - id: AC-004
+    description: Release notes cover role prompt templates and prompt generator improvements.
+  - id: AC-005
+    description: Release notes cover the Forge prompt CLI command.
+  - id: AC-006
+    description: Release notes include verification baseline and recommended pre-tag checks.
+  - id: AC-007
+    description: Release notes include a later tagging checklist for v0.3.0.
+  - id: AC-008
+    description: Release notes clearly state that this task does not create a tag or GitHub release.
+  - id: AC-009
+    description: No runtime, validator, workflow, role, prompt generator, or CLI behavior changes are introduced.
+  - id: AC-010
+    description: Forge verification passes.
+required_checks:
+  - verify
