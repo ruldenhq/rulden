@@ -1,7 +1,7 @@
 schema_version: 1
 id: TASK-0034
 title: Prepare Forge v0.3.0 release notes
-status: ready_for_pr
+status: completed
 workflow: .forge/workflows/feature.yaml
 goal: Prepare release notes for the future Forge v0.3.0 release, summarizing the operator workflow, prompt template, prompt generator, prompt generator test, UX, and CLI prompt command improvements completed after v0.2.2.
 in_scope:
