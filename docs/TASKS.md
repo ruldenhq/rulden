@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0032` — Improve prompt generator UX (`ready_for_pr`).
+- [ ] No active task.
 
 ## Next
 
-- [ ] Prepare PR for `TASK-0032`.
+- [ ] Define the next task.
 
 ## Later
 
@@ -14,6 +14,7 @@
 
 ## Completed
 
+- [x] `TASK-0032` — Improve prompt generator UX (`completed`, 2026-07-04).
 - [x] `TASK-0031` — Add automated tests for prompt generator (`completed`, 2026-07-04).
 - [x] `TASK-0030` — Add prompt generator for Forge roles (`completed`, 2026-07-04).
 - [x] `TASK-0029` — Document canonical ready_for_pr task board format (`completed`, 2026-07-04).
