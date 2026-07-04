@@ -2,15 +2,15 @@
 
 ## Now
 
-- [ ] No active task.
+- [ ] `TASK-0030` — Add prompt generator for Forge roles (`ready_for_pr`).
 
 ## Next
 
-- [ ] Define the next task.
+- [ ] Prepare PR for `TASK-0030`.
 
 ## Later
 
-- [ ] TASK-0030 — Add prompt generator for Forge roles.
+- [ ] No later tasks.
 
 ## Completed
 

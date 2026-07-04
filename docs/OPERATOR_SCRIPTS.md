@@ -118,3 +118,30 @@ If the board says something similar but different, for example `Create implement
     docs/TASKS.md does not show TASK-XXXX as the active ready_for_pr task.
 
 Recovery should be minimal: correct the board format, verify, then rerun the completion flow. Do not mark the task completed manually unless you are intentionally performing a controlled recovery.
+
+## Prompt Generator Helper
+
+`scripts/operator/prompt.sh` renders copy-ready Forge role prompts from `.forge/prompts/`.
+
+Usage:
+
+    bash scripts/operator/prompt.sh ROLE TASK_ID [PR_NUMBER]
+
+Examples:
+
+    bash scripts/operator/prompt.sh builder TASK-0030
+    bash scripts/operator/prompt.sh reviewer TASK-0030
+    bash scripts/operator/prompt.sh implementation-pr TASK-0030 62
+    bash scripts/operator/prompt.sh completion-pr TASK-0030 63
+
+Supported roles:
+
+- `planner`
+- `builder`
+- `tester`
+- `reviewer`
+- `recovery`
+- `implementation-pr`
+- `completion-pr`
+
+The helper prints to stdout only. It does not modify files, create PRs, merge PRs, call AI APIs, or change task state.
