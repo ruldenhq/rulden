@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0036` — Add Forge next command (`proposed`).
+- [ ] `TASK-0036` — Add Forge next command (`approved`).
 
 ## Next
 
-- [ ] Run Planner for `TASK-0036`.
+- [ ] Run Builder for `TASK-0036`.
 
 ## Later
 

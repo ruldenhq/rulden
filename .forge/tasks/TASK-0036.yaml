@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0036
 title: "Add Forge next command"
-status: proposed
+status: approved
 workflow: .forge/workflows/feature.yaml
 
 goal: "Add a read-only Forge CLI command that analyzes the current lifecycle state and tells the operator the next recommended action."
