@@ -1,0 +1,66 @@
+schema_version: 1
+id: TASK-0031
+title: Add automated tests for prompt generator
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+goal: >
+  Add permanent automated tests for scripts/operator/prompt.sh so the prompt
+  generator becomes part of the Forge verification contract and cannot regress
+  silently in future tasks.
+in_scope:
+  - Add a validator test file for the prompt generator.
+  - Ensure the prompt generator script passes shell syntax validation.
+  - Test that all supported roles render successfully.
+  - Test that common placeholders are substituted.
+  - Test that optional PR_NUMBER substitution works.
+  - Test that invalid task IDs fail clearly.
+  - Test that unknown roles fail clearly.
+  - Test that missing task contracts fail clearly.
+  - Test that missing templates fail clearly.
+  - Test that rendering prompts does not modify the working tree.
+  - Wire the new test into the existing forge-validator test command.
+out_of_scope:
+  - No changes to prompt generator behavior unless required to make tests deterministic.
+  - No new prompt generator features.
+  - No OpenAI API integration.
+  - No autonomous agent runner.
+  - No GitHub Actions behavior changes except running the updated existing verify command.
+  - No release notes.
+  - No docs redesign.
+allowed_files:
+  - .forge/tasks/TASK-0031.yaml
+  - .forge/artifacts/TASK-0031/plan-001.md
+  - .forge/artifacts/TASK-0031/build-report-001.md
+  - .forge/artifacts/TASK-0031/test-report-001.md
+  - .forge/artifacts/TASK-0031/review-report-001.md
+  - docs/TASKS.md
+  - tools/forge-validator/package.json
+  - tools/forge-validator/test/prompt-generator.test.mjs
+protected_files: []
+acceptance_criteria:
+  - id: AC-001
+    description: A new automated test file exists for the prompt generator.
+  - id: AC-002
+    description: The forge-validator test command runs the new prompt generator test.
+  - id: AC-003
+    description: The tests verify that scripts/operator/prompt.sh passes shell syntax validation.
+  - id: AC-004
+    description: The tests verify that planner, builder, tester, reviewer, recovery, implementation-pr, and completion-pr roles render successfully.
+  - id: AC-005
+    description: The tests verify TASK_ID, TASK_TITLE, REPO_PATH, BRANCH_NAME, and PR_NUMBER substitution.
+  - id: AC-006
+    description: The tests verify that rendered prompts do not contain unresolved common placeholders.
+  - id: AC-007
+    description: The tests verify that unknown roles fail clearly.
+  - id: AC-008
+    description: The tests verify that invalid task IDs fail clearly.
+  - id: AC-009
+    description: The tests verify that missing task contracts fail clearly.
+  - id: AC-010
+    description: The tests verify that missing templates fail clearly.
+  - id: AC-011
+    description: The tests verify that rendering prompts does not modify the working tree.
+  - id: AC-012
+    description: Forge verify passes with the new tests included.
+required_checks:
+  - verify
