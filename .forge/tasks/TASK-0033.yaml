@@ -1,7 +1,7 @@
 schema_version: 1
 id: TASK-0033
 title: Add Forge prompt CLI command
-status: in_progress
+status: ready_for_pr
 workflow: .forge/workflows/feature.yaml
 goal: Add a first-class Forge CLI prompt command that delegates to the existing operator prompt generator, so operators can render role prompts through the normal Forge command surface instead of calling scripts/operator/prompt.sh directly.
 in_scope:

@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] TASK-0033 — Add Forge prompt CLI command.
+- [ ] `TASK-0033` — Add Forge prompt CLI command (`ready_for_pr`).
 
 ## Next
 
-- [ ] Review TASK-0033.
+- [ ] Prepare PR for `TASK-0033`.
 
 ## Later
 
