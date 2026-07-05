@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0045` — Add Forge PR operator commands (`proposed`).
+- [ ] `TASK-0045` — Add Forge PR operator commands (`approved`).
 
 ## Next
 
-- [ ] Run Planner for `TASK-0045`.
+- [ ] Run Builder for `TASK-0045`.
 
 ## Later
 

@@ -1,7 +1,7 @@
 schema_version: 1
 id: TASK-0045
 title: Add Forge PR operator commands
-status: proposed
+status: approved
 workflow: .forge/workflows/feature.yaml
 goal: |
   Add first-class Forge CLI commands for implementation and completion pull-request
