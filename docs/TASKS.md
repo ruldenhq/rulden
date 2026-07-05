@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0040` — Prepare Forge v0.4.0 release notes (`approved`).
+- [ ] `TASK-0040` — Prepare Forge v0.4.0 release notes (`in_progress`).
 
 ## Next
 
-- [ ] Run Builder for `TASK-0040`.
+- [ ] Run Tester for `TASK-0040`.
 
 ## Later
 
