@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0039` — Make Forge PR status completion-branch-aware (`approved`).
+- [ ] `TASK-0039` — Make Forge PR status completion-branch-aware (`in_progress`).
 
 ## Next
 
-- [ ] Run Builder for `TASK-0039`.
+- [ ] Run Tester for `TASK-0039`.
 
 ## Later
 
