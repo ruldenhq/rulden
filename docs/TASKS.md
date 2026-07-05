@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0036` — Add Forge next command (`in_progress`).
+- [ ] `TASK-0036` — Add Forge next command (`ready_for_pr`).
 
 ## Next
 
-- [ ] Run Reviewer for `TASK-0036`.
+- [ ] Prepare PR for `TASK-0036`.
 
 ## Later
 
