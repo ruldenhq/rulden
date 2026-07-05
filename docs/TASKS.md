@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0044` — Add Forge post-task check command (`proposed`).
+- [ ] `TASK-0044` — Add Forge post-task check command (`approved`).
 
 ## Next
 
-- [ ] Run Planner for `TASK-0044`.
+- [ ] Run Builder for `TASK-0044`.
 
 ## Later
 
