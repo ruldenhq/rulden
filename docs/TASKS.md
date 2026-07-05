@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0038` — Add Forge PR status command (`approved`).
+- [ ] `TASK-0038` — Add Forge PR status command (`in_progress`).
 
 ## Next
 
-- [ ] Run Builder for `TASK-0038`.
+- [ ] Run Tester for `TASK-0038`.
 
 ## Later
 

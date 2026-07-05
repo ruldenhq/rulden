@@ -70,6 +70,7 @@ test("renderHelp includes the concise Forge commands", () => {
   const help = renderHelp();
 
   assert.match(help, /forge status/);
+  assert.match(help, /forge pr status/);
   assert.match(help, /forge smoke/);
   assert.match(help, /forge verify/);
   assert.match(help, /forge task new/);
@@ -90,6 +91,31 @@ test("unknown command exits non-zero", () => {
 
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /Unknown command 'does-not-exist'/);
+});
+
+
+test("resolveCommand maps pr status to the Forge PR status script", () => {
+  assert.deepEqual(resolveCommand(["pr", "status"]), {
+    kind: "node-script",
+    script: "pr-status.mjs",
+    args: [],
+  });
+});
+
+test("resolveCommand maps pr alias to the Forge PR status script", () => {
+  assert.deepEqual(resolveCommand(["pr"]), {
+    kind: "node-script",
+    script: "pr-status.mjs",
+    args: [],
+  });
+});
+
+test("forge pr status dispatches successfully", () => {
+  const result = runCli(["pr", "status"]);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Forge PR Status/);
+  assert.equal(result.stderr, "");
 });
 
 test("resolveCommand maps status to the existing status script", () => {
