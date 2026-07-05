@@ -1,0 +1,98 @@
+schema_version: 1
+
+id: TASK-0040
+title: "Prepare Forge v0.4.0 release notes"
+status: proposed
+workflow: .forge/workflows/feature.yaml
+
+goal: "Prepare release notes for the future Forge v0.4.0 release, summarizing the Forge navigation and PR-status workflow improvements completed after v0.3.0."
+
+in_scope:
+  - Create docs/releases/v0.4.0.md.
+  - Summarize the completed milestone after v0.3.0.
+  - Cover TASK-0036 through TASK-0039 where relevant.
+  - Explain the new Forge next command.
+  - Explain completion-aware Forge next behavior.
+  - Explain the new Forge pr status command.
+  - Explain completion-branch-aware Forge pr status behavior.
+  - Document the current verification baseline for the release notes task.
+  - Include recommended pre-tag checks for a later v0.4.0 release task.
+  - Include a later tagging and GitHub release checklist for v0.4.0.
+  - Make clear that this task prepares release notes only.
+
+out_of_scope:
+  - Creating the v0.4.0 git tag.
+  - Pushing a release tag.
+  - Creating a GitHub release.
+  - Publishing packages.
+  - Changing runtime behavior.
+  - Changing validator behavior.
+  - Changing CLI behavior.
+  - Changing workflow contracts.
+  - Changing role contracts.
+  - Editing completed TASK-0001..TASK-0039 contracts or artifacts.
+
+allowed_files:
+  - .forge/tasks/TASK-0040.yaml
+  - docs/TASKS.md
+  - docs/releases/v0.4.0.md
+  - .forge/artifacts/TASK-0040/plan-001.md
+  - .forge/artifacts/TASK-0040/build-report-001.md
+  - .forge/artifacts/TASK-0040/test-report-001.md
+  - .forge/artifacts/TASK-0040/review-report-001.md
+
+protected_files:
+  - README.md
+  - docs/DEMO.md
+  - docs/BOOTSTRAP_PROJECT.md
+  - docs/OPERATOR_SCRIPTS.md
+  - docs/PROMPT_TEMPLATES.md
+  - docs/releases/v0.2.0.md
+  - docs/releases/v0.2.1.md
+  - docs/releases/v0.2.2.md
+  - docs/releases/v0.3.0.md
+  - .github/workflows/forge-contracts.yml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - .forge/roles/recovery.md
+  - tools/forge-validator/package.json
+  - tools/forge-validator/src/cli.mjs
+  - tools/forge-validator/src/next.mjs
+  - tools/forge-validator/src/pr-status.mjs
+  - tools/forge-validator/test/next.test.mjs
+  - tools/forge-validator/test/pr-status.test.mjs
+  - tools/forge-validator/test/cli.test.mjs
+  - scripts/operator/create-implementation-pr.sh
+  - scripts/operator/create-completion-pr.sh
+  - scripts/operator/merge-implementation-pr.sh
+  - scripts/operator/merge-completion-pr.sh
+  - scripts/operator/post-task-check.sh
+  - completed TASK-0001..TASK-0039 contracts and artifacts
+
+acceptance_criteria:
+  - id: AC-01
+    description: "docs/releases/v0.4.0.md exists."
+  - id: AC-02
+    description: "Release notes summarize the v0.4.0 milestone after v0.3.0."
+  - id: AC-03
+    description: "Release notes cover TASK-0036 through TASK-0039 where relevant."
+  - id: AC-04
+    description: "Release notes explain forge next and completion-aware forge next behavior."
+  - id: AC-05
+    description: "Release notes explain forge pr status and completion-branch-aware forge pr status behavior."
+  - id: AC-06
+    description: "Release notes include the current verification baseline and recommended pre-tag checks."
+  - id: AC-07
+    description: "Release notes include a later tagging and GitHub release checklist for v0.4.0."
+  - id: AC-08
+    description: "Release notes clearly state that this task does not create a tag or GitHub release."
+  - id: AC-09
+    description: "No runtime, validator, CLI, workflow, role, CI, operator script, or completed task evidence files are changed."
+  - id: AC-10
+    description: "Forge verification passes."
+
+required_checks:
+  - verify
