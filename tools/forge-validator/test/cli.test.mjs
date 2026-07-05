@@ -335,3 +335,18 @@ test("forge next does not mutate the working tree", () => {
   assert.equal(result.stderr, "");
   assert.equal(after, before, "forge next must not modify repository state");
 });
+
+test("resolveCommand maps pr watch to the Forge PR checks watch script", () => {
+  const resolved = resolveCommand(["pr", "watch", "--", "--pr", "89"]);
+
+  assert.equal(resolved.kind, "node-script");
+  assert.equal(resolved.script, "pr-watch.mjs");
+  assert.deepEqual(resolved.args, ["--pr", "89"]);
+});
+
+test("forge pr watch help dispatches successfully", () => {
+  const result = runCli(["pr", "watch", "--help"]);
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /Forge PR Checks Watch/);
+});
