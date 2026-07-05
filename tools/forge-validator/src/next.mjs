@@ -98,6 +98,15 @@ export function detectNextPhase(status) {
   }
 
   if (taskStatus === 'ready_for_pr') {
+    const currentBranch = status.git?.branch ?? '';
+
+    if (currentBranch === 'main') {
+      return {
+        action: `Create completion PR for ${taskId}.`,
+        suggestedCommand: `bash scripts/operator/create-completion-pr.sh ${taskId} chore/complete-${taskId}`,
+      };
+    }
+
     return {
       action: `Create implementation PR for ${taskId}.`,
       suggestedCommand: `bash scripts/operator/create-implementation-pr.sh ${taskId} "${taskId}: Implementation"`,

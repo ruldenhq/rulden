@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0037` — Make Forge next completion-aware (`approved`).
+- [ ] `TASK-0037` — Make Forge next completion-aware (`in_progress`).
 
 ## Next
 
-- [ ] Run Builder for `TASK-0037`.
+- [ ] Run Tester for `TASK-0037`.
 
 ## Later
 
