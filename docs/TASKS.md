@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0042` — Add Forge release status command (`approved`).
+- [ ] `TASK-0042` — Add Forge release status command (`in_progress`).
 
 ## Next
 
-- [ ] Run Builder for `TASK-0042`.
+- [ ] Run Tester for `TASK-0042`.
 
 ## Later
 

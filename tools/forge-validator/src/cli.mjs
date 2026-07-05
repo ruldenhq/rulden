@@ -42,6 +42,7 @@ export function renderHelp() {
 
     "  forge next                         Show the next recommended operator action.",
     "  forge pr status                    Show read-only PR workflow status.",
+    "  forge release status -- --tag v0.4.0 --target COMMIT --title \"Forge v0.4.0\"",
     "  forge status",
     "  forge smoke",
     "  forge verify",
@@ -99,6 +100,31 @@ export function resolveCommand(rawArgs) {
     return {
       kind: "error",
       message: `Unknown pr subcommand '${prSubcommand}'. Expected: status.`,
+    };
+  }
+
+  if (command === "release") {
+    const releaseArgs = stripSeparator([subcommand, ...rest].filter((value) => value !== undefined));
+    const [releaseSubcommand, ...releaseRest] = releaseArgs;
+
+    if (!releaseSubcommand || releaseSubcommand === "help" || releaseSubcommand === "-h" || releaseSubcommand === "--help") {
+      return {
+        kind: "error",
+        message: "Missing release subcommand. Expected: status.",
+      };
+    }
+
+    if (releaseSubcommand !== "status") {
+      return {
+        kind: "error",
+        message: `Unknown release subcommand '${releaseSubcommand}'. Expected: status.`,
+      };
+    }
+
+    return {
+      kind: "node-script",
+      script: "release-status.mjs",
+      args: stripSeparator(releaseRest),
     };
   }
 

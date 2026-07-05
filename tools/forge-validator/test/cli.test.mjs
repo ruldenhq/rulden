@@ -71,6 +71,7 @@ test("renderHelp includes the concise Forge commands", () => {
 
   assert.match(help, /forge status/);
   assert.match(help, /forge pr status/);
+  assert.match(help, /forge release status/);
   assert.match(help, /forge smoke/);
   assert.match(help, /forge verify/);
   assert.match(help, /forge task new/);
@@ -115,6 +116,22 @@ test("forge pr status dispatches successfully", () => {
 
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /Forge PR Status/);
+  assert.equal(result.stderr, "");
+});
+
+test("resolveCommand maps release status to the Forge release status script", () => {
+  assert.deepEqual(resolveCommand(["release", "status", "--", "--tag", "v0.4.0"]), {
+    kind: "node-script",
+    script: "release-status.mjs",
+    args: ["--tag", "v0.4.0"],
+  });
+});
+
+test("forge release status help dispatches successfully", () => {
+  const result = runCli(["release", "status", "--help"]);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Forge Release Status/);
   assert.equal(result.stderr, "");
 });
 
