@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0042` — Add Forge release status command (`proposed`).
+- [ ] `TASK-0042` — Add Forge release status command (`approved`).
 
 ## Next
 
-- [ ] Run Planner for `TASK-0042`.
+- [ ] Run Builder for `TASK-0042`.
 
 ## Later
 
