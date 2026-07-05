@@ -19,6 +19,7 @@ const taskScriptByCommand = {
   new: "scaffold-task.mjs",
   stage: "stage-task.mjs",
   complete: "complete-task.mjs",
+  check: "post-task-check.mjs",
 };
 
 const artifactScriptByCommand = {
@@ -49,6 +50,7 @@ export function renderHelp() {
     "  forge task new -- --id TASK-XXXX --title \"Task title\"",
     "  forge task stage -- --id TASK-XXXX --stage planner",
     "  forge task complete -- --id TASK-XXXX",
+    "  forge task check -- --id TASK-XXXX",
     "  forge artifact new -- --id TASK-XXXX --type plan",
     "  forge prompt ROLE [TASK_ID] [PR_NUMBER]",
     "  forge prompt --help",

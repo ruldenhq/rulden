@@ -1,0 +1,85 @@
+schema_version: 1
+id: TASK-0044
+title: Add Forge post-task check command
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+goal: |
+  Add a read-only Forge CLI command for post-task validation so operators can
+  run the final task sanity check through the same CLI surface used for task,
+  PR, and release workflows.
+
+  This should replace the normal manual operator habit of calling
+  scripts/operator/post-task-check.sh directly after completion PR merge with a
+  first-class Forge CLI command while preserving compatibility with the existing
+  shell script.
+in_scope:
+  - Add CLI routing for a post-task check command.
+  - Prefer the command shape `forge task check -- --id TASK-XXXX`.
+  - Support direct invocation through `node tools/forge-validator/src/cli.mjs task check -- --id TASK-XXXX`.
+  - Require an explicit task id through `--id TASK-XXXX`.
+  - Validate missing, malformed, and unknown task id arguments.
+  - Keep the command read-only.
+  - Verify the repository is on main.
+  - Verify the working tree is clean.
+  - Verify the selected task contract exists and is completed on main.
+  - Verify the task board has no active task after completion.
+  - Run or safely delegate to the existing post-task verification behavior.
+  - Render a clear report and next recommended operator action.
+  - Add unit tests for argument parsing, report rendering, simulated failures, and CLI routing.
+  - Preserve the existing `scripts/operator/post-task-check.sh` entrypoint.
+out_of_scope:
+  - Changing the task lifecycle model.
+  - Creating pull requests.
+  - Merging pull requests.
+  - Editing pull requests.
+  - Creating, deleting, or pruning branches.
+  - Changing GitHub Actions workflow files.
+  - Changing release status behavior.
+  - Removing the existing post-task shell script without a compatibility wrapper.
+allowed_files:
+  - .forge/tasks/TASK-0044.yaml
+  - docs/TASKS.md
+  - .forge/artifacts/TASK-0044/plan-001.md
+  - .forge/artifacts/TASK-0044/build-report-001.md
+  - .forge/artifacts/TASK-0044/test-report-001.md
+  - .forge/artifacts/TASK-0044/review-report-001.md
+  - tools/forge-validator/package.json
+  - tools/forge-validator/src/cli.mjs
+  - tools/forge-validator/src/post-task-check.mjs
+  - tools/forge-validator/test/cli.test.mjs
+  - tools/forge-validator/test/post-task-check.test.mjs
+  - scripts/operator/post-task-check.sh
+protected_files:
+  - .github/workflows/forge-contracts.yml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.yaml
+  - .forge/roles/builder.yaml
+  - .forge/roles/tester.yaml
+  - .forge/roles/reviewer.yaml
+acceptance_criteria:
+  - id: AC-01
+    description: The Forge CLI exposes a post-task check command.
+  - id: AC-02
+    description: The command supports `--id TASK-XXXX`.
+  - id: AC-03
+    description: The command rejects missing or invalid task ids.
+  - id: AC-04
+    description: The command is available through the node CLI entrypoint.
+  - id: AC-05
+    description: The command is available through the `forge` bin alias.
+  - id: AC-06
+    description: The command is read-only and does not mutate repository files.
+  - id: AC-07
+    description: The command verifies main branch and clean working tree requirements.
+  - id: AC-08
+    description: The command verifies the selected task is completed on main.
+  - id: AC-09
+    description: The command verifies the task board has no active task after completion.
+  - id: AC-10
+    description: The command runs or safely delegates to existing Forge verification.
+  - id: AC-11
+    description: The existing shell script remains available.
+  - id: AC-12
+    description: Tests cover parser, report rendering, simulated failures, and CLI routing.
+required_checks:
+  - verify
