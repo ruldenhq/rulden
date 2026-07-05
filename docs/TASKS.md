@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0044` — Add Forge post-task check command (`in_progress`).
+- [ ] `TASK-0044` — Add Forge post-task check command (`ready_for_pr`).
 
 ## Next
 
-- [ ] Run Reviewer for `TASK-0044`.
+- [ ] Prepare PR for `TASK-0044`.
 
 ## Later
 
