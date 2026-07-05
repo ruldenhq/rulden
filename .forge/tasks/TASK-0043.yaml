@@ -1,0 +1,84 @@
+schema_version: 1
+id: TASK-0043
+title: Add Forge PR checks watch command
+status: proposed
+workflow: .forge/workflows/feature.yaml
+goal: |
+  Add a read-only Forge CLI command that watches GitHub pull request checks
+  for a specified PR number and reports the next safe operator action after
+  checks settle.
+
+  This reduces repeated manual `gh pr checks --watch` usage during the
+  implementation PR and completion PR phases.
+in_scope:
+  - Add CLI routing for `forge pr watch`.
+  - Add a focused PR checks watch implementation module.
+  - Require an explicit PR number via `--pr`.
+  - Use GitHub CLI in read-only mode only.
+  - Watch or inspect PR checks and return success only when checks pass.
+  - Render clear output for passing, failing, pending, missing, or unavailable checks.
+  - Render a safe next recommended action after checks settle.
+  - Add unit coverage for argument parsing, check classification, rendering, and CLI routing.
+  - Keep the existing PR creation, merge, completion, and post-task scripts unchanged.
+out_of_scope:
+  - Creating pull requests.
+  - Merging pull requests.
+  - Editing pull requests.
+  - Creating, editing, or deleting branches.
+  - Changing GitHub Actions workflows.
+  - Changing release status behavior from TASK-0042.
+  - Auto-detecting every possible workflow branch shape without an explicit PR number.
+allowed_files:
+  - .forge/tasks/TASK-0043.yaml
+  - docs/TASKS.md
+  - .forge/artifacts/TASK-0043/plan-001.md
+  - .forge/artifacts/TASK-0043/build-report-001.md
+  - .forge/artifacts/TASK-0043/test-report-001.md
+  - .forge/artifacts/TASK-0043/review-report-001.md
+  - tools/forge-validator/src/cli.mjs
+  - tools/forge-validator/src/pr-watch.mjs
+  - tools/forge-validator/test/cli.test.mjs
+  - tools/forge-validator/test/pr-watch.test.mjs
+  - tools/forge-validator/package.json
+protected_files:
+  - README.md
+  - AGENTS.md
+  - docs/PRODUCT_SPEC.md
+  - docs/DECISIONS.md
+  - docs/releases/v0.2.0.md
+  - docs/releases/v0.3.0.md
+  - docs/releases/v0.4.0.md
+  - .github/workflows/forge-contracts.yml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - scripts/operator/create-implementation-pr.sh
+  - scripts/operator/merge-implementation-pr.sh
+  - scripts/operator/create-completion-pr.sh
+  - scripts/operator/merge-completion-pr.sh
+  - scripts/operator/post-task-check.sh
+acceptance_criteria:
+  - id: AC-01
+    description: CLI routes `forge pr watch` to the PR checks watch implementation.
+  - id: AC-02
+    description: The command requires `--pr` and exits non-zero with clear help when it is missing.
+  - id: AC-03
+    description: The command is read-only and does not mutate local files, branches, PRs, or GitHub state.
+  - id: AC-04
+    description: Passing PR checks render a passing summary and exit 0.
+  - id: AC-05
+    description: Failing PR checks render a failing summary and exit non-zero.
+  - id: AC-06
+    description: Pending checks render a pending summary and exit non-zero unless watch mode settles successfully.
+  - id: AC-07
+    description: Missing or unavailable check data is reported clearly and exits non-zero.
+  - id: AC-08
+    description: The command renders a safe next recommended action after checks settle.
+  - id: AC-09
+    description: Unit tests cover argument parsing, check classification, success rendering, failure rendering, and CLI routing.
+  - id: AC-10
+    description: Full Forge verification passes.
+required_checks:
+  - verify
