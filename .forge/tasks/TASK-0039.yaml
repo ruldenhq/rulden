@@ -1,0 +1,75 @@
+schema_version: 1
+
+id: TASK-0039
+title: "Make Forge PR status completion-branch-aware"
+status: proposed
+workflow: .forge/workflows/feature.yaml
+
+goal: "Teach forge pr status to recognize completion branches and report the completion PR workflow even when the local task board has no active task."
+
+in_scope:
+  - Detect conventional completion branches named chore/complete-TASK-XXXX.
+  - Derive the task id from the completion branch when no active task is present.
+  - Read the completed task contract when the derived task id exists.
+  - Resolve the completion PR by the current completion branch.
+  - Report completion PR checks, mergeability, state, URL, and next action.
+  - Recommend waiting, inspecting checks, or merging completion PR based on PR state.
+  - Preserve current behavior for task branches, main, no active task, and non-ready tasks.
+  - Add automated tests for completion branch behavior.
+
+out_of_scope:
+  - Creating branches, commits, pushes, pull requests, merges, tags, releases, or deployments.
+  - Changing operator script signatures.
+  - Replacing the task lifecycle model.
+  - Adding new remote write behavior to forge pr status.
+  - Changing completed task artifacts from TASK-0001..TASK-0038.
+
+allowed_files:
+  - .forge/tasks/TASK-0039.yaml
+  - docs/TASKS.md
+  - .forge/artifacts/TASK-0039/plan-001.md
+  - .forge/artifacts/TASK-0039/build-report-001.md
+  - .forge/artifacts/TASK-0039/test-report-001.md
+  - .forge/artifacts/TASK-0039/review-report-001.md
+  - tools/forge-validator/src/pr-status.mjs
+  - tools/forge-validator/test/pr-status.test.mjs
+
+protected_files:
+  - .github/workflows/forge-contracts.yml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - scripts/operator/create-implementation-pr.sh
+  - scripts/operator/create-completion-pr.sh
+  - scripts/operator/merge-implementation-pr.sh
+  - scripts/operator/merge-completion-pr.sh
+  - tools/forge-validator/src/cli.mjs
+  - tools/forge-validator/package.json
+  - completed TASK-0001..TASK-0038 contracts and artifacts
+
+acceptance_criteria:
+  - id: AC-01
+    description: "forge pr status detects chore/complete-TASK-XXXX branches when there is no active task."
+  - id: AC-02
+    description: "The command derives TASK-XXXX from the completion branch and displays it as the workflow task."
+  - id: AC-03
+    description: "The command resolves and reports the completion PR for the current completion branch."
+  - id: AC-04
+    description: "Passing completion PR checks recommend merge-completion-pr with the correct PR number, task id, and branch."
+  - id: AC-05
+    description: "Pending completion PR checks recommend waiting for checks."
+  - id: AC-06
+    description: "Failing completion PR checks recommend inspecting checks."
+  - id: AC-07
+    description: "Missing or unavailable GitHub PR data is handled gracefully."
+  - id: AC-08
+    description: "Existing task branch, main branch, and no-active-task behavior remains covered by tests."
+  - id: AC-09
+    description: "forge pr status remains read-only."
+  - id: AC-10
+    description: "Full Forge Validator verification passes."
+
+required_checks:
+  - verify
