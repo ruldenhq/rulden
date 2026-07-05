@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0045` — Add Forge PR operator commands (`in_progress`).
+- [ ] `TASK-0045` — Add Forge PR operator commands (`ready_for_pr`).
 
 ## Next
 
-- [ ] Run Reviewer for `TASK-0045`.
+- [ ] Prepare PR for `TASK-0045`.
 
 ## Later
 
