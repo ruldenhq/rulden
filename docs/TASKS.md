@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0045` — Add Forge PR operator commands (`approved`).
+- [ ] `TASK-0045` — Add Forge PR operator commands (`in_progress`).
 
 ## Next
 
-- [ ] Run Builder for `TASK-0045`.
+- [ ] Run Tester for `TASK-0045`.
 
 ## Later
 

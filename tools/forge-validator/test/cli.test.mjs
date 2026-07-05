@@ -1,11 +1,10 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
-import path from "node:path";
-import test from "node:test";
-import { fileURLToPath } from "node:url";
-
-import { renderHelp, resolveCommand } from "../src/cli.mjs";
+import {
+  spawnSync } from "node:child_process"; import { readFileSync,
+  writeFileSync } from "node:fs"; import path from "node:path"; import test from "node:test"; import { fileURLToPath } from "node:url";  import { renderHelp,
+  resolveCommand,
+  resolvePrOperatorCommand,
+} from "../src/cli.mjs";
 
 const testDir = path.dirname(fileURLToPath(import.meta.url));
 const packageRoot = path.resolve(testDir, "..");
@@ -349,4 +348,115 @@ test("forge pr watch help dispatches successfully", () => {
 
   assert.equal(result.status, 0);
   assert.match(result.stdout, /Forge PR Checks Watch/);
+});
+
+
+test("renderHelp includes Forge PR operator commands", () => {
+  const help = renderHelp();
+
+  assert.match(help, /forge pr create-implementation -- --id TASK-XXXX/);
+  assert.match(help, /forge pr merge-implementation -- --pr 123/);
+  assert.match(help, /forge pr create-completion -- --id TASK-XXXX/);
+  assert.match(help, /forge pr merge-completion -- --pr 124/);
+});
+
+test("resolvePrOperatorCommand maps create-implementation and forwards script arguments", () => {
+  const resolved = resolvePrOperatorCommand([
+    "pr",
+    "create-implementation",
+    "--",
+    "--id",
+    "TASK-0045",
+    "--title",
+    "TASK-0045: Implementation",
+  ]);
+
+  assert.equal(resolved.command, "bash");
+  assert.match(resolved.args[0], /scripts\/operator\/create-implementation-pr\.sh$/);
+  assert.deepEqual(resolved.args.slice(1), [
+    "TASK-0045",
+    "TASK-0045: Implementation",
+  ]);
+});
+
+test("resolvePrOperatorCommand maps merge-implementation and forwards script arguments", () => {
+  const resolved = resolvePrOperatorCommand([
+    "pr",
+    "merge-implementation",
+    "--",
+    "--pr",
+    "94",
+    "--id",
+    "TASK-0045",
+    "--branch",
+    "task/TASK-0045-pr-operator-commands",
+  ]);
+
+  assert.equal(resolved.command, "bash");
+  assert.match(resolved.args[0], /scripts\/operator\/merge-implementation-pr\.sh$/);
+  assert.deepEqual(resolved.args.slice(1), [
+    "94",
+    "TASK-0045",
+    "task/TASK-0045-pr-operator-commands",
+  ]);
+});
+
+test("resolvePrOperatorCommand maps create-completion and forwards script arguments", () => {
+  const resolved = resolvePrOperatorCommand([
+    "pr",
+    "create-completion",
+    "--",
+    "--id",
+    "TASK-0045",
+    "--branch",
+    "chore/complete-TASK-0045",
+  ]);
+
+  assert.equal(resolved.command, "bash");
+  assert.match(resolved.args[0], /scripts\/operator\/create-completion-pr\.sh$/);
+  assert.deepEqual(resolved.args.slice(1), [
+    "TASK-0045",
+    "chore/complete-TASK-0045",
+  ]);
+});
+
+test("resolvePrOperatorCommand maps merge-completion and forwards script arguments", () => {
+  const resolved = resolvePrOperatorCommand([
+    "pr",
+    "merge-completion",
+    "--",
+    "--pr",
+    "95",
+    "--id",
+    "TASK-0045",
+    "--branch",
+    "chore/complete-TASK-0045",
+  ]);
+
+  assert.equal(resolved.command, "bash");
+  assert.match(resolved.args[0], /scripts\/operator\/merge-completion-pr\.sh$/);
+  assert.deepEqual(resolved.args.slice(1), [
+    "95",
+    "TASK-0045",
+    "chore/complete-TASK-0045",
+  ]);
+});
+
+test("resolvePrOperatorCommand returns null for non-operator PR commands", () => {
+  assert.equal(resolvePrOperatorCommand(["pr", "status"]), null);
+  assert.equal(resolvePrOperatorCommand(["pr", "watch", "--", "--pr", "95"]), null);
+});
+
+test("resolvePrOperatorCommand rejects missing required flags", () => {
+  assert.throws(
+    () => resolvePrOperatorCommand(["pr", "create-implementation", "--", "--id", "TASK-0045"]),
+    /Missing required --title argument/,
+  );
+});
+
+test("resolvePrOperatorCommand rejects unknown flags", () => {
+  assert.throws(
+    () => resolvePrOperatorCommand(["pr", "create-completion", "--", "--id", "TASK-0045", "--branch", "x", "--bad", "y"]),
+    /Unknown argument: --bad/,
+  );
 });
