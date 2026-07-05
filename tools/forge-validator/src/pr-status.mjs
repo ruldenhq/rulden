@@ -190,7 +190,7 @@ export async function readPrChecks(repositoryRoot, pr, runGh = defaultRunGh) {
       'checks',
       String(pr.number),
       '--json',
-      'name,state,conclusion,bucket,link',
+      'name,state,bucket,link',
     ]);
 
     return summarizeChecks(parseJsonArray(result.stdout));
