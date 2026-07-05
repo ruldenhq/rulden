@@ -197,7 +197,7 @@ test('detectNextPhase maps in-progress reviewer board state to reviewer prompt',
 test('detectNextPhase maps ready-for-pr tasks to implementation PR scripts', () => {
   assert.deepEqual(detectNextPhase(lifecycleState('ready_for_pr')), {
     action: 'Create implementation PR for TASK-0042.',
-    suggestedCommand: 'bash scripts/operator/create-implementation-pr.sh TASK-0042',
+    suggestedCommand: 'bash scripts/operator/create-implementation-pr.sh TASK-0042 "TASK-0042: Implementation"',
   });
 });
 

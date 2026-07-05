@@ -67,3 +67,11 @@ The only implementation concern observed during build was a temporary invalid he
 ## Conclusion
 
 TASK-0036 is accepted and ready for implementation PR.
+
+## Additional reviewer note after pre-PR check
+
+Pre-PR inspection found that the ready_for_pr suggested command omitted the required PR title argument for create-implementation-pr.sh.
+
+The issue was corrected before opening the implementation PR.
+
+Reviewer acceptance remains valid after the correction because the fix is within the accepted TASK-0036 scope and full verification passes.

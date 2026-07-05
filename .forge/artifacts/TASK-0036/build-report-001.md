@@ -76,3 +76,13 @@ Before this report, verification passed:
 ## Notes
 
 During implementation, an invalid raw help line was accidentally inserted into `cli.mjs`. It was repaired before build completion. Syntax checks and full verification now pass.
+
+## Pre-PR correction
+
+During the implementation PR pre-check, the operator script preview showed that create-implementation-pr.sh requires:
+
+- TASK_ID
+- PR_TITLE
+- optional BRANCH_NAME
+
+The original forge next ready_for_pr suggestion only included TASK_ID. The suggestion was corrected to include a default PR title argument.

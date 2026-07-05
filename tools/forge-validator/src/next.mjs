@@ -100,7 +100,7 @@ export function detectNextPhase(status) {
   if (taskStatus === 'ready_for_pr') {
     return {
       action: `Create implementation PR for ${taskId}.`,
-      suggestedCommand: `bash scripts/operator/create-implementation-pr.sh ${taskId}`,
+      suggestedCommand: `bash scripts/operator/create-implementation-pr.sh ${taskId} "${taskId}: Implementation"`,
     };
   }
 

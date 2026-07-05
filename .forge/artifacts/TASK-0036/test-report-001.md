@@ -60,3 +60,11 @@ Automated tests now cover:
 ## Tester conclusion
 
 TASK-0036 is ready for Reviewer.
+
+## Additional verification after pre-PR correction
+
+A pre-PR UX defect was found and fixed:
+
+- ready_for_pr suggested command now includes the required PR title argument;
+- ready_for_pr automated test expectation was updated;
+- full Forge Validator verification passes after the correction.
