@@ -2,12 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
+  collectPrStatus,
   completionBranchForTask,
   computePrStatusNextAction,
   extractTaskStatusFromLifecycleStatus,
   notApplicablePrStatus,
   renderPrStatus,
   summarizeChecks,
+  taskIdFromCompletionBranch,
 } from '../src/pr-status.mjs';
 
 function lifecycleState({
@@ -93,6 +95,30 @@ function openPr(kind, headBranch, checks, mergeable = 'MERGEABLE') {
       isDraft: false,
     },
     checks,
+  };
+}
+
+function mergedPr(kind, headBranch) {
+  return {
+    ...openPr(kind, headBranch, {
+      status: 'passing',
+      total: 1,
+      passing: 1,
+      failing: 0,
+      pending: 0,
+      skipped: 0,
+    }),
+    pr: {
+      ...openPr(kind, headBranch, {
+        status: 'passing',
+        total: 1,
+        passing: 1,
+        failing: 0,
+        pending: 0,
+        skipped: 0,
+      }).pr,
+      state: 'MERGED',
+    },
   };
 }
 
@@ -264,4 +290,198 @@ test('unknown GitHub PR data is rendered and recommends manual inspection', () =
   assert.match(report, /State: unknown \(gh not found\)/);
   assert.match(report, /Inspect implementation PR state manually/);
   assert.match(report, /gh pr list --state all --head task\/TASK-0042-example/);
+});
+
+test('taskIdFromCompletionBranch detects conventional completion branches', () => {
+  assert.equal(taskIdFromCompletionBranch('chore/complete-TASK-0042'), 'TASK-0042');
+  assert.equal(taskIdFromCompletionBranch('task/TASK-0042-example'), null);
+  assert.equal(taskIdFromCompletionBranch('main'), null);
+});
+
+test('completion branch with missing completion PR recommends inspection', () => {
+  const status = prStatus({
+    lifecycleStatus: lifecycleState({
+      branch: 'chore/complete-TASK-0042',
+      activeTaskId: null,
+      taskStatus: null,
+    }),
+    taskId: 'TASK-0042',
+    taskStatus: 'completed',
+    completionPr: missingPr('completion', 'chore/complete-TASK-0042'),
+  });
+
+  const action = computePrStatusNextAction(status);
+
+  assert.equal(action.action, 'Inspect or create completion PR for TASK-0042.');
+  assert.equal(action.suggestedCommand, 'gh pr list --state all --head chore/complete-TASK-0042');
+});
+
+test('completion branch with pending completion PR recommends waiting', () => {
+  const status = prStatus({
+    lifecycleStatus: lifecycleState({
+      branch: 'chore/complete-TASK-0042',
+      activeTaskId: null,
+      taskStatus: null,
+    }),
+    taskId: 'TASK-0042',
+    taskStatus: 'completed',
+    completionPr: openPr('completion', 'chore/complete-TASK-0042', {
+      status: 'pending',
+      total: 1,
+      passing: 0,
+      failing: 0,
+      pending: 1,
+      skipped: 0,
+    }),
+  });
+
+  const action = computePrStatusNextAction(status);
+
+  assert.equal(action.action, 'Wait for completion PR #13 checks.');
+  assert.equal(action.suggestedCommand, 'gh pr checks 13 --watch');
+});
+
+test('completion branch with failing completion PR recommends inspecting checks', () => {
+  const status = prStatus({
+    lifecycleStatus: lifecycleState({
+      branch: 'chore/complete-TASK-0042',
+      activeTaskId: null,
+      taskStatus: null,
+    }),
+    taskId: 'TASK-0042',
+    taskStatus: 'completed',
+    completionPr: openPr('completion', 'chore/complete-TASK-0042', {
+      status: 'failing',
+      total: 1,
+      passing: 0,
+      failing: 1,
+      pending: 0,
+      skipped: 0,
+    }),
+  });
+
+  const action = computePrStatusNextAction(status);
+
+  assert.equal(action.action, 'Inspect failing checks on completion PR #13.');
+  assert.equal(action.suggestedCommand, 'gh pr checks 13');
+});
+
+test('completion branch with passing mergeable completion PR recommends completion merge', () => {
+  const status = prStatus({
+    lifecycleStatus: lifecycleState({
+      branch: 'chore/complete-TASK-0042',
+      activeTaskId: null,
+      taskStatus: null,
+    }),
+    taskId: 'TASK-0042',
+    taskStatus: 'completed',
+    completionPr: openPr('completion', 'chore/complete-TASK-0042', {
+      status: 'passing',
+      total: 1,
+      passing: 1,
+      failing: 0,
+      pending: 0,
+      skipped: 0,
+    }),
+  });
+
+  const action = computePrStatusNextAction(status);
+
+  assert.equal(action.action, 'Merge completion PR #13 for TASK-0042.');
+  assert.equal(action.suggestedCommand, 'bash scripts/operator/merge-completion-pr.sh 13 TASK-0042 chore/complete-TASK-0042');
+});
+
+test('completion branch with merged completion PR recommends post-task check', () => {
+  const status = prStatus({
+    lifecycleStatus: lifecycleState({
+      branch: 'chore/complete-TASK-0042',
+      activeTaskId: null,
+      taskStatus: null,
+    }),
+    taskId: 'TASK-0042',
+    taskStatus: 'completed',
+    completionPr: mergedPr('completion', 'chore/complete-TASK-0042'),
+  });
+
+  const action = computePrStatusNextAction(status);
+
+  assert.equal(action.action, 'Run post-task check for TASK-0042.');
+  assert.equal(action.suggestedCommand, 'bash scripts/operator/post-task-check.sh TASK-0042');
+});
+
+test('no active task on main still recommends defining the next task', () => {
+  const status = prStatus({
+    lifecycleStatus: lifecycleState({
+      branch: 'main',
+      activeTaskId: null,
+      taskStatus: null,
+    }),
+    taskId: null,
+    taskStatus: null,
+  });
+
+  const action = computePrStatusNextAction(status);
+
+  assert.equal(action.action, 'Define the next task.');
+  assert.equal(action.suggestedCommand, 'forge task new -- --id TASK-XXXX --title "Task title"');
+});
+
+test('collectPrStatus derives workflow task and completion PR on completion branch', async () => {
+  const lifecycleStatus = lifecycleState({
+    branch: 'chore/complete-TASK-0042',
+    activeTaskId: null,
+    taskStatus: null,
+  });
+
+  async function fakeGh(_repositoryRoot, args) {
+    const command = args.join(' ');
+
+    if (command.startsWith('pr list')) {
+      return {
+        stdout: JSON.stringify([
+          {
+            number: 13,
+            title: 'Complete TASK-0042',
+            url: 'https://example.test/completion',
+            state: 'OPEN',
+            isDraft: false,
+            headRefName: 'chore/complete-TASK-0042',
+            baseRefName: 'main',
+            mergeable: 'MERGEABLE',
+            reviewDecision: '',
+          },
+        ]),
+        stderr: '',
+      };
+    }
+
+    if (command.startsWith('pr checks 13')) {
+      return {
+        stdout: JSON.stringify([
+          {
+            name: 'Forge Contracts',
+            state: 'SUCCESS',
+            bucket: 'pass',
+            link: 'https://example.test/check',
+          },
+        ]),
+        stderr: '',
+      };
+    }
+
+    throw new Error(`Unexpected gh command: ${command}`);
+  }
+
+  const status = await collectPrStatus({
+    repositoryRoot: '/tmp/forge-pr-status-test',
+    lifecycleStatus,
+    runGh: fakeGh,
+  });
+
+  assert.equal(status.activeTaskId, null);
+  assert.equal(status.completionBranchTaskId, 'TASK-0042');
+  assert.equal(status.taskId, 'TASK-0042');
+  assert.equal(status.taskStatus, 'completed');
+  assert.equal(status.completionPr.pr.number, 13);
+  assert.equal(status.nextAction.action, 'Merge completion PR #13 for TASK-0042.');
 });

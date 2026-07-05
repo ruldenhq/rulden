@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { execFile } from 'node:child_process';
+import fs from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
@@ -37,6 +38,32 @@ async function defaultRunGh(repositoryRoot, args) {
 
 export function completionBranchForTask(taskId) {
   return `chore/complete-${taskId}`;
+}
+
+export function taskIdFromCompletionBranch(branch) {
+  const match = String(branch ?? '').match(/^chore\/complete-(TASK-\d{4})$/);
+
+  return match ? match[1] : null;
+}
+
+export function isCompletionBranch(branch) {
+  return taskIdFromCompletionBranch(branch) !== null;
+}
+
+export async function readTaskContractStatus(repositoryRoot, taskId) {
+  if (!taskId) {
+    return null;
+  }
+
+  try {
+    const contractPath = path.join(repositoryRoot, '.forge', 'tasks', `${taskId}.yaml`);
+    const content = await fs.readFile(contractPath, 'utf8');
+    const match = content.match(/^status:\s*([a-z_]+)\s*$/m);
+
+    return match ? match[1] : null;
+  } catch {
+    return null;
+  }
 }
 
 export function extractTaskStatusFromLifecycleStatus(status) {
@@ -223,10 +250,99 @@ function commandForPrList(headBranch) {
   return headBranch ? `gh pr list --state all --head ${headBranch}` : 'gh pr list --state all';
 }
 
+function computeCompletionBranchNextAction(taskId, completionPr, branch) {
+  const targetLabel = 'completion PR';
+  const target = completionPr;
+
+  if (!target || target.lookupState === 'not_applicable') {
+    return {
+      action: `Inspect ${targetLabel} state manually.`,
+      suggestedCommand: `gh pr list --state all --head ${branch}`,
+    };
+  }
+
+  if (target.lookupState === 'unknown') {
+    return {
+      action: `Inspect ${targetLabel} state manually because GitHub PR data is unavailable.`,
+      suggestedCommand: commandForPrList(target.headBranch ?? branch),
+    };
+  }
+
+  if (!target.pr) {
+    return {
+      action: `Inspect or create completion PR for ${taskId}.`,
+      suggestedCommand: `gh pr list --state all --head ${branch}`,
+    };
+  }
+
+  const prNumber = target.pr.number;
+  const prState = normalizeGhState(target.pr.state);
+
+  if (prState === 'MERGED') {
+    return {
+      action: `Run post-task check for ${taskId}.`,
+      suggestedCommand: `bash scripts/operator/post-task-check.sh ${taskId}`,
+    };
+  }
+
+  if (prState !== 'OPEN') {
+    return {
+      action: `Inspect completion PR #${prNumber}; it is not open.`,
+      suggestedCommand: `gh pr view ${prNumber}`,
+    };
+  }
+
+  if (target.checks.status === 'pending') {
+    return {
+      action: `Wait for completion PR #${prNumber} checks.`,
+      suggestedCommand: `gh pr checks ${prNumber} --watch`,
+    };
+  }
+
+  if (target.checks.status === 'failing') {
+    return {
+      action: `Inspect failing checks on completion PR #${prNumber}.`,
+      suggestedCommand: `gh pr checks ${prNumber}`,
+    };
+  }
+
+  if (target.checks.status === 'unknown') {
+    return {
+      action: `Inspect checks on completion PR #${prNumber}; check data is unavailable.`,
+      suggestedCommand: `gh pr checks ${prNumber}`,
+    };
+  }
+
+  if (normalizeGhState(target.pr.mergeable) !== 'MERGEABLE') {
+    return {
+      action: `Inspect mergeability for completion PR #${prNumber}.`,
+      suggestedCommand: `gh pr view ${prNumber}`,
+    };
+  }
+
+  return {
+    action: `Merge completion PR #${prNumber} for ${taskId}.`,
+    suggestedCommand: `bash scripts/operator/merge-completion-pr.sh ${prNumber} ${taskId} ${branch}`,
+  };
+}
+
 export function computePrStatusNextAction(status) {
-  const taskId = status.taskId;
-  const taskStatus = status.taskStatus;
   const branch = status.lifecycleStatus.git.branch;
+  const completionBranchTaskId = status.completionBranchTaskId ?? taskIdFromCompletionBranch(branch);
+  const onCompletionBranch = Boolean(completionBranchTaskId);
+  const taskId = status.taskId ?? completionBranchTaskId;
+  const taskStatus = status.taskStatus;
+
+  if (onCompletionBranch) {
+    if (!status.lifecycleStatus.git.clean) {
+      return {
+        action: 'Review or clean local changes before remote PR actions.',
+        suggestedCommand: 'git status --short --branch',
+      };
+    }
+
+    return computeCompletionBranchNextAction(taskId, status.completionPr, branch);
+  }
 
   if (!taskId) {
     return {
@@ -396,7 +512,8 @@ export function renderPrStatus(status) {
   lines.push('Current state:');
   lines.push(`- Branch: ${status.lifecycleStatus.git.branch}`);
   lines.push(`- Working tree: ${status.lifecycleStatus.git.clean ? 'clean' : 'dirty'}`);
-  lines.push(`- Active task: ${status.taskId ?? 'none'}`);
+  lines.push(`- Active task: ${status.activeTaskId ?? status.lifecycleStatus.taskBoard?.activeTaskId ?? 'none'}`);
+  lines.push(`- Workflow task: ${status.taskId ?? 'none'}`);
   lines.push(`- Task status: ${status.taskStatus ?? 'none'}`);
   lines.push('');
 
@@ -419,14 +536,24 @@ export async function collectPrStatus(options = {}) {
     runGit: options.runGit,
   });
 
-  const taskId = lifecycleStatus.taskBoard.activeTaskId;
-  const taskStatus = extractTaskStatusFromLifecycleStatus(lifecycleStatus);
+  const activeTaskId = lifecycleStatus.taskBoard.activeTaskId;
+  const branch = lifecycleStatus.git.branch;
+  const completionBranchTaskId = taskIdFromCompletionBranch(branch);
+  const taskId = activeTaskId ?? completionBranchTaskId;
+  let taskStatus = extractTaskStatusFromLifecycleStatus(lifecycleStatus);
+
+  if (!taskStatus && completionBranchTaskId) {
+    taskStatus = await readTaskContractStatus(repositoryRoot, completionBranchTaskId) ?? 'completed';
+  }
+
   const runGh = options.runGh ?? defaultRunGh;
 
   let implementationPr = notApplicablePrStatus('implementation');
   let completionPr = notApplicablePrStatus('completion', taskId ? completionBranchForTask(taskId) : null);
 
-  if (taskId && taskStatus === 'ready_for_pr') {
+  if (completionBranchTaskId) {
+    completionPr = await resolvePrStatus(repositoryRoot, 'completion', branch, runGh);
+  } else if (taskId && taskStatus === 'ready_for_pr') {
     if (lifecycleStatus.git.branch !== 'main') {
       implementationPr = await resolvePrStatus(repositoryRoot, 'implementation', lifecycleStatus.git.branch, runGh);
     }
@@ -437,6 +564,8 @@ export async function collectPrStatus(options = {}) {
   const status = {
     repositoryRoot,
     lifecycleStatus,
+    activeTaskId,
+    completionBranchTaskId,
     taskId,
     taskStatus,
     implementationPr,
