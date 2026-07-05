@@ -1,0 +1,68 @@
+schema_version: 1
+
+id: TASK-0037
+title: "Make Forge next completion-aware"
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+
+goal: "Teach forge next to recommend the correct operator action after an implementation PR has already been merged and a ready_for_pr task is waiting for completion."
+
+in_scope:
+  - Update forge next recommendation logic for ready_for_pr tasks.
+  - Distinguish implementation PR guidance from completion PR guidance using repository state.
+  - On a task branch with a ready_for_pr task, keep recommending an implementation PR.
+  - On main with a ready_for_pr task, recommend creating a completion PR.
+  - Keep the no active task recommendation for clean main.
+  - Keep dirty working tree warnings and existing status handling.
+  - Add automated tests for the new completion aware recommendations.
+  - Preserve existing Forge Validator verification behavior.
+
+out_of_scope:
+  - Automatically creating branches, commits, pushes, pull requests, merges, tags, releases, or deployments.
+  - Changing operator script signatures.
+  - Changing the task lifecycle model.
+  - Modifying completed task contracts or completed task artifacts.
+  - Rewriting previous task evidence.
+  - Adding unrelated forge next features outside TASK-0037.
+
+allowed_files:
+  - .forge/tasks/TASK-0037.yaml
+  - docs/TASKS.md
+  - .forge/artifacts/TASK-0037/plan-001.md
+  - .forge/artifacts/TASK-0037/build-report-001.md
+  - .forge/artifacts/TASK-0037/test-report-001.md
+  - .forge/artifacts/TASK-0037/review-report-001.md
+  - tools/forge-validator/src/next.mjs
+  - tools/forge-validator/test/next.test.mjs
+
+protected_files:
+  - .github/workflows/forge-contracts.yml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - scripts/operator/create-implementation-pr.sh
+  - scripts/operator/create-completion-pr.sh
+  - scripts/operator/merge-implementation-pr.sh
+  - scripts/operator/merge-completion-pr.sh
+  - completed TASK-0001..TASK-0036 contracts and artifacts
+
+acceptance_criteria:
+  - id: AC-01
+    description: "On a non main task branch with a ready_for_pr task, forge next recommends creating an implementation PR."
+  - id: AC-02
+    description: "On main with a ready_for_pr task, forge next recommends creating a completion PR instead of another implementation PR."
+  - id: AC-03
+    description: "The ready_for_pr completion recommendation uses the actual create-completion-pr.sh signature with TASK_ID and optional completion branch."
+  - id: AC-04
+    description: "On clean main with no active task, forge next still recommends defining the next task."
+  - id: AC-05
+    description: "Dirty working tree guidance remains visible and does not hide the main recommendation."
+  - id: AC-06
+    description: "Automated tests cover the implementation PR and completion PR recommendation paths."
+  - id: AC-07
+    description: "Existing Forge Validator verification still passes."
+
+required_checks:
+  - verify

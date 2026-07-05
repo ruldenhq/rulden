@@ -80,13 +80,13 @@ async function fakeCleanGit(repositoryRoot, args) {
   throw new Error(`Unexpected git command for ${repositoryRoot}: ${args.join(' ')}`);
 }
 
-function lifecycleState(taskStatus, nextLine = '- [ ] Run Builder for `TASK-0042`.') {
+function lifecycleState(taskStatus, nextLine = '- [ ] Run Builder for `TASK-0042`.', branch = 'task/TASK-0042-example') {
   return {
     repositoryRoot: '/tmp/forge-next-test',
     git: {
-      branch: 'task/TASK-0042-example',
+      branch,
       clean: true,
-      status: ['## task/TASK-0042-example'],
+      status: [`## ${branch}`],
     },
     taskBoard: {
       path: 'docs/TASKS.md',
@@ -194,11 +194,33 @@ test('detectNextPhase maps in-progress reviewer board state to reviewer prompt',
   );
 });
 
-test('detectNextPhase maps ready-for-pr tasks to implementation PR scripts', () => {
+test('detectNextPhase maps ready-for-pr tasks on task branches to implementation PR scripts', () => {
   assert.deepEqual(detectNextPhase(lifecycleState('ready_for_pr')), {
     action: 'Create implementation PR for TASK-0042.',
     suggestedCommand: 'bash scripts/operator/create-implementation-pr.sh TASK-0042 "TASK-0042: Implementation"',
   });
+});
+
+test('detectNextPhase maps ready-for-pr tasks on main to completion PR scripts', () => {
+  assert.deepEqual(
+    detectNextPhase(lifecycleState('ready_for_pr', '- [ ] Prepare PR for `TASK-0042`.', 'main')),
+    {
+      action: 'Create completion PR for TASK-0042.',
+      suggestedCommand: 'bash scripts/operator/create-completion-pr.sh TASK-0042 chore/complete-TASK-0042',
+    },
+  );
+});
+
+test('renderForgeNext keeps dirty working tree state with completion PR guidance', () => {
+  const state = lifecycleState('ready_for_pr', '- [ ] Prepare PR for `TASK-0042`.', 'main');
+  state.git.clean = false;
+  state.git.status = ['## main', ' M docs/TASKS.md'];
+
+  const rendered = renderForgeNext(state);
+
+  assert.match(rendered, /Working tree: dirty/);
+  assert.match(rendered, /Create completion PR for TASK-0042\./);
+  assert.match(rendered, /create-completion-pr\.sh TASK-0042 chore\/complete-TASK-0042/);
 });
 
 test('detectNextPhase maps blocked tasks to recovery prompts', () => {
