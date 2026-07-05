@@ -1,7 +1,7 @@
 schema_version: 1
 id: TASK-0044
 title: Add Forge post-task check command
-status: ready_for_pr
+status: completed
 workflow: .forge/workflows/feature.yaml
 goal: |
   Add a read-only Forge CLI command for post-task validation so operators can

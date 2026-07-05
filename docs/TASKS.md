@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0044` — Add Forge post-task check command (`ready_for_pr`).
+- [ ] No active task.
 
 ## Next
 
-- [ ] Prepare PR for `TASK-0044`.
+- [ ] Define the next task.
 
 ## Later
 
@@ -14,6 +14,7 @@
 
 ## Completed
 
+- [x] `TASK-0044` — Add Forge post-task check command (`completed`, 2026-07-06).
 - [x] `TASK-0043` — Add Forge PR checks watch command (`completed`, 2026-07-06).
 - [x] `TASK-0042` — Add Forge release status command (`completed`, 2026-07-05).
 - [x] `TASK-0041` — Release Forge v0.4.0 (`completed`, 2026-07-05).
