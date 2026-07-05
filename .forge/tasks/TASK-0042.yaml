@@ -1,0 +1,112 @@
+schema_version: 1
+id: TASK-0042
+title: Add Forge release status command
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+goal: |
+  Add a read-only Forge CLI command that verifies release state for an expected tag,
+  target commit, release title, and release notes file, with clear status output,
+  deterministic failure reporting, and no repository or GitHub mutation.
+
+in_scope:
+  - Add CLI routing for release status.
+  - Add a release status module with mostly pure parsing, evaluation, computation, and rendering functions.
+  - Verify required arguments: --tag, --target, and --title.
+  - Support optional --notes override for the release notes path.
+  - Support optional --remote with origin as the default.
+  - Verify conventional release notes presence for the tag.
+  - Verify local tag existence and peeled local tag target.
+  - Verify remote tag existence and peeled remote tag target.
+  - Verify GitHub Release metadata using only supported gh release view JSON fields.
+  - Render a human-readable release status report with next recommended action.
+  - Return exit code 0 for valid release state.
+  - Return non-zero exit codes for missing args, broken release state, git failures, gh failures, or malformed release metadata.
+  - Add unit tests for argument parsing, release notes path derivation, remote tag parsing, local tag evaluation, remote tag evaluation, GitHub Release evaluation, success rendering, and failure rendering.
+  - Preserve the existing v0.4.0 tag and GitHub Release unchanged.
+
+out_of_scope:
+  - Creating tags.
+  - Pushing tags.
+  - Deleting tags.
+  - Creating GitHub Releases.
+  - Editing GitHub Releases.
+  - Deleting GitHub Releases.
+  - Editing release notes.
+  - Mutating task files from the release status command.
+  - Mutating docs from the release status command.
+  - Changing release flow scripts.
+  - Changing GitHub Actions.
+  - Adding a TUI, UI, agent runner, bootstrap flow, or unrelated workflow feature.
+  - Changing existing release notes for v0.2.0, v0.2.1, v0.2.2, v0.3.0, or v0.4.0.
+
+allowed_files:
+  - .forge/tasks/TASK-0042.yaml
+  - docs/TASKS.md
+  - .forge/artifacts/TASK-0042/plan-001.md
+  - .forge/artifacts/TASK-0042/build-report-001.md
+  - .forge/artifacts/TASK-0042/test-report-001.md
+  - .forge/artifacts/TASK-0042/review-report-001.md
+  - tools/forge-validator/src/cli.mjs
+  - tools/forge-validator/src/release-status.mjs
+  - tools/forge-validator/test/cli.test.mjs
+  - tools/forge-validator/test/release-status.test.mjs
+  - tools/forge-validator/package.json
+
+protected_files:
+  - README.md
+  - AGENTS.md
+  - docs/PRODUCT_SPEC.md
+  - docs/DECISIONS.md
+  - docs/releases/v0.2.0.md
+  - docs/releases/v0.2.1.md
+  - docs/releases/v0.2.2.md
+  - docs/releases/v0.3.0.md
+  - docs/releases/v0.4.0.md
+  - .github/workflows/forge-contracts.yml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - .forge/roles/recovery.md
+  - scripts/operator/create-implementation-pr.sh
+  - scripts/operator/merge-implementation-pr.sh
+  - scripts/operator/create-completion-pr.sh
+  - scripts/operator/merge-completion-pr.sh
+  - scripts/operator/post-task-check.sh
+  - scripts/operator/prompt.sh
+
+acceptance_criteria:
+  - id: AC-01
+    description: CLI routes release status to the release status command.
+  - id: AC-02
+    description: release status requires --tag, --target, and --title.
+  - id: AC-03
+    description: release status is read-only and does not mutate repository or GitHub state.
+  - id: AC-04
+    description: valid v0.4.0 release state renders verified status and exits 0.
+  - id: AC-05
+    description: missing local tag is reported clearly and exits non-zero.
+  - id: AC-06
+    description: local tag target mismatch is reported clearly and exits non-zero.
+  - id: AC-07
+    description: missing remote tag is reported clearly and exits non-zero.
+  - id: AC-08
+    description: remote peeled target mismatch is reported clearly and exits non-zero.
+  - id: AC-09
+    description: missing GitHub Release is reported clearly and exits non-zero.
+  - id: AC-10
+    description: GitHub Release tag, title, draft, or prerelease mismatch is reported clearly and exits non-zero.
+  - id: AC-11
+    description: missing release notes file is reported clearly and exits non-zero.
+  - id: AC-12
+    description: implementation uses supported gh release view JSON fields only and does not use isLatest.
+  - id: AC-13
+    description: unit tests cover argument parsing, remote tag parsing, GitHub Release evaluation, success rendering, and failure rendering.
+  - id: AC-14
+    description: full Forge verification passes.
+  - id: AC-15
+    description: existing v0.4.0 tag and GitHub Release are not changed.
+
+required_checks:
+  - verify
