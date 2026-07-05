@@ -41,6 +41,7 @@ export function renderHelp() {
     "  forge help",
 
     "  forge next                         Show the next recommended operator action.",
+    "  forge pr status                    Show read-only PR workflow status.",
     "  forge status",
     "  forge smoke",
     "  forge verify",
@@ -73,6 +74,31 @@ export function resolveCommand(rawArgs) {
       kind: "node-script",
       script: scriptByCommand[command],
       args: stripSeparator([subcommand, ...rest].filter((value) => value !== undefined)),
+    };
+  }
+
+
+  if (command === "pr") {
+    const prArgs = stripSeparator([subcommand, ...rest].filter((value) => value !== undefined));
+    const [prSubcommand, ...prRest] = prArgs;
+
+    if (!prSubcommand || prSubcommand === "status") {
+      return {
+        kind: "node-script",
+        script: "pr-status.mjs",
+        args: prSubcommand === "status" ? stripSeparator(prRest) : prArgs,
+      };
+    }
+
+    if (prSubcommand === "help" || prSubcommand === "-h" || prSubcommand === "--help") {
+      return {
+        kind: "help",
+      };
+    }
+
+    return {
+      kind: "error",
+      message: `Unknown pr subcommand '${prSubcommand}'. Expected: status.`,
     };
   }
 
