@@ -266,6 +266,15 @@ export function renderPostTaskCheckReport(status) {
   return lines.join("\n");
 }
 
+const currentFile = fileURLToPath(import.meta.url);
+const srcDir = path.dirname(currentFile);
+const packageRoot = path.resolve(srcDir, "..");
+const defaultRepoRoot = path.resolve(packageRoot, "../..");
+
+export function resolveDefaultRepoRoot() {
+  return defaultRepoRoot;
+}
+
 export function main(argv = process.argv.slice(2), options = {}) {
   const parsed = parsePostTaskCheckArgs(argv);
 
@@ -285,7 +294,7 @@ export function main(argv = process.argv.slice(2), options = {}) {
 
   const status = collectPostTaskCheckStatus({
     taskId: parsed.taskId,
-    repoRoot: options.repoRoot ?? process.cwd(),
+    repoRoot: options.repoRoot ?? resolveDefaultRepoRoot(),
     runner: options.runner,
   });
 
@@ -293,8 +302,6 @@ export function main(argv = process.argv.slice(2), options = {}) {
 
   return status.ok ? 0 : 1;
 }
-
-const currentFile = fileURLToPath(import.meta.url);
 
 if (process.argv[1] && path.resolve(process.argv[1]) === currentFile) {
   process.exitCode = main();

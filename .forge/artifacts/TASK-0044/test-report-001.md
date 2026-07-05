@@ -73,3 +73,14 @@ Full Forge verify result:
 ## Outcome
 
 TASK-0044 implementation is ready for review.
+
+## Tester correction
+
+A live negative smoke run exposed that the delegated CLI process initially resolved the repository root as `tools/forge-validator` instead of the repository root. This was corrected before review by adding default repository-root resolution based on the module location.
+
+Additional validation after the correction:
+
+- default repository root resolves to the project root;
+- `.forge/tasks` is found from the default root;
+- `docs/TASKS.md` is found from the default root;
+- `task check -- --id TASK-0044` still exits non-zero on the task branch, but now for the intended reasons: not on `main`, task not completed, and active task still present.

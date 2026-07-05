@@ -11,6 +11,7 @@ import {
   parsePostTaskCheckArgs,
   parseTaskStatus,
   renderPostTaskCheckReport,
+  resolveDefaultRepoRoot,
 } from "../src/post-task-check.mjs";
 
 function makeTempRepo({ taskStatus = "completed", board = "empty" } = {}) {
@@ -107,6 +108,15 @@ function makeRunner({ branch = "main", dirty = false, verifyExitCode = 0 } = {})
     };
   };
 }
+
+
+test("resolveDefaultRepoRoot points at the repository root", () => {
+  const repoRoot = resolveDefaultRepoRoot();
+
+  assert.equal(path.basename(repoRoot), "ai-project-template");
+  assert.equal(fs.existsSync(path.join(repoRoot, ".forge", "tasks")), true);
+  assert.equal(fs.existsSync(path.join(repoRoot, "docs", "TASKS.md")), true);
+});
 
 test("parsePostTaskCheckArgs accepts required task id", () => {
   assert.deepEqual(parsePostTaskCheckArgs(["--id", "TASK-0044"]), {
