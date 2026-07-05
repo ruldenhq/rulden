@@ -1,0 +1,73 @@
+schema_version: 1
+
+id: TASK-0038
+title: "Add Forge PR status command"
+status: proposed
+workflow: .forge/workflows/feature.yaml
+
+goal: "Add a read-only Forge CLI command that summarizes the current pull request workflow state for the active task."
+
+in_scope:
+  - Add a read-only Forge PR status command.
+  - Show the active task, current branch, task status, and working tree state.
+  - Show implementation PR and completion PR state when they can be resolved.
+  - Show PR check state, mergeability, head branch, base branch, and PR URL when available.
+  - Recommend the next operator action based on the PR state.
+  - Handle missing GitHub CLI, missing PRs, and no active task gracefully.
+  - Add automated tests for the PR status command behavior.
+  - Preserve existing Forge Validator verification behavior.
+
+out_of_scope:
+  - Creating branches, commits, pushes, pull requests, merges, tags, releases, or deployments.
+  - Changing operator script signatures.
+  - Replacing the existing operator scripts.
+  - Changing the task lifecycle model.
+  - Modifying completed task contracts or completed task artifacts.
+  - Adding unrelated Forge commands outside TASK-0038.
+
+allowed_files:
+  - .forge/tasks/TASK-0038.yaml
+  - docs/TASKS.md
+  - .forge/artifacts/TASK-0038/plan-001.md
+  - .forge/artifacts/TASK-0038/build-report-001.md
+  - .forge/artifacts/TASK-0038/test-report-001.md
+  - .forge/artifacts/TASK-0038/review-report-001.md
+  - tools/forge-validator/package.json
+  - tools/forge-validator/src/cli.mjs
+  - tools/forge-validator/src/pr-status.mjs
+  - tools/forge-validator/test/cli.test.mjs
+  - tools/forge-validator/test/pr-status.test.mjs
+
+protected_files:
+  - .github/workflows/forge-contracts.yml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - scripts/operator/create-implementation-pr.sh
+  - scripts/operator/create-completion-pr.sh
+  - scripts/operator/merge-implementation-pr.sh
+  - scripts/operator/merge-completion-pr.sh
+  - completed TASK-0001..TASK-0037 contracts and artifacts
+
+acceptance_criteria:
+  - id: AC-01
+    description: "A read-only Forge PR status command is available from the CLI help and command router."
+  - id: AC-02
+    description: "The command reports active task, current branch, task status, and working tree state."
+  - id: AC-03
+    description: "The command reports implementation PR or completion PR state when a matching PR exists."
+  - id: AC-04
+    description: "The command reports PR checks and mergeability when that information is available."
+  - id: AC-05
+    description: "The command gives a safe next action without creating, pushing, merging, or deleting anything."
+  - id: AC-06
+    description: "Missing GitHub CLI, missing PRs, and no active task are handled gracefully."
+  - id: AC-07
+    description: "Automated tests cover command routing and PR status rendering."
+  - id: AC-08
+    description: "Existing Forge Validator verification still passes."
+
+required_checks:
+  - verify
