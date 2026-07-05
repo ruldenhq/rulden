@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0043` — Add Forge PR checks watch command (`proposed`).
+- [ ] `TASK-0043` — Add Forge PR checks watch command (`approved`).
 
 ## Next
 
-- [ ] Run Planner for `TASK-0043`.
+- [ ] Run Builder for `TASK-0043`.
 
 ## Later
 

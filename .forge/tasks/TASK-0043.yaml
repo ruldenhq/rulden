@@ -1,7 +1,7 @@
 schema_version: 1
 id: TASK-0043
 title: Add Forge PR checks watch command
-status: proposed
+status: approved
 workflow: .forge/workflows/feature.yaml
 goal: |
   Add a read-only Forge CLI command that watches GitHub pull request checks
