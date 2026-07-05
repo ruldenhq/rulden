@@ -258,3 +258,37 @@ test("forge prompt forwards active-task PR shorthand arguments", () => {
     assert.equal(result.stderr, "");
   });
 });
+
+test("renderHelp includes forge next", () => {
+  const help = renderHelp();
+
+  assert.match(help, /forge next/);
+});
+
+test("resolveCommand maps next to the Forge next script", () => {
+  assert.deepEqual(resolveCommand(["next"]), {
+    kind: "node-script",
+    script: "next.mjs",
+    args: [],
+  });
+});
+
+test("forge next dispatches successfully", () => {
+  const result = runCli(["next"]);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Forge Next/);
+  assert.match(result.stdout, /Next recommended action:/);
+});
+
+test("forge next does not mutate the working tree", () => {
+  const before = gitStatus();
+
+  const result = runCli(["next"]);
+
+  const after = gitStatus();
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, "");
+  assert.equal(after, before, "forge next must not modify repository state");
+});

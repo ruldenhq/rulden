@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0036` — Add Forge next command (`approved`).
+- [ ] `TASK-0036` — Add Forge next command (`in_progress`).
 
 ## Next
 
-- [ ] Run Builder for `TASK-0036`.
+- [ ] Run Tester for `TASK-0036`.
 
 ## Later
 

@@ -10,6 +10,7 @@ const packageRoot = path.resolve(srcDir, "..");
 const repoRoot = path.resolve(packageRoot, "../..");
 
 const scriptByCommand = {
+  next: "next.mjs",
   status: "status.mjs",
   smoke: "workflow-smoke.mjs",
 };
@@ -38,6 +39,8 @@ export function renderHelp() {
     "",
     "Usage:",
     "  forge help",
+
+    "  forge next                         Show the next recommended operator action.",
     "  forge status",
     "  forge smoke",
     "  forge verify",
