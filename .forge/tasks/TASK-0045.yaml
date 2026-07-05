@@ -1,0 +1,78 @@
+schema_version: 1
+id: TASK-0045
+title: Add Forge PR operator commands
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+goal: |
+  Add first-class Forge CLI commands for implementation and completion pull-request
+  operations so operators can use one consistent Forge entrypoint instead of
+  remembering raw scripts/operator/*.sh commands.
+
+  The new commands should delegate to the existing operator scripts and preserve
+  their current safety checks, validation behavior, and explicit remote-action
+  boundaries.
+in_scope:
+  - Add CLI routing for implementation PR creation.
+  - Add CLI routing for implementation PR merge.
+  - Add CLI routing for completion PR creation.
+  - Add CLI routing for completion PR merge.
+  - Keep the existing operator scripts as the behavior source.
+  - Preserve explicit operator intent for every remote action.
+  - Document the new command forms in Forge help output.
+  - Add command resolution tests for all new PR operator commands.
+  - Add dispatch tests proving argument forwarding works.
+  - Keep `forge pr status` and `forge pr watch` behavior unchanged.
+  - Keep implementation thin and avoid duplicating PR business logic from the scripts.
+out_of_scope:
+  - Rewriting the operator scripts.
+  - Changing GitHub merge semantics.
+  - Auto-merging PRs from status or watch commands.
+  - Creating release automation.
+  - Deleting or deprecating existing scripts/operator entrypoints.
+  - Changing task lifecycle state transitions.
+  - Changing GitHub Actions workflows.
+  - Changing post-task validation behavior.
+allowed_files:
+  - .forge/tasks/TASK-0045.yaml
+  - docs/TASKS.md
+  - .forge/artifacts/TASK-0045/plan-001.md
+  - .forge/artifacts/TASK-0045/build-report-001.md
+  - .forge/artifacts/TASK-0045/test-report-001.md
+  - .forge/artifacts/TASK-0045/review-report-001.md
+  - tools/forge-validator/package.json
+  - tools/forge-validator/src/cli.mjs
+  - tools/forge-validator/test/cli.test.mjs
+protected_files:
+  - .github/workflows/forge-contracts.yml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.yaml
+  - .forge/roles/builder.yaml
+  - .forge/roles/tester.yaml
+  - .forge/roles/reviewer.yaml
+  - scripts/operator/create-implementation-pr.sh
+  - scripts/operator/merge-implementation-pr.sh
+  - scripts/operator/create-completion-pr.sh
+  - scripts/operator/merge-completion-pr.sh
+acceptance_criteria:
+  - id: AC-01
+    description: Forge CLI exposes an implementation PR creation command that delegates to the existing create-implementation-pr operator script.
+  - id: AC-02
+    description: Forge CLI exposes an implementation PR merge command that delegates to the existing merge-implementation-pr operator script.
+  - id: AC-03
+    description: Forge CLI exposes a completion PR creation command that delegates to the existing create-completion-pr operator script.
+  - id: AC-04
+    description: Forge CLI exposes a completion PR merge command that delegates to the existing merge-completion-pr operator script.
+  - id: AC-05
+    description: Top-level Forge help documents the new PR operator commands.
+  - id: AC-06
+    description: CLI route tests cover command resolution for every new PR operator command.
+  - id: AC-07
+    description: CLI dispatch tests verify arguments are forwarded to the expected operator scripts.
+  - id: AC-08
+    description: Existing operator scripts are not modified.
+  - id: AC-09
+    description: Existing pr status and pr watch behavior remains unchanged.
+  - id: AC-10
+    description: Full Forge verification passes.
+required_checks:
+  - verify

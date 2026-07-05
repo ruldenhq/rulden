@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { spawn } from "node:child_process";
+import { spawn, spawnSync} from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -34,7 +34,136 @@ function stripSeparator(args) {
   return args;
 }
 
-export function renderHelp() {
+
+const prOperatorScriptByCommand = {
+  "create-implementation": "create-implementation-pr.sh",
+  "merge-implementation": "merge-implementation-pr.sh",
+  "create-completion": "create-completion-pr.sh",
+  "merge-completion": "merge-completion-pr.sh",
+};
+
+function stripOptionalPrOperatorSeparator(args) {
+  return args[0] === "--" ? args.slice(1) : args;
+}
+
+function readRequiredFlag(args, flagName) {
+  const index = args.indexOf(flagName);
+
+  if (index === -1 || index + 1 >= args.length || args[index + 1].startsWith("--")) {
+    throw new Error(`Missing required ${flagName} argument.`);
+  }
+
+  return args[index + 1];
+}
+
+function rejectUnknownPrOperatorArgs(args, allowedFlags) {
+  const allowed = new Set(allowedFlags);
+
+  for (let index = 0; index < args.length; index += 1) {
+    const value = args[index];
+
+    if (!value.startsWith("--")) {
+      continue;
+    }
+
+    if (!allowed.has(value)) {
+      throw new Error(`Unknown argument: ${value}.`);
+    }
+
+    index += 1;
+  }
+}
+
+function cliRepositoryRoot() {
+  const currentFile = fileURLToPath(import.meta.url);
+  const srcDir = path.dirname(currentFile);
+  const packageRoot = path.resolve(srcDir, "..");
+
+  return path.resolve(packageRoot, "../..");
+}
+
+function buildPrOperatorScriptPath(scriptName) {
+  return path.join(cliRepositoryRoot(), "scripts/operator", scriptName);
+}
+
+export function resolvePrOperatorCommand(argv) {
+  const [group, command, ...rawArgs] = argv;
+
+  if (group !== "pr" || !prOperatorScriptByCommand[command]) {
+    return null;
+  }
+
+  const args = stripOptionalPrOperatorSeparator(rawArgs);
+  const scriptPath = buildPrOperatorScriptPath(prOperatorScriptByCommand[command]);
+
+  if (command === "create-implementation") {
+    rejectUnknownPrOperatorArgs(args, ["--id", "--title"]);
+
+    return {
+      command: "bash",
+      args: [
+        scriptPath,
+        readRequiredFlag(args, "--id"),
+        readRequiredFlag(args, "--title"),
+      ],
+    };
+  }
+
+  if (command === "merge-implementation") {
+    rejectUnknownPrOperatorArgs(args, ["--pr", "--id", "--branch"]);
+
+    return {
+      command: "bash",
+      args: [
+        scriptPath,
+        readRequiredFlag(args, "--pr"),
+        readRequiredFlag(args, "--id"),
+        readRequiredFlag(args, "--branch"),
+      ],
+    };
+  }
+
+  if (command === "create-completion") {
+    rejectUnknownPrOperatorArgs(args, ["--id", "--branch"]);
+
+    return {
+      command: "bash",
+      args: [
+        scriptPath,
+        readRequiredFlag(args, "--id"),
+        readRequiredFlag(args, "--branch"),
+      ],
+    };
+  }
+
+  if (command === "merge-completion") {
+    rejectUnknownPrOperatorArgs(args, ["--pr", "--id", "--branch"]);
+
+    return {
+      command: "bash",
+      args: [
+        scriptPath,
+        readRequiredFlag(args, "--pr"),
+        readRequiredFlag(args, "--id"),
+        readRequiredFlag(args, "--branch"),
+      ],
+    };
+  }
+
+  return null;
+}
+
+export function runPrOperatorCommand(resolved) {
+  const result = spawnSync(resolved.command, resolved.args, {
+    cwd: cliRepositoryRoot(),
+    stdio: "inherit",
+  });
+
+  return result.status ?? 1;
+}
+
+
+function baseRenderHelp() {
   return [
     "Forge CLI",
     "",
@@ -265,9 +394,36 @@ export async function runResolvedCommand(resolved) {
 }
 
 export async function main(argv = process.argv.slice(2)) {
+  try {
+    const prOperatorCommand = resolvePrOperatorCommand(argv);
+
+    if (prOperatorCommand) {
+      return runPrOperatorCommand(prOperatorCommand);
+    }
+  } catch (error) {
+    console.error(error.message);
+    return 1;
+  }
+
   return runResolvedCommand(resolveCommand(argv));
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   process.exitCode = await main();
+}
+
+export function renderHelp() {
+  const baseHelp = baseRenderHelp();
+
+  if (baseHelp.includes("forge pr create-implementation")) {
+    return baseHelp;
+  }
+
+  return `${baseHelp}
+
+PR operator commands:
+  forge pr create-implementation -- --id TASK-XXXX --title "TASK-XXXX: Implementation"
+  forge pr merge-implementation -- --pr 123 --id TASK-XXXX --branch task/TASK-XXXX-example
+  forge pr create-completion -- --id TASK-XXXX --branch chore/complete-TASK-XXXX
+  forge pr merge-completion -- --pr 124 --id TASK-XXXX --branch chore/complete-TASK-XXXX`;
 }
