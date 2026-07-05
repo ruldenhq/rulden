@@ -1,0 +1,99 @@
+schema_version: 1
+
+id: TASK-0041
+title: "Release Forge v0.4.0"
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+
+goal: "Create the Forge v0.4.0 release from the completed v0.4.0 release notes."
+
+in_scope:
+  - Confirm main is clean and synchronized with origin.
+  - Confirm TASK-0040 is completed.
+  - Confirm docs/releases/v0.4.0.md exists.
+  - Confirm tag v0.4.0 does not already exist before release execution.
+  - Confirm GitHub release v0.4.0 does not already exist before release execution.
+  - Run Forge status, Forge next, Forge PR status, workflow smoke, and verify before release execution.
+  - Identify the exact main commit intended for tag v0.4.0.
+  - Create annotated git tag v0.4.0 on the intended main commit.
+  - Push tag v0.4.0 to origin.
+  - Create GitHub release v0.4.0 using docs/releases/v0.4.0.md.
+  - Verify local tag, remote tag, and GitHub release exist after execution.
+  - Record release execution evidence in TASK-0041 artifacts.
+
+out_of_scope:
+  - Changing release notes content.
+  - Changing README.
+  - Changing docs/DEMO.md.
+  - Changing docs/BOOTSTRAP_PROJECT.md.
+  - Changing docs/OPERATOR_SCRIPTS.md.
+  - Changing docs/PROMPT_TEMPLATES.md.
+  - Publishing npm packages.
+  - Adding GitHub Pages demo.
+  - Adding agent runner, UI, TUI, SaaS dashboard, or Telegram approvals.
+  - Changing CLI behavior.
+  - Changing validator behavior.
+  - Changing prompt generator behavior.
+  - Changing workflow contracts or role contracts.
+  - Editing completed TASK-0001..TASK-0040 contracts or artifacts.
+
+allowed_files:
+  - .forge/tasks/TASK-0041.yaml
+  - docs/TASKS.md
+  - .forge/artifacts/TASK-0041/plan-001.md
+  - .forge/artifacts/TASK-0041/build-report-001.md
+  - .forge/artifacts/TASK-0041/test-report-001.md
+  - .forge/artifacts/TASK-0041/review-report-001.md
+
+protected_files:
+  - README.md
+  - docs/DEMO.md
+  - docs/BOOTSTRAP_PROJECT.md
+  - docs/OPERATOR_SCRIPTS.md
+  - docs/PROMPT_TEMPLATES.md
+  - docs/releases/v0.2.0.md
+  - docs/releases/v0.2.1.md
+  - docs/releases/v0.2.2.md
+  - docs/releases/v0.3.0.md
+  - docs/releases/v0.4.0.md
+  - .github/workflows/forge-contracts.yml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - .forge/roles/recovery.md
+  - tools/forge-validator/package.json
+  - tools/forge-validator/src/cli.mjs
+  - tools/forge-validator/src/next.mjs
+  - tools/forge-validator/src/pr-status.mjs
+  - tools/forge-validator/test/cli.test.mjs
+  - tools/forge-validator/test/next.test.mjs
+  - tools/forge-validator/test/pr-status.test.mjs
+  - scripts/operator/prompt.sh
+  - completed TASK-0001..TASK-0040 contracts and artifacts
+
+acceptance_criteria:
+  - id: AC-01
+    description: "Release plan identifies the exact main commit intended for tag v0.4.0."
+  - id: AC-02
+    description: "Pre-release checks pass before release execution."
+  - id: AC-03
+    description: "Annotated git tag v0.4.0 exists locally after release execution."
+  - id: AC-04
+    description: "Remote tag v0.4.0 exists on origin after release execution."
+  - id: AC-05
+    description: "GitHub release v0.4.0 exists after release execution."
+  - id: AC-06
+    description: "GitHub release v0.4.0 uses docs/releases/v0.4.0.md as release notes."
+  - id: AC-07
+    description: "Release execution evidence is recorded in TASK-0041 artifacts."
+  - id: AC-08
+    description: "Forge status, Forge next, Forge PR status, workflow smoke, and verify pass after release execution."
+  - id: AC-09
+    description: "No protected documentation, CLI, validator, workflow, role, CI, prompt generator, operator script, or completed task evidence files are changed."
+  - id: AC-10
+    description: "TASK-0041 completion goes through the normal implementation PR and completion PR flow."
+
+required_checks:
+  - verify
