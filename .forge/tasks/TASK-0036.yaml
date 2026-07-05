@@ -1,0 +1,66 @@
+schema_version: 1
+
+id: TASK-0036
+title: "Add Forge next command"
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+
+goal: "Add a read-only Forge CLI command that analyzes the current lifecycle state and tells the operator the next recommended action."
+
+in_scope:
+  - Add a `forge next` CLI command.
+  - Reuse existing lifecycle/status parsing where practical instead of duplicating board and git-state logic.
+  - Analyze the current git branch, working tree state, task board, active task, and task status.
+  - Print a concise operator-facing next step and suggested command.
+  - Support at least these states: no active task, proposed, approved, in_progress, ready_for_pr, completed, blocked.
+  - Add tests for command routing, rendering, and representative lifecycle states.
+  - Preserve existing `forge status`, `forge smoke`, `forge verify`, task, artifact, and prompt behavior.
+
+out_of_scope:
+  - Creating, modifying, staging, committing, pushing, merging, tagging, releasing, or opening pull requests.
+  - Running agents automatically.
+  - Adding Telegram, web UI, TUI, MCP, autonomous runners, or approval dashboards.
+  - Replacing existing operator scripts.
+  - Changing completed task contracts or completed task artifacts.
+  - Rewriting the Forge workflow model.
+
+allowed_files:
+  - .forge/tasks/TASK-0036.yaml
+  - docs/TASKS.md
+  - .forge/artifacts/TASK-0036/plan-001.md
+  - .forge/artifacts/TASK-0036/build-report-001.md
+  - .forge/artifacts/TASK-0036/test-report-001.md
+  - .forge/artifacts/TASK-0036/review-report-001.md
+  - tools/forge-validator/src/cli.mjs
+  - tools/forge-validator/src/status.mjs
+  - tools/forge-validator/src/next.mjs
+  - tools/forge-validator/package.json
+  - tools/forge-validator/test/cli.test.mjs
+  - tools/forge-validator/test/status.test.mjs
+  - tools/forge-validator/test/next.test.mjs
+
+protected_files:
+  - .github/workflows/forge-contracts.yml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - completed TASK-0001..TASK-0035 contracts and artifacts
+
+acceptance_criteria:
+  - id: AC-01
+    description: "`forge next` is available through the Forge CLI and appears in help output."
+  - id: AC-02
+    description: "`forge next` is read-only and does not mutate repository files or git state."
+  - id: AC-03
+    description: "`forge next` reports branch, working tree state, active task, task status when available, next recommended action, and suggested command when applicable."
+  - id: AC-04
+    description: "`forge next` handles no-active-task, proposed, approved, in_progress, ready_for_pr, completed, and blocked states with deterministic output."
+  - id: AC-05
+    description: "Tests cover CLI dispatch and representative next-action rendering behavior."
+  - id: AC-06
+    description: "Existing Forge Validator verification still passes."
+
+required_checks:
+  - verify
