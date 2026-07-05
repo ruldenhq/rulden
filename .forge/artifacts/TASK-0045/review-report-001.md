@@ -80,3 +80,10 @@ No blocker found.
 ## Outcome
 
 TASK-0045 is accepted and ready for implementation PR creation.
+
+
+## Post-review dogfood correction
+
+Before implementation PR creation, dogfood validation found a runtime dispatch issue: `spawnSync is not defined`.
+
+The issue was fixed before creating the implementation PR. The fix is low-risk because it only imports the Node runtime helper already used by the dispatch path and adds a safe local regression test for `runPrOperatorCommand`.

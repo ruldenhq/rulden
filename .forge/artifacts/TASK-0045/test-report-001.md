@@ -64,3 +64,10 @@ Full verification result:
 ## Outcome
 
 TASK-0045 is ready for Reviewer validation.
+
+
+## Post-test dogfood correction
+
+A subsequent dogfood attempt to create the implementation PR through the new Forge command revealed a runtime dispatch bug: `spawnSync` was referenced but not imported.
+
+The fix adds the missing `node:child_process` import, exports the dispatch helper for safe regression coverage, and adds a local non-remote runtime dispatch test.

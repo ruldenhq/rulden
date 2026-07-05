@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { spawn } from "node:child_process";
+import { spawn, spawnSync} from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -153,7 +153,7 @@ export function resolvePrOperatorCommand(argv) {
   return null;
 }
 
-function runPrOperatorCommand(resolved) {
+export function runPrOperatorCommand(resolved) {
   const result = spawnSync(resolved.command, resolved.args, {
     cwd: cliRepositoryRoot(),
     stdio: "inherit",

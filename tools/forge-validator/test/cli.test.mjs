@@ -4,6 +4,7 @@ import {
   writeFileSync } from "node:fs"; import path from "node:path"; import test from "node:test"; import { fileURLToPath } from "node:url";  import { renderHelp,
   resolveCommand,
   resolvePrOperatorCommand,
+  runPrOperatorCommand,
 } from "../src/cli.mjs";
 
 const testDir = path.dirname(fileURLToPath(import.meta.url));
@@ -459,4 +460,14 @@ test("resolvePrOperatorCommand rejects unknown flags", () => {
     () => resolvePrOperatorCommand(["pr", "create-completion", "--", "--id", "TASK-0045", "--branch", "x", "--bad", "y"]),
     /Unknown argument: --bad/,
   );
+});
+
+
+test("runPrOperatorCommand executes a safe local command", () => {
+  const exitCode = runPrOperatorCommand({
+    command: process.execPath,
+    args: ["-e", "process.exit(0)"],
+  });
+
+  assert.equal(exitCode, 0);
 });
