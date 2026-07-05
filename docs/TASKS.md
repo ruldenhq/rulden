@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0039` — Make Forge PR status completion-branch-aware (`ready_for_pr`).
+- [ ] No active task.
 
 ## Next
 
-- [ ] Prepare PR for `TASK-0039`.
+- [ ] Define the next task.
 
 ## Later
 
@@ -14,6 +14,7 @@
 
 ## Completed
 
+- [x] `TASK-0039` — Make Forge PR status completion-branch-aware (`completed`, 2026-07-05).
 - [x] `TASK-0038` — Add Forge PR status command (`completed`, 2026-07-05).
 - [x] `TASK-0037` — Make Forge next completion-aware (`completed`, 2026-07-05).
 - [x] `TASK-0036` — Add Forge next command (`completed`, 2026-07-05).

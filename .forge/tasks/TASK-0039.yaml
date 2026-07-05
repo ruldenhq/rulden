@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0039
 title: "Make Forge PR status completion-branch-aware"
-status: ready_for_pr
+status: completed
 workflow: .forge/workflows/feature.yaml
 
 goal: "Teach forge pr status to recognize completion branches and report the completion PR workflow even when the local task board has no active task."
