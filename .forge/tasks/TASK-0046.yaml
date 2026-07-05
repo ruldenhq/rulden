@@ -1,7 +1,7 @@
 schema_version: 1
 id: TASK-0046
 title: Use Forge PR commands in recommendations
-status: proposed
+status: approved
 workflow: .forge/workflows/feature.yaml
 goal: >-
   Update Forge lifecycle and PR-status recommendations so operator guidance uses

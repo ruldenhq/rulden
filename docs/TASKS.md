@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0046` — Use Forge PR commands in recommendations (`proposed`).
+- [ ] `TASK-0046` — Use Forge PR commands in recommendations (`approved`).
 
 ## Next
 
-- [ ] Run Planner for `TASK-0046`.
+- [ ] Run Builder for `TASK-0046`.
 
 ## Later
 
