@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0043` — Add Forge PR checks watch command (`in_progress`).
+- [ ] `TASK-0043` — Add Forge PR checks watch command (`ready_for_pr`).
 
 ## Next
 
-- [ ] Run Reviewer for `TASK-0043`.
+- [ ] Prepare PR for `TASK-0043`.
 
 ## Later
 
