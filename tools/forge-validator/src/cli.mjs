@@ -91,6 +91,14 @@ export function resolveCommand(rawArgs) {
       };
     }
 
+    if (prSubcommand === "watch") {
+      return {
+        kind: "node-script",
+        script: "pr-watch.mjs",
+        args: stripSeparator(prRest),
+      };
+    }
+
     if (prSubcommand === "help" || prSubcommand === "-h" || prSubcommand === "--help") {
       return {
         kind: "help",
@@ -99,7 +107,7 @@ export function resolveCommand(rawArgs) {
 
     return {
       kind: "error",
-      message: `Unknown pr subcommand '${prSubcommand}'. Expected: status.`,
+      message: `Unknown pr subcommand '${prSubcommand}'. Expected one of: status, watch.`,
     };
   }
 
