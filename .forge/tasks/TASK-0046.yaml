@@ -1,0 +1,69 @@
+schema_version: 1
+id: TASK-0046
+title: Use Forge PR commands in recommendations
+status: proposed
+workflow: .forge/workflows/feature.yaml
+goal: >-
+  Update Forge lifecycle and PR-status recommendations so operator guidance uses
+  the new Forge PR operator commands instead of raw scripts after TASK-0045.
+in_scope:
+  - Update ready-for-pr recommendations from Forge Next to use `forge pr create-implementation`, `forge pr merge-implementation`, and `forge pr create-completion` where applicable.
+  - Update Forge PR Status recommendations to use the new `forge pr ...` operator command surface.
+  - Preserve the existing raw operator scripts as implementation details and backward-compatible direct entrypoints.
+  - Add focused tests for the new recommendation strings and affected lifecycle states.
+  - Run full Forge verification.
+out_of_scope:
+  - Changing the behavior of the operator shell scripts.
+  - Removing direct script support.
+  - Adding new PR operator commands beyond the four commands delivered by TASK-0045.
+  - Changing GitHub merge strategy or CI behavior.
+allowed_files:
+  - .forge/tasks/TASK-0046.yaml
+  - .forge/artifacts/TASK-0046/plan-001.md
+  - .forge/artifacts/TASK-0046/build-report-001.md
+  - .forge/artifacts/TASK-0046/test-report-001.md
+  - .forge/artifacts/TASK-0046/review-report-001.md
+  - docs/TASKS.md
+  - tools/forge-validator/src/next.mjs
+  - tools/forge-validator/src/pr-status.mjs
+  - tools/forge-validator/test/next.test.mjs
+  - tools/forge-validator/test/pr-status.test.mjs
+protected_files:
+  - scripts/operator/create-implementation-pr.sh
+  - scripts/operator/merge-implementation-pr.sh
+  - scripts/operator/create-completion-pr.sh
+  - scripts/operator/merge-completion-pr.sh
+acceptance_criteria:
+  - id: AC-01
+    description: >-
+      Forge Next recommends `forge pr create-implementation -- --id ... --title ...`
+      instead of `bash scripts/operator/create-implementation-pr.sh ...` when a
+      ready-for-pr task branch needs an implementation PR.
+  - id: AC-02
+    description: >-
+      Forge Next recommends `forge pr create-completion -- --id ... --branch ...`
+      instead of `bash scripts/operator/create-completion-pr.sh ...` when main
+      needs a completion PR.
+  - id: AC-03
+    description: >-
+      Forge PR Status recommends `forge pr merge-implementation -- --pr ... --id ...
+      --branch ...` when an implementation PR is mergeable with passing checks.
+  - id: AC-04
+    description: >-
+      Forge PR Status recommends `forge pr create-completion` and
+      `forge pr merge-completion` for completion PR creation and merge paths.
+  - id: AC-05
+    description: >-
+      Recommendation text no longer presents raw operator scripts as the primary
+      suggested command for PR create/merge actions.
+  - id: AC-06
+    description: >-
+      Existing direct script support remains available and unchanged.
+  - id: AC-07
+    description: >-
+      Focused next/pr-status tests cover the updated recommendations.
+  - id: AC-08
+    description: >-
+      Full Forge verification passes.
+required_checks:
+  - verify
