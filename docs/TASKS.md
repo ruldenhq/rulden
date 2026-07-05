@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0038` — Add Forge PR status command (`in_progress`).
+- [ ] `TASK-0038` — Add Forge PR status command (`ready_for_pr`).
 
 ## Next
 
-- [ ] Run Reviewer for `TASK-0038`.
+- [ ] Prepare PR for `TASK-0038`.
 
 ## Later
 
