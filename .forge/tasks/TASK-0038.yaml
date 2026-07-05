@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0038
 title: "Add Forge PR status command"
-status: proposed
+status: approved
 workflow: .forge/workflows/feature.yaml
 
 goal: "Add a read-only Forge CLI command that summarizes the current pull request workflow state for the active task."

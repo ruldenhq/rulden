@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0038` — Add Forge PR status command (`proposed`).
+- [ ] `TASK-0038` — Add Forge PR status command (`approved`).
 
 ## Next
 
-- [ ] Run Planner for `TASK-0038`.
+- [ ] Run Builder for `TASK-0038`.
 
 ## Later
 
