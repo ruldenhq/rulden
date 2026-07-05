@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0037` — Make Forge next completion-aware (`in_progress`).
+- [ ] `TASK-0037` — Make Forge next completion-aware (`ready_for_pr`).
 
 ## Next
 
-- [ ] Run Reviewer for `TASK-0037`.
+- [ ] Prepare PR for `TASK-0037`.
 
 ## Later
 

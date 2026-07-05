@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0037
 title: "Make Forge next completion-aware"
-status: in_progress
+status: ready_for_pr
 workflow: .forge/workflows/feature.yaml
 
 goal: "Teach forge next to recommend the correct operator action after an implementation PR has already been merged and a ready_for_pr task is waiting for completion."
