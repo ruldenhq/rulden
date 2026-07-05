@@ -168,7 +168,7 @@ test('ready_for_pr task branch with pending implementation PR recommends waiting
   assert.equal(action.suggestedCommand, 'gh pr checks 12 --watch');
 });
 
-test('readyor_pr task branch with passing implementation PR recommends implementation merge', () => {
+test('ready_for_pr task branch with passing implementation PR recommends implementation merge', () => {
   const status = prStatus({
     implementationPr: openPr('implementation', 'task/TASK-0042-example', {
       status: 'passing',
