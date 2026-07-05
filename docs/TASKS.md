@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0038` — Add Forge PR status command (`ready_for_pr`).
+- [ ] No active task.
 
 ## Next
 
-- [ ] Prepare PR for `TASK-0038`.
+- [ ] Define the next task.
 
 ## Later
 
@@ -14,6 +14,7 @@
 
 ## Completed
 
+- [x] `TASK-0038` — Add Forge PR status command (`completed`, 2026-07-05).
 - [x] `TASK-0037` — Make Forge next completion-aware (`completed`, 2026-07-05).
 - [x] `TASK-0036` — Add Forge next command (`completed`, 2026-07-05).
 - [x] `TASK-0035` — Release Forge v0.3.0 (`completed`, 2026-07-05).
