@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0037` — Make Forge next completion-aware (`proposed`).
+- [ ] `TASK-0037` — Make Forge next completion-aware (`approved`).
 
 ## Next
 
-- [ ] Run Planner for `TASK-0037`.
+- [ ] Run Builder for `TASK-0037`.
 
 ## Later
 
