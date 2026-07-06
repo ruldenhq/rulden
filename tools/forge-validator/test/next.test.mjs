@@ -194,19 +194,19 @@ test('detectNextPhase maps in-progress reviewer board state to reviewer prompt',
   );
 });
 
-test('detectNextPhase maps ready-for-pr tasks on task branches to implementation PR scripts', () => {
+test('detectNextPhase maps ready-for-pr task branches to Forge implementation PR commands', () => {
   assert.deepEqual(detectNextPhase(lifecycleState('ready_for_pr')), {
     action: 'Create implementation PR for TASK-0042.',
-    suggestedCommand: 'bash scripts/operator/create-implementation-pr.sh TASK-0042 "TASK-0042: Implementation"',
+    suggestedCommand: 'forge pr create-implementation -- --id TASK-0042 --title "TASK-0042: Implementation"',
   });
 });
 
-test('detectNextPhase maps ready-for-pr tasks on main to completion PR scripts', () => {
+test('detectNextPhase maps ready-for-pr main branch to Forge completion PR commands', () => {
   assert.deepEqual(
     detectNextPhase(lifecycleState('ready_for_pr', '- [ ] Prepare PR for `TASK-0042`.', 'main')),
     {
       action: 'Create completion PR for TASK-0042.',
-      suggestedCommand: 'bash scripts/operator/create-completion-pr.sh TASK-0042 chore/complete-TASK-0042',
+      suggestedCommand: 'forge pr create-completion -- --id TASK-0042 --branch chore/complete-TASK-0042',
     },
   );
 });
@@ -220,7 +220,7 @@ test('renderForgeNext keeps dirty working tree state with completion PR guidance
 
   assert.match(rendered, /Working tree: dirty/);
   assert.match(rendered, /Create completion PR for TASK-0042\./);
-  assert.match(rendered, /create-completion-pr\.sh TASK-0042 chore\/complete-TASK-0042/);
+  assert.match(rendered, /forge pr create-completion -- --id TASK-0042 --branch chore\/complete-TASK-0042/);
 });
 
 test('detectNextPhase maps blocked tasks to recovery prompts', () => {

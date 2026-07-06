@@ -103,13 +103,13 @@ export function detectNextPhase(status) {
     if (currentBranch === 'main') {
       return {
         action: `Create completion PR for ${taskId}.`,
-        suggestedCommand: `bash scripts/operator/create-completion-pr.sh ${taskId} chore/complete-${taskId}`,
+        suggestedCommand: `forge pr create-completion -- --id ${taskId} --branch chore/complete-${taskId}`,
       };
     }
 
     return {
       action: `Create implementation PR for ${taskId}.`,
-      suggestedCommand: `bash scripts/operator/create-implementation-pr.sh ${taskId} "${taskId}: Implementation"`,
+      suggestedCommand: `forge pr create-implementation -- --id ${taskId} --title "${taskId}: Implementation"`,
     };
   }
 
