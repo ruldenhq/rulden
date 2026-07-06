@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0046` — Use Forge PR commands in recommendations (`in_progress`).
+- [ ] `TASK-0046` — Use Forge PR commands in recommendations (`ready_for_pr`).
 
 ## Next
 
-- [ ] Run Reviewer for `TASK-0046`.
+- [ ] Prepare PR for `TASK-0046`.
 
 ## Later
 
