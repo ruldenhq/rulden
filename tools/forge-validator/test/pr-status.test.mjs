@@ -165,7 +165,7 @@ test('renderPrStatus handles no active task', () => {
   assert.match(report, /forge task new/);
 });
 
-test('ready_for_pr task branch with missing implementation PR recommends creating implementation PR', () => {
+test('ready_for_pr task branch with missing implementation PR recommends Forge create-implementation', () => {
   const status = prStatus({
     implementationPr: missingPr('implementation', 'task/TASK-0042-example'),
   });
@@ -173,7 +173,7 @@ test('ready_for_pr task branch with missing implementation PR recommends creatin
   const action = computePrStatusNextAction(status);
 
   assert.equal(action.action, 'Create implementation PR for TASK-0042.');
-  assert.equal(action.suggestedCommand, 'bash scripts/operator/create-implementation-pr.sh TASK-0042 "TASK-0042: Implementation"');
+  assert.equal(action.suggestedCommand, 'forge pr create-implementation -- --id TASK-0042 --title "TASK-0042: Implementation"');
 });
 
 test('ready_for_pr task branch with pending implementation PR recommends waiting', () => {
@@ -194,7 +194,7 @@ test('ready_for_pr task branch with pending implementation PR recommends waiting
   assert.equal(action.suggestedCommand, 'gh pr checks 12 --watch');
 });
 
-test('ready_for_pr task branch with passing implementation PR recommends implementation merge', () => {
+test('ready_for_pr task branch with passing implementation PR recommends Forge merge-implementation', () => {
   const status = prStatus({
     implementationPr: openPr('implementation', 'task/TASK-0042-example', {
       status: 'passing',
@@ -209,10 +209,10 @@ test('ready_for_pr task branch with passing implementation PR recommends impleme
   const action = computePrStatusNextAction(status);
 
   assert.equal(action.action, 'Merge implementation PR #12 for TASK-0042.');
-  assert.equal(action.suggestedCommand, 'bash scripts/operator/merge-implementation-pr.sh 12 TASK-0042 task/TASK-0042-example');
+  assert.equal(action.suggestedCommand, 'forge pr merge-implementation -- --pr 12 --id TASK-0042 --branch task/TASK-0042-example');
 });
 
-test('ready_for_pr main branch with missing completion PR recommends creating completion PR', () => {
+test('ready_for_pr main branch with missing completion PR recommends Forge create-completion', () => {
   const status = prStatus({
     lifecycleStatus: lifecycleState({ branch: 'main' }),
     completionPr: missingPr('completion', 'chore/complete-TASK-0042'),
@@ -221,10 +221,10 @@ test('ready_for_pr main branch with missing completion PR recommends creating co
   const action = computePrStatusNextAction(status);
 
   assert.equal(action.action, 'Create completion PR for TASK-0042.');
-  assert.equal(action.suggestedCommand, 'bash scripts/operator/create-completion-pr.sh TASK-0042 chore/complete-TASK-0042');
+  assert.equal(action.suggestedCommand, 'forge pr create-completion -- --id TASK-0042 --branch chore/complete-TASK-0042');
 });
 
-test('ready_for_pr main branch with passing completion PR recommends completion merge', () => {
+test('ready_for_pr main branch with passing completion PR recommends Forge merge-completion', () => {
   const status = prStatus({
     lifecycleStatus: lifecycleState({ branch: 'main' }),
     completionPr: openPr('completion', 'chore/complete-TASK-0042', {
@@ -240,7 +240,7 @@ test('ready_for_pr main branch with passing completion PR recommends completion 
   const action = computePrStatusNextAction(status);
 
   assert.equal(action.action, 'Merge completion PR #13 for TASK-0042.');
-  assert.equal(action.suggestedCommand, 'bash scripts/operator/merge-completion-pr.sh 13 TASK-0042 chore/complete-TASK-0042');
+  assert.equal(action.suggestedCommand, 'forge pr merge-completion -- --pr 13 --id TASK-0042 --branch chore/complete-TASK-0042');
 });
 
 test('dirty working tree blocks remote PR action recommendations', () => {
@@ -366,7 +366,7 @@ test('completion branch with failing completion PR recommends inspecting checks'
   assert.equal(action.suggestedCommand, 'gh pr checks 13');
 });
 
-test('completion branch with passing mergeable completion PR recommends completion merge', () => {
+test('completion branch with passing mergeable completion PR recommends Forge merge-completion', () => {
   const status = prStatus({
     lifecycleStatus: lifecycleState({
       branch: 'chore/complete-TASK-0042',
@@ -388,7 +388,7 @@ test('completion branch with passing mergeable completion PR recommends completi
   const action = computePrStatusNextAction(status);
 
   assert.equal(action.action, 'Merge completion PR #13 for TASK-0042.');
-  assert.equal(action.suggestedCommand, 'bash scripts/operator/merge-completion-pr.sh 13 TASK-0042 chore/complete-TASK-0042');
+  assert.equal(action.suggestedCommand, 'forge pr merge-completion -- --pr 13 --id TASK-0042 --branch chore/complete-TASK-0042');
 });
 
 test('completion branch with merged completion PR recommends post-task check', () => {

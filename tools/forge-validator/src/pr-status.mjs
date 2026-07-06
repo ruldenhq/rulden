@@ -322,7 +322,7 @@ function computeCompletionBranchNextAction(taskId, completionPr, branch) {
 
   return {
     action: `Merge completion PR #${prNumber} for ${taskId}.`,
-    suggestedCommand: `bash scripts/operator/merge-completion-pr.sh ${prNumber} ${taskId} ${branch}`,
+    suggestedCommand: `forge pr merge-completion -- --pr ${prNumber} --id ${taskId} --branch ${branch}`,
   };
 }
 
@@ -387,13 +387,13 @@ export function computePrStatusNextAction(status) {
     if (isMain) {
       return {
         action: `Create completion PR for ${taskId}.`,
-        suggestedCommand: `bash scripts/operator/create-completion-pr.sh ${taskId} ${completionBranchForTask(taskId)}`,
+        suggestedCommand: `forge pr create-completion -- --id ${taskId} --branch ${completionBranchForTask(taskId)}`,
       };
     }
 
     return {
       action: `Create implementation PR for ${taskId}.`,
-      suggestedCommand: `bash scripts/operator/create-implementation-pr.sh ${taskId} "${taskId}: Implementation"`,
+      suggestedCommand: `forge pr create-implementation -- --id ${taskId} --title "${taskId}: Implementation"`,
     };
   }
 
@@ -452,13 +452,13 @@ export function computePrStatusNextAction(status) {
   if (isMain) {
     return {
       action: `Merge completion PR #${prNumber} for ${taskId}.`,
-      suggestedCommand: `bash scripts/operator/merge-completion-pr.sh ${prNumber} ${taskId} ${completionBranchForTask(taskId)}`,
+      suggestedCommand: `forge pr merge-completion -- --pr ${prNumber} --id ${taskId} --branch ${completionBranchForTask(taskId)}`,
     };
   }
 
   return {
     action: `Merge implementation PR #${prNumber} for ${taskId}.`,
-    suggestedCommand: `bash scripts/operator/merge-implementation-pr.sh ${prNumber} ${taskId} ${target.headBranch}`,
+    suggestedCommand: `forge pr merge-implementation -- --pr ${prNumber} --id ${taskId} --branch ${target.headBranch}`,
   };
 }
 
