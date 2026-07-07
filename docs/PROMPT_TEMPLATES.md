@@ -79,13 +79,13 @@ Prompt templates guide reasoning. Operator scripts execute repeated local PR ope
 
 Use:
 
-    bash scripts/operator/create-implementation-pr.sh TASK-XXXX "TASK-XXXX: Title" task/TASK-XXXX-branch-name
-    bash scripts/operator/check-pr.sh PR_NUMBER
-    bash scripts/operator/merge-implementation-pr.sh PR_NUMBER TASK-XXXX task/TASK-XXXX-branch-name
-    bash scripts/operator/create-completion-pr.sh TASK-XXXX
-    bash scripts/operator/check-completion-pr.sh PR_NUMBER
-    bash scripts/operator/merge-completion-pr.sh PR_NUMBER TASK-XXXX chore/complete-TASK-XXXX
-    bash scripts/operator/post-task-check.sh TASK-XXXX
+    forge pr create-implementation -- --id TASK-XXXX --title "TASK-XXXX: Title"
+    forge pr watch -- --pr PR_NUMBER
+    forge pr merge-implementation -- --pr PR_NUMBER --id TASK-XXXX --branch task/TASK-XXXX-branch-name
+    forge pr create-completion -- --id TASK-XXXX --branch chore/complete-TASK-XXXX
+    forge pr watch -- --pr PR_NUMBER
+    forge pr merge-completion -- --pr PR_NUMBER --id TASK-XXXX --branch chore/complete-TASK-XXXX
+    forge task check -- --id TASK-XXXX
 
 ## Out of scope
 
@@ -134,7 +134,7 @@ The Reviewer prompt is responsible for setting this canonical format when it acc
 
 Use the local prompt generator to render a role template with task-specific values:
 
-    bash scripts/operator/prompt.sh ROLE TASK_ID [PR_NUMBER]
+    forge prompt ROLE TASK_ID [PR_NUMBER]
 
 Supported roles:
 
@@ -148,10 +148,10 @@ Supported roles:
 
 Examples:
 
-    bash scripts/operator/prompt.sh planner TASK-0030
-    bash scripts/operator/prompt.sh builder TASK-0030
-    bash scripts/operator/prompt.sh implementation-pr TASK-0030 62
-    bash scripts/operator/prompt.sh completion-pr TASK-0030 63
+    forge prompt planner TASK-0030
+    forge prompt builder TASK-0030
+    forge prompt implementation-pr TASK-0030 62
+    forge prompt completion-pr TASK-0030 63
 
 The generator reads templates from `.forge/prompts/` and prints the rendered prompt to stdout.
 
@@ -169,9 +169,9 @@ Use it to reduce manual copy/paste, not to bypass the Forge lifecycle.
 
 ## Prompt generator UX
 
-`bash scripts/operator/prompt.sh --help` prints usage, supported roles, active-task behavior, and examples.
+`forge prompt --help` prints usage, supported roles, active-task behavior, and examples.
 
-`bash scripts/operator/prompt.sh --list` prints the supported roles:
+`forge prompt --list` prints the supported roles:
 
     planner
     builder
@@ -183,21 +183,21 @@ Use it to reduce manual copy/paste, not to bypass the Forge lifecycle.
 
 Explicit usage remains supported:
 
-    bash scripts/operator/prompt.sh builder TASK-0032
-    bash scripts/operator/prompt.sh reviewer TASK-0032
-    bash scripts/operator/prompt.sh implementation-pr TASK-0032 66
-    bash scripts/operator/prompt.sh completion-pr TASK-0032 67
+    forge prompt builder TASK-0032
+    forge prompt reviewer TASK-0032
+    forge prompt implementation-pr TASK-0032 66
+    forge prompt completion-pr TASK-0032 67
 
 When `docs/TASKS.md` has exactly one active task in the `## Now` section, the task id can be omitted:
 
-    bash scripts/operator/prompt.sh builder
-    bash scripts/operator/prompt.sh tester
-    bash scripts/operator/prompt.sh reviewer
+    forge prompt builder
+    forge prompt tester
+    forge prompt reviewer
 
 For PR roles, the task id can also be omitted while keeping the PR number:
 
-    bash scripts/operator/prompt.sh implementation-pr 66
-    bash scripts/operator/prompt.sh completion-pr 67
+    forge prompt implementation-pr 66
+    forge prompt completion-pr 67
 
 If there is no active task or the active task board is ambiguous, pass the task id explicitly.
 
@@ -220,7 +220,7 @@ When working from this repository without a global Forge install, use pnpm exec:
 
 The CLI command delegates to the lower-level script:
 
-    bash scripts/operator/prompt.sh ROLE [TASK_ID] [PR_NUMBER]
+    forge prompt ROLE [TASK_ID] [PR_NUMBER]
 
 The script remains the source of truth for prompt rendering behavior.
 <!-- TASK-0033-FORGE-PROMPT-CLI:END -->
