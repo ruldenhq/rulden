@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0047` — Use Forge task check command in recommendations (`in_progress`).
+- [ ] `TASK-0047` — Use Forge task check command in recommendations (`ready_for_pr`).
 
 ## Next
 
-- [ ] Run Reviewer for `TASK-0047`.
+- [ ] Prepare PR for `TASK-0047`.
 
 ## Later
 
