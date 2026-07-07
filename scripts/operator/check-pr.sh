@@ -5,6 +5,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/lib.sh"
 
 usage() {
+  echo "Preferred Forge command:"
+  echo '  forge pr watch -- --pr PR_NUMBER'
+  echo
+  echo "Compatibility script:"
   echo "Usage: bash scripts/operator/check-pr.sh PR_NUMBER [--no-watch]"
 }
 

@@ -1,5 +1,22 @@
 # Forge Operator Scripts
 
+## Canonical operator surface
+
+Use the Forge CLI as the primary operator interface:
+
+    forge next
+    forge pr status
+    forge pr watch -- --pr PR_NUMBER
+    forge pr create-implementation -- --id TASK-XXXX --title "TASK-XXXX: Implementation"
+    forge pr merge-implementation -- --pr PR_NUMBER --id TASK-XXXX --branch task/TASK-XXXX-branch-name
+    forge pr create-completion -- --id TASK-XXXX --branch chore/complete-TASK-XXXX
+    forge pr merge-completion -- --pr PR_NUMBER --id TASK-XXXX --branch chore/complete-TASK-XXXX
+    forge prompt ROLE [TASK_ID] [PR_NUMBER]
+    forge task check -- --id TASK-XXXX
+
+The raw `bash scripts/operator/...` scripts remain available as compatibility/fallback entrypoints. They are not the preferred operator surface for new workflow instructions.
+
+
 This document describes the local operator scripts used to reduce repeated copy-paste shell commands during Forge tasks.
 
 The scripts are intentionally small bash helpers. They do not replace Forge Validator, GitHub CLI, or the human approval flow.
@@ -126,6 +143,8 @@ Recovery should be minimal: correct the board format, verify, then rerun the com
 Usage:
 
     bash scripts/operator/prompt.sh ROLE TASK_ID [PR_NUMBER]
+
+The raw shell examples below are compatibility/fallback examples. Prefer the Forge CLI commands above for normal operation.
 
 Examples:
 
