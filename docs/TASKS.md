@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0048` — Use Forge command surface in prompt templates (`proposed`).
+- [ ] `TASK-0048` — Use Forge command surface in prompt templates (`approved`).
 
 ## Next
 
-- [ ] Run Planner for `TASK-0048`.
+- [ ] Run Builder for `TASK-0048`.
 
 ## Later
 
