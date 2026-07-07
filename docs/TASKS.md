@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0048` — Use Forge command surface in prompt templates (`in_progress`).
+- [ ] `TASK-0048` — Use Forge command surface in prompt templates (`ready_for_pr`).
 
 ## Next
 
-- [ ] Run Reviewer for `TASK-0048`.
+- [ ] Prepare PR for `TASK-0048`.
 
 ## Later
 
