@@ -19,15 +19,15 @@ Title: {{TASK_TITLE}}
 
 Create or reuse implementation PR:
 
-    bash scripts/operator/create-implementation-pr.sh {{TASK_ID}} "{{TASK_ID}}: {{TASK_TITLE}}" {{BRANCH_NAME}}
+    forge pr create-implementation -- --id {{TASK_ID}} --title "{{TASK_ID}}: {{TASK_TITLE}}"
 
 Check PR:
 
-    bash scripts/operator/check-pr.sh {{PR_NUMBER}}
+    forge pr watch -- --pr {{PR_NUMBER}}
 
 Merge only after explicit operator approval:
 
-    bash scripts/operator/merge-implementation-pr.sh {{PR_NUMBER}} {{TASK_ID}} {{BRANCH_NAME}}
+    forge pr merge-implementation -- --pr {{PR_NUMBER}} --id {{TASK_ID}} --branch {{BRANCH_NAME}}
 
 ## Rules
 

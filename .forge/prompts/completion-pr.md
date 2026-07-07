@@ -16,19 +16,19 @@ Repository: {{REPO_PATH}}
 
 Create or reuse completion PR:
 
-    bash scripts/operator/create-completion-pr.sh {{TASK_ID}}
+    forge pr create-completion -- --id {{TASK_ID}} --branch chore/complete-{{TASK_ID}}
 
 Check completion PR:
 
-    bash scripts/operator/check-completion-pr.sh {{PR_NUMBER}}
+    forge pr watch -- --pr {{PR_NUMBER}}
 
 Merge only after explicit operator approval:
 
-    bash scripts/operator/merge-completion-pr.sh {{PR_NUMBER}} {{TASK_ID}} chore/complete-{{TASK_ID}}
+    forge pr merge-completion -- --pr {{PR_NUMBER}} --id {{TASK_ID}} --branch chore/complete-{{TASK_ID}}
 
 Final check:
 
-    bash scripts/operator/post-task-check.sh {{TASK_ID}}
+    forge task check -- --id {{TASK_ID}}
 
 ## Rules
 
