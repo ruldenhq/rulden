@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0047` — Use Forge task check command in recommendations (`ready_for_pr`).
+- [ ] No active task.
 
 ## Next
 
-- [ ] Prepare PR for `TASK-0047`.
+- [ ] Define the next task.
 
 ## Later
 
@@ -14,6 +14,7 @@
 
 ## Completed
 
+- [x] `TASK-0047` — Use Forge task check command in recommendations (`completed`, 2026-07-08).
 - [x] `TASK-0046` — Use Forge PR commands in recommendations (`completed`, 2026-07-06).
 - [x] `TASK-0045` — Add Forge PR operator commands (`completed`, 2026-07-06).
 - [x] `TASK-0044` — Add Forge post-task check command (`completed`, 2026-07-06).
