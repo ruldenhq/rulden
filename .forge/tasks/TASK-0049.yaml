@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0049
 title: "Add Forge guidance to compatibility script help"
-status: ready_for_pr
+status: completed
 workflow: .forge/workflows/feature.yaml
 
 goal: "Define and deliver Add Forge guidance to compatibility script help."
