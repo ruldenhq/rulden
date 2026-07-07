@@ -16,6 +16,14 @@ usage() {
 Forge prompt generator
 
 Usage:
+Preferred Forge command:
+  forge prompt --help
+  forge prompt --list
+  forge prompt ROLE [TASK_ID] [PR_NUMBER]
+  forge prompt implementation-pr [TASK_ID] PR_NUMBER
+  forge prompt completion-pr [TASK_ID] PR_NUMBER
+
+Compatibility script:
   bash scripts/operator/prompt.sh --help
   bash scripts/operator/prompt.sh -h
   bash scripts/operator/prompt.sh --list
@@ -245,7 +253,7 @@ main() {
   local role="$1"
 
   if ! is_known_role "$role"; then
-    die "Unknown role: ${role}. Run: bash scripts/operator/prompt.sh --list"
+    die "Unknown role: ${role}. Run: forge prompt --list (or bash scripts/operator/prompt.sh --list for compatibility)"
   fi
 
   local root

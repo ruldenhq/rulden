@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0049` — Add Forge guidance to compatibility script help (`approved`).
+- [ ] `TASK-0049` — Add Forge guidance to compatibility script help (`in_progress`).
 
 ## Next
 
-- [ ] Run Builder for `TASK-0049`.
+- [ ] Run Tester for `TASK-0049`.
 
 ## Later
 

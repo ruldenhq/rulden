@@ -5,6 +5,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/lib.sh"
 
 usage() {
+  echo "Preferred Forge command:"
+  echo '  forge pr create-implementation -- --id TASK-XXXX --title "TASK-XXXX: Implementation"'
+  echo
+  echo "Compatibility script:"
   echo "Usage: bash scripts/operator/create-implementation-pr.sh TASK_ID PR_TITLE [BRANCH_NAME]"
 }
 
