@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0047` — Use Forge task check command in recommendations (`approved`).
+- [ ] `TASK-0047` — Use Forge task check command in recommendations (`in_progress`).
 
 ## Next
 
-- [ ] Run Builder for `TASK-0047`.
+- [ ] Run Tester for `TASK-0047`.
 
 ## Later
 

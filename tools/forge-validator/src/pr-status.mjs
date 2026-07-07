@@ -281,7 +281,7 @@ function computeCompletionBranchNextAction(taskId, completionPr, branch) {
   if (prState === 'MERGED') {
     return {
       action: `Run post-task check for ${taskId}.`,
-      suggestedCommand: `bash scripts/operator/post-task-check.sh ${taskId}`,
+      suggestedCommand: `forge task check -- --id ${taskId}`,
     };
   }
 
@@ -404,7 +404,7 @@ export function computePrStatusNextAction(status) {
     if (isMain) {
       return {
         action: `Run post-task check for ${taskId}.`,
-        suggestedCommand: `bash scripts/operator/post-task-check.sh ${taskId}`,
+        suggestedCommand: `forge task check -- --id ${taskId}`,
       };
     }
 

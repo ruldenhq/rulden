@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0047
 title: "Use Forge task check command in recommendations"
-status: approved
+status: in_progress
 workflow: .forge/workflows/feature.yaml
 
 goal: "Define and deliver Use Forge task check command in recommendations."

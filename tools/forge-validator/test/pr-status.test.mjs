@@ -391,7 +391,7 @@ test('completion branch with passing mergeable completion PR recommends Forge me
   assert.equal(action.suggestedCommand, 'forge pr merge-completion -- --pr 13 --id TASK-0042 --branch chore/complete-TASK-0042');
 });
 
-test('completion branch with merged completion PR recommends post-task check', () => {
+test('completion branch with merged completion PR recommends Forge task check', () => {
   const status = prStatus({
     lifecycleStatus: lifecycleState({
       branch: 'chore/complete-TASK-0042',
@@ -406,7 +406,7 @@ test('completion branch with merged completion PR recommends post-task check', (
   const action = computePrStatusNextAction(status);
 
   assert.equal(action.action, 'Run post-task check for TASK-0042.');
-  assert.equal(action.suggestedCommand, 'bash scripts/operator/post-task-check.sh TASK-0042');
+  assert.equal(action.suggestedCommand, 'forge task check -- --id TASK-0042');
 });
 
 test('no active task on main still recommends defining the next task', () => {
