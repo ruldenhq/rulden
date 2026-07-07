@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0049` — Add Forge guidance to compatibility script help (`proposed`).
+- [ ] `TASK-0049` — Add Forge guidance to compatibility script help (`approved`).
 
 ## Next
 
-- [ ] Run Planner for `TASK-0049`.
+- [ ] Run Builder for `TASK-0049`.
 
 ## Later
 
