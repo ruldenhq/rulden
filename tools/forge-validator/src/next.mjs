@@ -123,7 +123,7 @@ export function detectNextPhase(status) {
   if (taskStatus === 'completed') {
     return {
       action: `Run post-task check for ${taskId}, then define the next task.`,
-      suggestedCommand: `bash scripts/operator/post-task-check.sh ${taskId}`,
+      suggestedCommand: `forge task check -- --id ${taskId}`,
     };
   }
 
