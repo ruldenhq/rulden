@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0049` — Add Forge guidance to compatibility script help (`in_progress`).
+- [ ] `TASK-0049` — Add Forge guidance to compatibility script help (`ready_for_pr`).
 
 ## Next
 
-- [ ] Run Reviewer for `TASK-0049`.
+- [ ] Prepare PR for `TASK-0049`.
 
 ## Later
 
