@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0051` — Guard implementation PR creation from main (`approved`).
+- [ ] `TASK-0051` — Guard implementation PR creation from main (`in_progress`).
 
 ## Next
 
-- [ ] Run Builder for `TASK-0051`.
+- [ ] Run Tester for `TASK-0051`.
 
 ## Later
 

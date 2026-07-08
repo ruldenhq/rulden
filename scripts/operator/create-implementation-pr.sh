@@ -10,6 +10,7 @@ usage() {
   echo
   echo "Compatibility script:"
   echo "Usage: bash scripts/operator/create-implementation-pr.sh TASK_ID PR_TITLE [BRANCH_NAME]"
+  echo "Safety: refuses to run from main; use a non-main task branch."
 }
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
@@ -29,6 +30,17 @@ forge_require_clean_tree
 forge_require_task_status "$TASK_ID" "ready_for_pr"
 forge_require_artifact_chain "$TASK_ID"
 forge_run_verify_summary "/tmp/forge-operator-create-implementation-pr-verify.log"
+
+CURRENT_BRANCH="$(git branch --show-current)"
+if [ "$CURRENT_BRANCH" = "main" ] || [ "$BRANCH_NAME" = "main" ]; then
+  echo "ERROR: Refusing to create an implementation PR from main." >&2
+  echo "Implementation PR head branch must be a non-main task branch." >&2
+  echo "Current branch: ${CURRENT_BRANCH}" >&2
+  echo "Requested head branch: ${BRANCH_NAME}" >&2
+  echo "Switch to a task branch before running this command." >&2
+  echo "Example: git switch -c task/${TASK_ID}-short-description" >&2
+  exit 1
+fi
 
 forge_info "Push branch"
 git push -u origin "$BRANCH_NAME"

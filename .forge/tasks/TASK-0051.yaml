@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0051
 title: "Guard implementation PR creation from main"
-status: approved
+status: in_progress
 workflow: .forge/workflows/feature.yaml
 
 goal: "Define and deliver Guard implementation PR creation from main."

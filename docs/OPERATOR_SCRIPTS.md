@@ -39,7 +39,7 @@ You must already be authenticated with GitHub CLI when using PR scripts.
 | Script | Purpose |
 | --- | --- |
 | `scripts/operator/check-state.sh` | Inspect local Forge state and run verify. |
-| `scripts/operator/create-implementation-pr.sh` | Push the task branch and create or reuse an implementation PR. |
+| `scripts/operator/create-implementation-pr.sh` | Push the task branch and create or reuse an implementation PR. Refuses to run from `main`; use a non-main task branch. |
 | `scripts/operator/check-pr.sh` | Inspect an implementation PR and check CI without merging. |
 | `scripts/operator/merge-implementation-pr.sh` | Merge an implementation PR and verify `main`. |
 | `scripts/operator/create-completion-pr.sh` | Complete a task after implementation merge and open a completion PR. |
@@ -248,3 +248,9 @@ These commands are local-only. They do not create branches, commits, pushes, pul
 Use `forge run inspect` when you need a short, repeatable state snapshot instead of copying a larger manual sanity-check block.
 
 Use `forge run verify` when you need a short verification command that records before/after state, prints a log path, and exits with the real verification status.
+
+### Implementation PR main-branch guard
+
+`forge pr create-implementation` / `scripts/operator/create-implementation-pr.sh` refuses to run from `main`.
+
+Implementation PRs must use a non-main task branch as the head branch. This prevents accidental direct pushes of implementation commits to `origin/main` before a pull request exists.
