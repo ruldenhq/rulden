@@ -29,7 +29,7 @@ forge_info "Validate implementation PR preconditions"
 forge_require_clean_tree
 forge_require_task_status "$TASK_ID" "ready_for_pr"
 forge_require_artifact_chain "$TASK_ID"
-forge_run_verify_summary "/tmp/forge-operator-create-implementation-pr-verify.log"
+forge_run_compact_verify "/tmp/forge-${TASK_ID:-operator}-create-implementation-pr-verify.log"
 
 CURRENT_BRANCH="$(git branch --show-current)"
 if [ "$CURRENT_BRANCH" = "main" ] || [ "$BRANCH_NAME" = "main" ]; then
@@ -57,7 +57,7 @@ This PR contains the task implementation and its Forge evidence chain.
 
 ## Verification
 
-- pnpm -C tools/forge-validator verify
+- Compact verification log: `/tmp/forge-${TASK_ID:-operator}-create-implementation-pr-verify.log`
 
 Final local verify:
 

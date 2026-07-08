@@ -206,3 +206,62 @@ forge_slug_task_id() {
   local task_id="$1"
   printf '%s\n' "$task_id" | tr '[:upper:]' '[:lower:]'
 }
+
+
+# Run a command while preserving the complete output in a log file and printing
+# only a concise operator-facing summary.
+forge_run_compact_command() {
+    local log_file="$1"
+    shift
+
+    local log_dir
+    log_dir="$(dirname "$log_file")"
+    mkdir -p "$log_dir"
+
+    printf 'Full log: %s\n' "$log_file"
+
+    set +e
+    "$@" >"$log_file" 2>&1
+    local command_exit=$?
+    set -e
+
+    printf 'COMMAND_EXIT=%s\n' "$command_exit"
+
+    grep -E '^[[:space:]]*ℹ (tests|pass|fail) ' "$log_file" | tail -3 || true
+    grep -E 'Forge contract validation (passed|failed)' "$log_file" | tail -1 || true
+
+    if [ "$command_exit" -ne 0 ]; then
+        printf '\n== Compact failure log tail ==\n'
+        tail -80 "$log_file" || true
+    fi
+
+    return "$command_exit"
+}
+
+# Compact wrapper for the high-noise Forge verification command.
+forge_run_compact_verify() {
+    local log_file="$1"
+
+    printf 'Full log: %s\n' "$log_file"
+
+    local log_dir
+    log_dir="$(dirname "$log_file")"
+    mkdir -p "$log_dir"
+
+    set +e
+    pnpm -C tools/forge-validator verify >"$log_file" 2>&1
+    local verify_exit=$?
+    set -e
+
+    printf 'VERIFY_EXIT=%s\n' "$verify_exit"
+
+    grep -E '^[[:space:]]*ℹ (tests|pass|fail) ' "$log_file" | tail -3 || true
+    grep -E 'Forge contract validation (passed|failed)' "$log_file" | tail -1 || true
+
+    if [ "$verify_exit" -ne 0 ]; then
+        printf '\n== Compact verify failure log tail ==\n'
+        tail -80 "$log_file" || true
+    fi
+
+    return "$verify_exit"
+}

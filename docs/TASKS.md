@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0052` — Add compact verification output for operator workflows (`approved`).
+- [ ] `TASK-0052` — Add compact verification output for operator workflows (`in_progress`).
 
 ## Next
 
-- [ ] Run Builder for `TASK-0052`.
+- [ ] Run Tester for `TASK-0052`.
 
 ## Later
 

@@ -31,7 +31,7 @@ git pull --ff-only origin main
 forge_require_clean_tree
 forge_require_task_status "$TASK_ID" "ready_for_pr"
 forge_require_artifact_chain "$TASK_ID"
-forge_run_verify_summary "/tmp/forge-operator-create-completion-pr-before-verify.log"
+forge_run_compact_verify "/tmp/forge-${TASK_ID:-operator}-create-completion-pr-verify.log"
 
 forge_info "Create completion branch"
 if git rev-parse --verify "$COMPLETION_BRANCH" >/dev/null 2>&1; then
@@ -45,7 +45,7 @@ pnpm -C tools/forge-validator run task:complete -- --id "$TASK_ID"
 forge_require_task_status "$TASK_ID" "completed"
 
 forge_info "Verify completion branch"
-forge_run_verify_summary "/tmp/forge-operator-create-completion-pr-after-verify.log"
+forge_run_compact_verify "/tmp/forge-${TASK_ID:-operator}-create-completion-pr-verify.log"
 
 forge_info "Commit completion"
 git add ".forge/tasks/${TASK_ID}.yaml" docs/TASKS.md
@@ -67,7 +67,7 @@ This updates the Forge task contract and task board from ready_for_pr to complet
 
 ## Verification
 
-- pnpm -C tools/forge-validator verify
+- Compact verification log: `/tmp/forge-${TASK_ID:-operator}-create-completion-pr-verify.log`
 
 Final local verify:
 
