@@ -254,3 +254,12 @@ Use `forge run verify` when you need a short verification command that records b
 `forge pr create-implementation` / `scripts/operator/create-implementation-pr.sh` refuses to run from `main`.
 
 Implementation PRs must use a non-main task branch as the head branch. This prevents accidental direct pushes of implementation commits to `origin/main` before a pull request exists.
+
+
+### Compact operator verification output
+
+Operator workflows use compact verification output for high-noise verification steps.
+
+The full `pnpm -C tools/forge-validator verify` output is preserved in a deterministic `/tmp/forge-...-verify.log` file, while stdout prints only the log path, exit code, test summary, and Forge contract validation result.
+
+This keeps chat-driven and terminal-driven operation readable without losing the full debug log.
