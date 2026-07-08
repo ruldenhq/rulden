@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0052
 title: "Add compact verification output for operator workflows"
-status: ready_for_pr
+status: completed
 workflow: .forge/workflows/feature.yaml
 
 goal: "Define and deliver Add compact verification output for operator workflows."

@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0052` — Add compact verification output for operator workflows (`ready_for_pr`).
+- [ ] No active task.
 
 ## Next
 
-- [ ] Prepare PR for `TASK-0052`.
+- [ ] Define the next task.
 
 ## Later
 
@@ -14,6 +14,7 @@
 
 ## Completed
 
+- [x] `TASK-0052` — Add compact verification output for operator workflows (`completed`, 2026-07-08).
 - [x] `TASK-0051` — Guard implementation PR creation from main (`completed`, 2026-07-08).
 - [x] `TASK-0050` — Add safe generated operator command runners (`completed`, 2026-07-08).
 - [x] `TASK-0049` — Add Forge guidance to compatibility script help (`completed`, 2026-07-08).
