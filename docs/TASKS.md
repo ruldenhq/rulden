@@ -6,7 +6,7 @@
 
 ## Next
 
-- [ ] Run Tester for `TASK-0052`.
+- [ ] Run Reviewer for `TASK-0052`.
 
 ## Later
 
