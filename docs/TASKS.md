@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] No active task.
+- [ ] `TASK-0054` — Release v0.5.0 (`approved`).
 
 ## Next
 
-- [ ] Define the next task.
+- [ ] Run Builder for `TASK-0054`.
 
 ## Later
 
