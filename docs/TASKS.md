@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0050` — Add safe generated operator command runners (`in_progress`).
+- [ ] `TASK-0050` — Add safe generated operator command runners (`ready_for_pr`).
 
 ## Next
 
-- [ ] Run Reviewer for `TASK-0050`.
+- [ ] Prepare PR for `TASK-0050`.
 
 ## Later
 
