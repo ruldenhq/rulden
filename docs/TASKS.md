@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] No active task.
+- [ ] `TASK-0052` — Add compact verification output for operator workflows (`approved`).
 
 ## Next
 
-- [ ] Define the next task.
+- [ ] Run Builder for `TASK-0052`.
 
 ## Later
 
