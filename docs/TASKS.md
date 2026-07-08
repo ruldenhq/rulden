@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0054` — Release v0.5.0 (`ready_for_pr`).
+- [ ] No active task.
 
 ## Next
 
-- [ ] Prepare PR for `TASK-0054`.
+- [ ] Define the next task.
 
 ## Later
 
@@ -14,6 +14,7 @@
 
 ## Completed
 
+- [x] `TASK-0054` — Release v0.5.0 (`completed`, 2026-07-09).
 - [x] `TASK-0053` — Unify compact verification output across operator workflows (`completed`, 2026-07-09).
 - [x] `TASK-0052` — Add compact verification output for operator workflows (`completed`, 2026-07-08).
 - [x] `TASK-0051` — Guard implementation PR creation from main (`completed`, 2026-07-08).
