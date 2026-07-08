@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0050` — Add safe generated operator command runners (`ready_for_pr`).
+- [ ] No active task.
 
 ## Next
 
-- [ ] Prepare PR for `TASK-0050`.
+- [ ] Define the next task.
 
 ## Later
 
@@ -14,6 +14,7 @@
 
 ## Completed
 
+- [x] `TASK-0050` — Add safe generated operator command runners (`completed`, 2026-07-08).
 - [x] `TASK-0049` — Add Forge guidance to compatibility script help (`completed`, 2026-07-08).
 - [x] `TASK-0048` — Use Forge command surface in prompt templates (`completed`, 2026-07-08).
 - [x] `TASK-0047` — Use Forge task check command in recommendations (`completed`, 2026-07-08).
