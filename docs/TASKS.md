@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0053` — Unify compact verification output across operator workflows (`approved`).
+- [ ] `TASK-0053` — Unify compact verification output across operator workflows (`in_progress`).
 
 ## Next
 
-- [ ] Run Builder for `TASK-0053`.
+- [ ] Run Tester for `TASK-0053`.
 
 ## Later
 

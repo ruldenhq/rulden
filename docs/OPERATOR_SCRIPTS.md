@@ -263,3 +263,26 @@ Operator workflows use compact verification output for high-noise verification s
 The full `pnpm -C tools/forge-validator verify` output is preserved in a deterministic `/tmp/forge-...-verify.log` file, while stdout prints only the log path, exit code, test summary, and Forge contract validation result.
 
 This keeps chat-driven and terminal-driven operation readable without losing the full debug log.
+
+### Unified compact verification standard
+
+Compact verification is now the standard verification output for operator workflows.
+
+High-noise operator scripts should use `forge_run_compact_verify` instead of printing raw `pnpm -C tools/forge-validator verify` output or duplicating summary extraction logic.
+
+Expected stdout shape:
+
+    Full log: /tmp/forge-...-verify.log
+    VERIFY_EXIT=0
+    ℹ tests ...
+    ℹ pass ...
+    ℹ fail 0
+    Forge contract validation passed.
+
+The full log remains available in `/tmp/forge-...-verify.log` for debugging.
+
+Compact verification log paths should follow this shape:
+
+    /tmp/forge-${TASK_ID:-operator}-...-verify.log
+
+This keeps task-aware workflows task-scoped while preserving an `operator` fallback.

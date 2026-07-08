@@ -32,7 +32,7 @@ forge_info "Forge status"
 pnpm -C tools/forge-validator run status
 
 forge_info "Final verify"
-forge_run_verify_summary "/tmp/forge-operator-post-task-check-verify.log"
+forge_run_compact_verify "/tmp/forge-${TASK_ID:-operator}-post-task-check-verify.log"
 
 forge_info "Prune deleted remote branches"
 git remote prune origin || true

@@ -38,7 +38,7 @@ forge_check_pr_ci "$PR_NUMBER" || true
 
 forge_info "Local sanity"
 git status --short --branch
-forge_run_verify_summary "/tmp/forge-operator-check-pr-verify.log"
+forge_run_compact_verify "/tmp/forge-${TASK_ID:-operator}-check-pr-verify.log"
 
 echo
 echo "CHECK_PR_OK=1"

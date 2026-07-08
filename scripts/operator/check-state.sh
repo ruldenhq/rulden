@@ -33,7 +33,7 @@ if [ -n "$TASK_ID" ]; then
 fi
 
 forge_info "Forge verify"
-forge_run_verify_summary "/tmp/forge-operator-check-state-verify.log"
+forge_run_compact_verify "/tmp/forge-${TASK_ID:-operator}-check-state-verify.log"
 
 echo
 echo "CHECK_STATE_OK=1"

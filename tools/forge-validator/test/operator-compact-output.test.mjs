@@ -129,3 +129,99 @@ test('PR body compact log references do not use shell command substitution backt
     );
   }
 });
+
+test('legacy verify summary helper delegates to compact verify', () => {
+  const lib = readRepoFile('scripts/operator/lib.sh');
+  const summaryStart = lib.indexOf('forge_run_verify_summary()');
+  const compactStart = lib.indexOf('forge_run_compact_command()');
+
+  assert.notEqual(summaryStart, -1, 'expected legacy summary helper to exist');
+  assert.notEqual(compactStart, -1, 'expected compact command helper to exist');
+
+  const summarySection = lib.slice(summaryStart, compactStart);
+
+  assert.match(
+    summarySection,
+    /forge_run_verify_summary\(\)\s*\{\s*forge_run_compact_verify "\$@"\s*\}/s,
+    'legacy summary helper should be a thin compatibility wrapper around compact verify',
+  );
+
+  assert.doesNotMatch(
+    summarySection,
+    /pnpm -C tools\/forge-validator verify/,
+    'legacy summary helper should not duplicate full verify execution logic',
+  );
+
+  assert.doesNotMatch(
+    summarySection,
+    /grep -E/,
+    'legacy summary helper should not duplicate summary extraction logic',
+  );
+});
+
+test('high-noise operator workflows use compact verify consistently', () => {
+  const highNoiseScripts = [
+    'scripts/operator/check-pr.sh',
+    'scripts/operator/check-state.sh',
+    'scripts/operator/create-implementation-pr.sh',
+    'scripts/operator/create-completion-pr.sh',
+    'scripts/operator/merge-implementation-pr.sh',
+    'scripts/operator/merge-completion-pr.sh',
+    'scripts/operator/post-task-check.sh',
+  ];
+
+  for (const scriptPath of highNoiseScripts) {
+    const content = readRepoFile(scriptPath);
+
+    assert.match(
+      content,
+      /forge_run_compact_verify/,
+      `${scriptPath} should use compact verification output`,
+    );
+
+    assert.doesNotMatch(
+      content,
+      /forge_run_verify_summary/,
+      `${scriptPath} should not call the legacy summary helper directly`,
+    );
+
+    assert.doesNotMatch(
+      content,
+      /pnpm -C tools\/forge-validator verify/,
+      `${scriptPath} should not run full verify directly`,
+    );
+  }
+});
+
+test('operator verify execution is centralized in compact helper', () => {
+  const scriptPaths = [
+    'scripts/operator/check-pr.sh',
+    'scripts/operator/check-state.sh',
+    'scripts/operator/create-implementation-pr.sh',
+    'scripts/operator/create-completion-pr.sh',
+    'scripts/operator/merge-implementation-pr.sh',
+    'scripts/operator/merge-completion-pr.sh',
+    'scripts/operator/post-task-check.sh',
+    'scripts/operator/prompt.sh',
+    'scripts/operator/check-completion-pr.sh',
+  ];
+
+  for (const scriptPath of scriptPaths) {
+    const content = readRepoFile(scriptPath);
+
+    assert.doesNotMatch(
+      content,
+      /pnpm -C tools\/forge-validator verify/,
+      `${scriptPath} should not duplicate compact verify implementation`,
+    );
+  }
+
+  const lib = readRepoFile('scripts/operator/lib.sh');
+  const directVerifyMatches = lib.match(/pnpm -C tools\/forge-validator verify/g) ?? [];
+
+  assert.equal(
+    directVerifyMatches.length,
+    1,
+    'scripts/operator/lib.sh should contain exactly one direct full verify invocation',
+  );
+});
