@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0054` — Release v0.5.0 (`approved`).
+- [ ] `TASK-0054` — Release v0.5.0 (`in_progress`).
 
 ## Next
 
-- [ ] Run Builder for `TASK-0054`.
+- [ ] Run Tester for `TASK-0054`.
 
 ## Later
 
