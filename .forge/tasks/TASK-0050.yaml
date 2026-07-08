@@ -1,0 +1,70 @@
+schema_version: 1
+
+id: TASK-0050
+title: "Add safe generated operator command runners"
+status: approved
+workflow: .forge/workflows/feature.yaml
+
+goal: "Add a small local Forge CLI runner surface that executes safe operator checks with honest before/after state reporting and log paths."
+
+in_scope:
+  - Add a `forge run` command group for safe local operator runners.
+  - Implement MVP runners for `inspect` and `verify`.
+  - Require and validate `--id TASK-XXXX` for task-scoped runner commands.
+  - Report branch, working-tree state, selected task state, command outcomes, exit status, and log path.
+  - Store runner logs outside tracked project files or in an ignored location so runner execution does not dirty the repository.
+  - Return non-zero exit codes on failed checks instead of printing false success markers.
+  - Update CLI help and operator documentation for the new runner usage.
+  - Add tests covering CLI dispatch, argument validation, runner success/failure behavior, and non-mutation expectations.
+  - Preserve existing Forge Validator verification behavior.
+
+out_of_scope:
+  - Automatically creating branches, commits, pushes, pull requests, merges, releases, or deployments.
+  - Automatically editing task artifacts or generating planner, builder, tester, or reviewer report content.
+  - Replacing existing Forge commands or compatibility scripts.
+  - Adding a UI, dashboard, daemon, watcher, or non-CLI workflow surface.
+  - Modifying completed task contracts or completed task artifacts.
+  - Rewriting previous task evidence.
+  - Adding unrelated features outside TASK-0050.
+
+allowed_files:
+  - .forge/tasks/TASK-0050.yaml
+  - docs/TASKS.md
+  - docs/OPERATOR_SCRIPTS.md
+  - .forge/artifacts/TASK-0050/plan-001.md
+  - .forge/artifacts/TASK-0050/build-report-001.md
+  - .forge/artifacts/TASK-0050/test-report-001.md
+  - .forge/artifacts/TASK-0050/review-report-001.md
+  - tools/forge-validator/package.json
+  - tools/forge-validator/src/cli.mjs
+  - tools/forge-validator/src/operator-runner.mjs
+  - tools/forge-validator/test/cli.test.mjs
+  - tools/forge-validator/test/operator-runner.test.mjs
+
+protected_files:
+  - .github/workflows/forge-contracts.yml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - completed TASK-0001..TASK-0049 contracts and artifacts
+
+acceptance_criteria:
+  - id: AC-01
+    description: "`forge run inspect -- --id TASK-0050` is supported as a safe local inspection runner that reports git state, selected task state, and Forge next/status information without mutating tracked files."
+  - id: AC-02
+    description: "`forge run verify -- --id TASK-0050` is supported as a safe local verification runner that records before/after state, runs existing Forge verification, prints a log path, and exits non-zero when verification fails."
+  - id: AC-03
+    description: Runner argument validation rejects missing task IDs, invalid task IDs, and unknown runner subcommands with clear errors.
+  - id: AC-04
+    description: Existing Forge CLI behavior for next, status, verify, task, artifact, prompt, pr, and release commands remains compatible.
+  - id: AC-05
+    description: Focused tests cover CLI dispatch and runner behavior without relying on remote GitHub actions.
+  - id: AC-06
+    description: Existing Forge Validator verification still passes.
+  - id: AC-07
+    description: The task lifecycle artifacts are created and linked correctly.
+
+required_checks:
+  - verify
