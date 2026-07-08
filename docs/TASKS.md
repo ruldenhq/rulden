@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0053` — Unify compact verification output across operator workflows (`in_progress`).
+- [ ] `TASK-0053` — Unify compact verification output across operator workflows (`ready_for_pr`).
 
 ## Next
 
-- [ ] Run Reviewer for `TASK-0053`.
+- [ ] Prepare PR for `TASK-0053`.
 
 ## Later
 
