@@ -37,7 +37,7 @@ forge_check_pr_ci "$PR_NUMBER"
 
 forge_info "Local pre-merge sanity"
 forge_require_clean_tree
-forge_run_verify_summary "/tmp/forge-operator-merge-implementation-pr-before-verify.log"
+forge_run_compact_verify "/tmp/forge-${TASK_ID:-operator}-merge-implementation-pr-before-verify.log"
 
 forge_info "Merge implementation PR"
 gh pr merge "$PR_NUMBER" --merge --delete-branch
@@ -51,7 +51,7 @@ git status --short --branch
 forge_require_task_status "$TASK_ID" "ready_for_pr"
 
 forge_info "Verify main"
-forge_run_verify_summary "/tmp/forge-operator-merge-implementation-pr-main-verify.log"
+forge_run_compact_verify "/tmp/forge-${TASK_ID:-operator}-merge-implementation-pr-main-verify.log"
 
 forge_info "Final state"
 git status --short --branch
