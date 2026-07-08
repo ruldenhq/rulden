@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0054` — Release v0.5.0 (`in_progress`).
+- [ ] `TASK-0054` — Release v0.5.0 (`ready_for_pr`).
 
 ## Next
 
-- [ ] Run Reviewer for `TASK-0054`.
+- [ ] Prepare PR for `TASK-0054`.
 
 ## Later
 
