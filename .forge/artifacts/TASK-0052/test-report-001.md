@@ -141,3 +141,7 @@ Full verification:
 ## Outcome
 
 PASS
+
+## PR body backtick regression check
+
+A follow-up static check verifies that compact log paths in generated PR bodies are not wrapped in shell backticks inside unquoted heredocs. This prevents shell command substitution from trying to execute `/tmp/forge-...-verify.log` files during PR creation.

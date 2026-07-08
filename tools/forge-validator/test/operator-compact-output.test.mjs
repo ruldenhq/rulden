@@ -106,3 +106,26 @@ test('PR creation workflows execute compact verify before remote mutation', () =
     );
   }
 });
+
+test('PR body compact log references do not use shell command substitution backticks', () => {
+  const scriptPaths = [
+    'scripts/operator/create-implementation-pr.sh',
+    'scripts/operator/create-completion-pr.sh',
+  ];
+
+  for (const scriptPath of scriptPaths) {
+    const content = readRepoFile(scriptPath);
+
+    assert.doesNotMatch(
+      content,
+      /`\/tmp\/forge-\$\{TASK_ID:-operator\}-[a-z0-9-]+-verify\.log`/,
+      `${scriptPath} should not wrap /tmp compact log paths in shell backticks inside heredoc bodies`,
+    );
+
+    assert.match(
+      content,
+      /Compact verification log: \/tmp\/forge-\$\{TASK_ID:-operator\}-[a-z0-9-]+-verify\.log/,
+      `${scriptPath} should still mention the compact verification log path in the PR body`,
+    );
+  }
+});

@@ -67,7 +67,7 @@ This updates the Forge task contract and task board from ready_for_pr to complet
 
 ## Verification
 
-- Compact verification log: `/tmp/forge-${TASK_ID:-operator}-create-completion-pr-verify.log`
+- Compact verification log: /tmp/forge-${TASK_ID:-operator}-create-completion-pr-verify.log
 
 Final local verify:
 

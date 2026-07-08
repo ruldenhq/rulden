@@ -57,7 +57,7 @@ This PR contains the task implementation and its Forge evidence chain.
 
 ## Verification
 
-- Compact verification log: `/tmp/forge-${TASK_ID:-operator}-create-implementation-pr-verify.log`
+- Compact verification log: /tmp/forge-${TASK_ID:-operator}-create-implementation-pr-verify.log
 
 Final local verify:
 
