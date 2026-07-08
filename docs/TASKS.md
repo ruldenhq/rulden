@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0050` — Add safe generated operator command runners (`approved`).
+- [ ] `TASK-0050` — Add safe generated operator command runners (`in_progress`).
 
 ## Next
 
-- [ ] Run Builder for `TASK-0050`.
+- [ ] Run Tester for `TASK-0050`.
 
 ## Later
 

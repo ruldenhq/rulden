@@ -471,3 +471,24 @@ test("runPrOperatorCommand executes a safe local command", () => {
 
   assert.equal(exitCode, 0);
 });
+
+test("renderHelp includes Forge run operator commands", () => {
+  assert.match(renderHelp(), /forge run inspect -- --id TASK-XXXX/);
+  assert.match(renderHelp(), /forge run verify -- --id TASK-XXXX/);
+});
+
+test("resolveCommand maps run inspect to the operator runner script", () => {
+  assert.deepEqual(resolveCommand(["run", "inspect", "--", "--id", "TASK-0050"]), {
+    kind: "node-script",
+    script: "operator-runner.mjs",
+    args: ["inspect", "--", "--id", "TASK-0050"],
+  });
+});
+
+test("resolveCommand maps run verify to the operator runner script", () => {
+  assert.deepEqual(resolveCommand(["run", "verify", "--", "--id", "TASK-0050"]), {
+    kind: "node-script",
+    script: "operator-runner.mjs",
+    args: ["verify", "--", "--id", "TASK-0050"],
+  });
+});

@@ -13,6 +13,7 @@ const scriptByCommand = {
   next: "next.mjs",
   status: "status.mjs",
   smoke: "workflow-smoke.mjs",
+  run: "operator-runner.mjs",
 };
 
 const taskScriptByCommand = {
@@ -176,6 +177,8 @@ function baseRenderHelp() {
     "  forge status",
     "  forge smoke",
     "  forge verify",
+    "  forge run inspect -- --id TASK-XXXX",
+    "  forge run verify -- --id TASK-XXXX",
     "  forge task new -- --id TASK-XXXX --title \"Task title\"",
     "  forge task stage -- --id TASK-XXXX --stage planner",
     "  forge task complete -- --id TASK-XXXX",

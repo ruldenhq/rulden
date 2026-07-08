@@ -228,3 +228,23 @@ Lower-level fallback:
     bash scripts/operator/prompt.sh builder
     bash scripts/operator/prompt.sh implementation-pr 68
 <!-- TASK-0033-FORGE-PROMPT-CLI:END -->
+
+## Safe Local Runner Commands
+
+Prefer the Forge CLI runner commands for repeated local inspection and verification flows.
+
+Recommended commands:
+
+    forge run inspect -- --id TASK-XXXX
+    forge run verify -- --id TASK-XXXX
+
+Local fallback:
+
+    node tools/forge-validator/src/cli.mjs run inspect -- --id TASK-XXXX
+    node tools/forge-validator/src/cli.mjs run verify -- --id TASK-XXXX
+
+These commands are local-only. They do not create branches, commits, pushes, pull requests, merges, releases, or deployments.
+
+Use `forge run inspect` when you need a short, repeatable state snapshot instead of copying a larger manual sanity-check block.
+
+Use `forge run verify` when you need a short verification command that records before/after state, prints a log path, and exits with the real verification status.

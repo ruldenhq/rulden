@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0050
 title: "Add safe generated operator command runners"
-status: approved
+status: in_progress
 workflow: .forge/workflows/feature.yaml
 
 goal: "Add a small local Forge CLI runner surface that executes safe operator checks with honest before/after state reporting and log paths."
