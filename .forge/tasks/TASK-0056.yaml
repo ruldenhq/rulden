@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0056
 title: "Make lifecycle transitions atomic and PR check registration reliable"
-status: approved
+status: in_progress
 workflow: .forge/workflows/feature.yaml
 
 goal: "Prevent Forge lifecycle and pull-request orchestration commands from reporting success while leaving repositories in invalid or prematurely classified states."

@@ -267,3 +267,50 @@ test('stageTask rejects board mismatch without updating contract', async () => {
 
   assert.match(contract, /^status: approved$/m);
 });
+
+test('stageTask rejects reviewer transition without review report and preserves repository state', async () => {
+  const repositoryRoot = await makeFixture({
+    status: 'in_progress',
+    boardStatus: 'in_progress',
+    nextLine: '- [ ] Run Reviewer for `TASK-9999`.',
+  });
+
+  const contractPath = path.join(
+    repositoryRoot,
+    '.forge',
+    'tasks',
+    'TASK-9999.yaml',
+  );
+  const boardPath = path.join(
+    repositoryRoot,
+    'docs',
+    'TASKS.md',
+  );
+
+  const contractBefore = await fs.readFile(contractPath, 'utf8');
+  const boardBefore = await fs.readFile(boardPath, 'utf8');
+
+  await assert.rejects(
+    () =>
+      stageTask({
+        repositoryRoot,
+        taskId: 'TASK-9999',
+        stage: 'reviewer',
+      }),
+    /review(?:-| )report-001\.md|review report/i,
+  );
+
+  const contractAfter = await fs.readFile(contractPath, 'utf8');
+  const boardAfter = await fs.readFile(boardPath, 'utf8');
+
+  assert.equal(
+    contractAfter,
+    contractBefore,
+    'reviewer rejection must preserve task contract bytes',
+  );
+  assert.equal(
+    boardAfter,
+    boardBefore,
+    'reviewer rejection must preserve task-board bytes',
+  );
+});
