@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0055` — Make Forge Validator test suite deterministic and repository-agnostic (`ready_for_pr`).
+- [ ] No active task.
 
 ## Next
 
-- [ ] Prepare PR for `TASK-0055`.
+- [ ] Define the next task.
 
 ## Later
 
@@ -14,6 +14,7 @@
 
 ## Completed
 
+- [x] `TASK-0055` — Make Forge Validator test suite deterministic and repository-agnostic (`completed`, 2026-07-13).
 - [x] `TASK-0054` — Release v0.5.0 (`completed`, 2026-07-09).
 - [x] `TASK-0053` — Unify compact verification output across operator workflows (`completed`, 2026-07-09).
 - [x] `TASK-0052` — Add compact verification output for operator workflows (`completed`, 2026-07-08).
