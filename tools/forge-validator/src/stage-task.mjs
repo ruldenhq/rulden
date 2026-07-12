@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { validateRepository } from "./validate.mjs";
 
 const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const defaultRepositoryRoot = path.resolve(packageDir, '../..');
@@ -145,6 +146,158 @@ export function parseTaskContract(contractText) {
   };
 }
 
+
+function countExactLine(markdown, expectedLine) {
+  return markdown
+    .split(/\r?\n/)
+    .filter((line) => line === expectedLine)
+    .length;
+}
+
+function stageTaskLine(taskId, title, status) {
+  return `- [ ] \`${taskId}\` — ${title} (\`${status}\`).`;
+}
+
+function stageNextLine(taskId, label) {
+  return label === "Prepare PR"
+    ? `- [ ] Prepare PR for \`${taskId}\`.`
+    : `- [ ] ${label} for \`${taskId}\`.`;
+}
+
+export function classifyStageRepositoryState(
+  contractText,
+  boardText,
+  {
+    taskId,
+    stage,
+  },
+) {
+  validateTaskId(taskId);
+  validateStage(stage);
+
+  const transition = stageTransitions[stage];
+  const task = parseTaskContract(contractText);
+
+  if (task.id !== taskId) {
+    throw new Error(
+      `Task contract id mismatch: expected ${taskId}, found ${task.id}.`,
+    );
+  }
+
+  const sourceTaskLine = stageTaskLine(
+    taskId,
+    task.title,
+    transition.fromStatus,
+  );
+
+  const targetTaskLine = stageTaskLine(
+    taskId,
+    task.title,
+    transition.toStatus,
+  );
+
+  const sourceNextLine = stageNextLine(
+    taskId,
+    transition.fromNext,
+  );
+
+  const targetNextLine = stageNextLine(
+    taskId,
+    transition.toNext,
+  );
+
+  const expectedLines = [
+    ...new Set([
+      sourceTaskLine,
+      targetTaskLine,
+      sourceNextLine,
+      targetNextLine,
+    ]),
+  ];
+
+  const lineCounts = new Map(
+    expectedLines.map((line) => [
+      line,
+      countExactLine(boardText, line),
+    ]),
+  );
+
+  const duplicateLines = expectedLines.filter(
+    (line) => lineCounts.get(line) > 1,
+  );
+
+  const sourceBoardMatches =
+    lineCounts.get(sourceTaskLine) === 1
+    && lineCounts.get(sourceNextLine) === 1
+    && (
+      targetTaskLine === sourceTaskLine
+      || lineCounts.get(targetTaskLine) === 0
+    )
+    && lineCounts.get(targetNextLine) === 0;
+
+  const targetBoardMatches =
+    lineCounts.get(targetTaskLine) === 1
+    && lineCounts.get(targetNextLine) === 1
+    && (
+      sourceTaskLine === targetTaskLine
+      || lineCounts.get(sourceTaskLine) === 0
+    )
+    && lineCounts.get(sourceNextLine) === 0;
+
+  const contractAtSource =
+    task.status === transition.fromStatus;
+
+  const contractAtTarget =
+    task.status === transition.toStatus;
+
+  if (!contractAtSource && !contractAtTarget) {
+    throw new Error(
+      `Task ${taskId} must be ${transition.fromStatus} before ${stage} transition.`,
+    );
+  }
+
+  if (duplicateLines.length > 0) {
+    throw new Error(
+      [
+        `Task ${taskId} is in a partial ${stage} transition state.`,
+        `Duplicate lifecycle board entries were found: ${duplicateLines.join(" | ")}.`,
+        `Recovery: reconcile .forge/tasks/${taskId}.yaml and docs/TASKS.md, remove duplicate lifecycle entries, preserve existing artifacts, run forge verify, then rerun forge task stage --id ${taskId} --stage ${stage}.`,
+      ].join(" "),
+    );
+  }
+
+  if (
+    contractAtSource
+    && sourceBoardMatches
+    && !targetBoardMatches
+  ) {
+    return {
+      mode: "apply",
+      task,
+      transition,
+    };
+  }
+
+  if (
+    contractAtTarget
+    && targetBoardMatches
+  ) {
+    return {
+      mode: "noop",
+      task,
+      transition,
+    };
+  }
+
+  throw new Error(
+    [
+      `Task ${taskId} is in a partial ${stage} transition state.`,
+      `Contract status is ${task.status}; source board match=${sourceBoardMatches}; target board match=${targetBoardMatches}.`,
+      `Recovery: reconcile .forge/tasks/${taskId}.yaml and docs/TASKS.md so both represent either the ${transition.fromStatus}/${transition.fromNext} source state or the ${transition.toStatus}/${transition.toNext} target state, preserve existing artifacts, run forge verify, then rerun forge task stage --id ${taskId} --stage ${stage}.`,
+    ].join(" "),
+  );
+}
+
 export function stageTaskContract(contractText, { taskId, stage }) {
   validateTaskId(taskId);
   validateStage(stage);
@@ -215,6 +368,7 @@ export async function validateStageEvidence({
   repositoryRoot,
   taskId,
   stage,
+  validateRepositoryFn = validateRepository,
 } = {}) {
   if (stage !== "reviewer") {
     return null;
@@ -245,6 +399,39 @@ export async function validateStageEvidence({
   if (!artifactStat.isFile()) {
     throw new Error(
       `Reviewer transition requires a regular review report file: ${relativeArtifactPath}.`,
+    );
+  }
+
+  const validation = await validateRepositoryFn(
+    repositoryRoot,
+  );
+
+  if (
+    !validation
+    || typeof validation.ok !== "boolean"
+    || !Array.isArray(validation.errors)
+  ) {
+    throw new Error(
+      "Reviewer transition received an invalid repository-validation result.",
+    );
+  }
+
+  if (!validation.ok) {
+    const artifactErrors = validation.errors.filter(
+      (error) =>
+        String(error).includes(relativeArtifactPath),
+    );
+
+    const diagnostics =
+      artifactErrors.length > 0
+        ? artifactErrors
+        : validation.errors;
+
+    throw new Error(
+      [
+        `Reviewer transition requires a structurally valid review report: ${relativeArtifactPath}.`,
+        diagnostics.join(" | "),
+      ].join(" "),
     );
   }
 
@@ -307,39 +494,116 @@ export async function stageTask({
   taskId,
   stage,
   writeFile = fs.writeFile,
+  validateRepositoryFn = validateRepository,
 } = {}) {
   validateTaskId(taskId);
   validateStage(stage);
 
-  const taskPath = path.join(repositoryRoot, '.forge', 'tasks', `${taskId}.yaml`);
-  const boardPath = path.join(repositoryRoot, 'docs', 'TASKS.md');
+  const taskPath = path.join(
+    repositoryRoot,
+    ".forge",
+    "tasks",
+    `${taskId}.yaml`,
+  );
+
+  const boardPath = path.join(
+    repositoryRoot,
+    "docs",
+    "TASKS.md",
+  );
 
   let contractText;
 
   try {
-    contractText = await fs.readFile(taskPath, 'utf8');
+    contractText = await fs.readFile(
+      taskPath,
+      "utf8",
+    );
   } catch (error) {
-    if (error && error.code === 'ENOENT') {
-      throw new Error(`Task contract does not exist: ${path.relative(repositoryRoot, taskPath)}`);
+    if (error && error.code === "ENOENT") {
+      throw new Error(
+        `Task contract does not exist: ${path.relative(repositoryRoot, taskPath)}`,
+      );
     }
 
     throw error;
   }
 
-  const boardText = await fs.readFile(boardPath, 'utf8');
+  const boardText = await fs.readFile(
+    boardPath,
+    "utf8",
+  );
 
-  const stagedContract = stageTaskContract(contractText, { taskId, stage });
-  const stagedBoard = stageTaskBoard(boardText, {
-    taskId,
-    title: stagedContract.task.title,
-    stage,
-  });
+  const repositoryState =
+    classifyStageRepositoryState(
+      contractText,
+      boardText,
+      {
+        taskId,
+        stage,
+      },
+    );
 
-  await validateStageEvidence({
-    repositoryRoot,
-    taskId,
-    stage,
-  });
+  try {
+    await validateStageEvidence({
+      repositoryRoot,
+      taskId,
+      stage,
+      validateRepositoryFn,
+    });
+  } catch (error) {
+    if (repositoryState.mode === "noop") {
+      throw new Error(
+        [
+          `Task ${taskId} already records the ${stage} target state, but required evidence is incomplete or invalid.`,
+          `Recovery: create or repair the required append-only evidence, run forge verify, then rerun forge task stage --id ${taskId} --stage ${stage}.`,
+          `Original diagnostic: ${error.message}`,
+        ].join(" "),
+        { cause: error },
+      );
+    }
+
+    throw error;
+  }
+
+  if (repositoryState.mode === "noop") {
+    return {
+      taskId,
+      title: repositoryState.task.title,
+      stage,
+      fromStatus:
+        repositoryState.transition.toStatus,
+      toStatus:
+        repositoryState.transition.toStatus,
+      taskPath: path.relative(
+        repositoryRoot,
+        taskPath,
+      ),
+      boardPath: path.relative(
+        repositoryRoot,
+        boardPath,
+      ),
+      changed: false,
+      alreadySatisfied: true,
+    };
+  }
+
+  const stagedContract = stageTaskContract(
+    contractText,
+    {
+      taskId,
+      stage,
+    },
+  );
+
+  const stagedBoard = stageTaskBoard(
+    boardText,
+    {
+      taskId,
+      title: stagedContract.task.title,
+      stage,
+    },
+  );
 
   await applyStageTransition({
     taskPath,
@@ -355,25 +619,50 @@ export async function stageTask({
     taskId,
     title: stagedContract.task.title,
     stage,
-    fromStatus: stagedContract.transition.fromStatus,
-    toStatus: stagedContract.transition.toStatus,
-    taskPath: path.relative(repositoryRoot, taskPath),
-    boardPath: path.relative(repositoryRoot, boardPath),
+    fromStatus:
+      stagedContract.transition.fromStatus,
+    toStatus:
+      stagedContract.transition.toStatus,
+    taskPath: path.relative(
+      repositoryRoot,
+      taskPath,
+    ),
+    boardPath: path.relative(
+      repositoryRoot,
+      boardPath,
+    ),
+    changed: true,
+    alreadySatisfied: false,
   };
 }
 
+
 export function renderStageResult(result) {
+  if (result.alreadySatisfied) {
+    return [
+      "Forge task stage already satisfied.",
+      "",
+      `Task: ${result.taskId}`,
+      `Title: ${result.title}`,
+      `Stage: ${result.stage}`,
+      `Status: ${result.toStatus} (no changes)`,
+      `Task contract: ${result.taskPath}`,
+      `Task board: ${result.boardPath}`,
+    ].join("\n");
+  }
+
   return [
-    'Forge task stage transitioned.',
-    '',
+    "Forge task stage transitioned.",
+    "",
     `Task: ${result.taskId}`,
     `Title: ${result.title}`,
     `Stage: ${result.stage}`,
     `Status: ${result.fromStatus} -> ${result.toStatus}`,
     `Task contract: ${result.taskPath}`,
     `Task board: ${result.boardPath}`,
-  ].join('\n');
+  ].join("\n");
 }
+
 
 export async function main() {
   const args = parseArgs();
