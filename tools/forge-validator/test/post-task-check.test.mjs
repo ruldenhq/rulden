@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 import {
@@ -113,7 +114,10 @@ function makeRunner({ branch = "main", dirty = false, verifyExitCode = 0 } = {})
 test("resolveDefaultRepoRoot points at the repository root", () => {
   const repoRoot = resolveDefaultRepoRoot();
 
-  assert.equal(path.basename(repoRoot), "ai-project-template");
+  assert.equal(
+    repoRoot,
+    path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.."),
+  );
   assert.equal(fs.existsSync(path.join(repoRoot, ".forge", "tasks")), true);
   assert.equal(fs.existsSync(path.join(repoRoot, "docs", "TASKS.md")), true);
 });
@@ -286,7 +290,11 @@ test("renderPostTaskCheckReport renders next action for passing state", () => {
 });
 
 test("forge task check help dispatches successfully through cli", () => {
-  const result = spawnSync(process.execPath, ["./src/cli.mjs", "task", "check", "--help"], {
+  const cliPath = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "../src/cli.mjs",
+  );
+  const result = spawnSync(process.execPath, [cliPath, "task", "check", "--help"], {
     cwd: process.cwd(),
     encoding: "utf8",
   });

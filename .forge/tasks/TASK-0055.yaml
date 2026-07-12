@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0055
 title: "Make Forge Validator test suite deterministic and repository-agnostic"
-status: approved
+status: in_progress
 workflow: .forge/workflows/feature.yaml
 
 goal: "Make the canonical Forge Validator test suite complete, deterministic, cwd-independent, and portable across repository checkout names while registering confirmed dogfooding findings in Project Forge."
