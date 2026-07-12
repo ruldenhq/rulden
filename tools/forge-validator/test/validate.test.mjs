@@ -1,26 +1,17 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+
 import { validateRepository } from '../src/validate.mjs';
+import { createValidatorFixture } from './helpers/validator-fixture.mjs';
 
 const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const repositoryRoot = path.resolve(packageDir, '..', '..');
 
 async function createFixture() {
-  const fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'forge-validator-'));
-
-  await fs.cp(path.join(repositoryRoot, '.forge'), path.join(fixtureRoot, '.forge'), {
-    recursive: true,
-  });
-  await fs.cp(path.join(repositoryRoot, 'docs'), path.join(fixtureRoot, 'docs'), {
-    recursive: true,
-  });
-  await fs.copyFile(path.join(repositoryRoot, 'AGENTS.md'), path.join(fixtureRoot, 'AGENTS.md'));
-
-  return fixtureRoot;
+  return createValidatorFixture();
 }
 
 async function withFixture(callback) {
