@@ -45,6 +45,7 @@ allowed_files:
   - tools/forge-validator/src/scaffold-artifact.mjs
   - tools/forge-validator/src/pr-watch.mjs
   - tools/forge-validator/src/pr-status.mjs
+  - tools/forge-validator/src/workflow-smoke.mjs
   - tools/forge-validator/test/stage-task.test.mjs
   - tools/forge-validator/test/scaffold-artifact.test.mjs
   - tools/forge-validator/test/pr-watch.test.mjs
