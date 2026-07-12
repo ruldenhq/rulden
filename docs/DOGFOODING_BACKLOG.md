@@ -99,19 +99,18 @@ Each entry must retain its stable identifier. Resolution commit and containing r
 
 ## DF-C002 — Lifecycle transition atomicity and recovery
 
-- Classification: candidate workflow reliability improvement
+- Classification: confirmed workflow reliability defect
 - Severity: high
-- Confirmation: workflow friction observed; failure matrix not yet formally reproduced upstream
-- Source: Forge and ForgePilot dogfooding
-- Observed behavior: multi-file lifecycle transitions require stronger guarantees around partial failure, safe retry, idempotency, and recovery.
-- Impact: interrupted transitions may require manual state inspection before a command can be safely repeated.
-- Consumer workaround: inspect task contract, task board, artifacts, and Git state before retrying any mutating command.
-- Upstream status: candidate
+- Confirmation: reproduced upstream during the TASK-0055 Reviewer transition on 2026-07-13
+- Source: Project Forge TASK-0055 Reviewer lifecycle execution
+- Observed behavior: the Reviewer stage command changed TASK-0055 and the task board to `ready_for_pr` before a required `review_report` artifact existed. Canonical verification then failed because the new lifecycle status required that artifact.
+- Impact: a successful mutating stage command can leave the repository in an invalid intermediate state until a separate artifact-creation step succeeds. An interruption between those steps requires manual diagnosis and recovery.
+- Consumer workaround: inspect the task contract, board, artifacts, and Git state after every mutating transition; create the missing append-only artifact without repeating the successful transition; then rerun canonical verification.
+- Upstream status: confirmed
 - Target task: TBD
-- Regression evidence: pending
+- Regression evidence: TASK-0055 Reviewer transition reproduced `in_progress -> ready_for_pr`, followed by a canonical verify result of 386 passed and 1 failed solely because `.forge/artifacts/TASK-0055/review-report-001.md` did not yet exist. No upstream fix or regression test has been implemented.
 - Resolution commit: pending
 - Containing release: pending
-
 ## DF-C003 — Artifact body editing and finalization UX
 
 - Classification: candidate operator-experience improvement

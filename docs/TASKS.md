@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0055` — Make Forge Validator test suite deterministic and repository-agnostic (`in_progress`).
+- [ ] `TASK-0055` — Make Forge Validator test suite deterministic and repository-agnostic (`ready_for_pr`).
 
 ## Next
 
-- [ ] Run Reviewer for `TASK-0055`.
+- [ ] Prepare PR for `TASK-0055`.
 
 ## Later
 
