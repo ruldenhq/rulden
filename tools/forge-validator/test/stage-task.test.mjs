@@ -20,6 +20,7 @@ async function makeFixture({
   status = 'proposed',
   boardStatus = status,
   nextLine = '- [ ] Run Planner for `TASK-9999`.',
+  reviewReport = false,
 } = {}) {
   const repositoryRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'forge-stage-task-'));
   const taskDir = path.join(repositoryRoot, '.forge', 'tasks');
@@ -66,6 +67,22 @@ async function makeFixture({
     ].join('\n'),
     'utf8',
   );
+
+  if (reviewReport) {
+    const artifactDir = path.join(
+      repositoryRoot,
+      '.forge',
+      'artifacts',
+      taskId,
+    );
+
+    await fs.mkdir(artifactDir, { recursive: true });
+    await fs.writeFile(
+      path.join(artifactDir, 'review-report-001.md'),
+      'review fixture\n',
+      'utf8',
+    );
+  }
 
   return repositoryRoot;
 }
@@ -209,6 +226,7 @@ for (const [stage, transition] of Object.entries(stageTransitions)) {
       status: transition.fromStatus,
       boardStatus: transition.fromStatus,
       nextLine: nextLine('TASK-9999', transition.fromNext),
+      reviewReport: stage === 'reviewer',
     });
 
     const result = await stageTask({

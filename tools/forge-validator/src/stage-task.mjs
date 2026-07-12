@@ -211,6 +211,49 @@ export function stageTaskBoard(markdown, { taskId, title, stage }) {
   return markdown.replace(currentTaskLine, nextTaskLine).replace(currentNextLine, nextNextLine);
 }
 
+export async function validateStageEvidence({
+  repositoryRoot,
+  taskId,
+  stage,
+} = {}) {
+  if (stage !== "reviewer") {
+    return null;
+  }
+
+  const relativeArtifactPath =
+    `.forge/artifacts/${taskId}/review-report-001.md`;
+
+  const artifactPath = path.join(
+    repositoryRoot,
+    relativeArtifactPath,
+  );
+
+  let artifactStat;
+
+  try {
+    artifactStat = await fs.stat(artifactPath);
+  } catch (error) {
+    if (error && error.code === "ENOENT") {
+      throw new Error(
+        `Reviewer transition requires review report: ${relativeArtifactPath}.`,
+      );
+    }
+
+    throw error;
+  }
+
+  if (!artifactStat.isFile()) {
+    throw new Error(
+      `Reviewer transition requires a regular review report file: ${relativeArtifactPath}.`,
+    );
+  }
+
+  return {
+    artifactPath: relativeArtifactPath,
+  };
+}
+
+
 export async function stageTask({
   repositoryRoot = defaultRepositoryRoot,
   taskId,
@@ -240,6 +283,12 @@ export async function stageTask({
   const stagedBoard = stageTaskBoard(boardText, {
     taskId,
     title: stagedContract.task.title,
+    stage,
+  });
+
+  await validateStageEvidence({
+    repositoryRoot,
+    taskId,
     stage,
   });
 
