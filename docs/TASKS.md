@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] No active task.
+- [ ] `TASK-0056` — Make lifecycle transitions atomic and PR check registration reliable (`approved`).
 
 ## Next
 
-- [ ] Define the next task.
+- [ ] Run Builder for `TASK-0056`.
 
 ## Later
 
