@@ -134,7 +134,9 @@ test("renderPrWatchReport renders failure state and next action", () => {
   assert.match(report, /Diagnostics:/);
 });
 
-function metadataResult() {
+function metadataResult(
+  headRefOid = "a".repeat(40),
+) {
   return {
     ok: true,
     exitCode: 0,
@@ -145,6 +147,7 @@ function metadataResult() {
       isDraft: false,
       mergeable: "MERGEABLE",
       headRefName: "chore/complete-TASK-0042",
+      headRefOid,
       baseRefName: "main",
       url: "https://github.com/example/repo/pull/89",
     }),
@@ -234,6 +237,7 @@ test("collectPrWatchStatus handles immediately registered passing checks", async
   assert.equal(result.registration.state, "immediate");
   assert.equal(result.registration.attempts, 1);
   assert.equal(result.state, "passing");
+  assert.equal(result.checkState, "passed");
   assert.equal(result.watch.skipped, false);
   assert.equal(
     calls.filter(([, args]) => args.includes("--watch")).length,
@@ -341,9 +345,9 @@ test("collectPrWatchStatus reports persistent missing checks without starting wa
     },
   });
 
-  assert.equal(result.registration.state, "missing");
+  assert.equal(result.registration.state, "not_registered");
   assert.equal(result.registration.attempts, 3);
-  assert.equal(result.state, "missing");
+  assert.equal(result.state, "timed_out");
   assert.equal(result.watch.skipped, true);
   assert.deepEqual(sleepCalls, [10, 10]);
   assert.equal(
@@ -493,6 +497,7 @@ test("collectPrWatchStatus preserves failing final checks", async () => {
   });
 
   assert.equal(result.state, "failing");
+  assert.equal(result.checkState, "failed");
   assert.equal(result.summary.failing, 1);
   assert.equal(result.watch.ok, false);
 });
@@ -538,6 +543,7 @@ test("collectPrWatchStatus preserves pending final checks", async () => {
   });
 
   assert.equal(result.state, "pending");
+  assert.equal(result.checkState, "pending");
   assert.equal(result.summary.pending, 1);
 });
 
@@ -578,4 +584,172 @@ test("renderPrWatchReport exposes delayed registration diagnostics", () => {
   assert.match(report, /State: delayed/);
   assert.match(report, /Attempts: 2\/12/);
   assert.match(report, /Delayed: yes/);
+});
+
+
+test("collectPrWatchStatus times out a bounded watch", async () => {
+  let observedTimeout = null;
+
+  const runner = async (_command, args, options = {}) => {
+    if (args[1] === "view") {
+      return metadataResult();
+    }
+
+    if (args.includes("--json")) {
+      return checkResult([pendingCheck]);
+    }
+
+    if (args.includes("--watch")) {
+      observedTimeout = options.timeoutMs;
+
+      return {
+        ok: false,
+        exitCode: 1,
+        stdout: "",
+        stderr: "watch timed out",
+        timedOut: true,
+      };
+    }
+
+    throw new Error(`Unexpected command: ${args.join(" ")}`);
+  };
+
+  const result = await collectPrWatchStatus({
+    prNumber: 89,
+    runner,
+    watchTimeoutMs: 1234,
+  });
+
+  assert.equal(observedTimeout, 1234);
+  assert.equal(result.state, "timed_out");
+  assert.equal(result.checkState, "timed_out");
+  assert.equal(result.watch.timedOut, true);
+});
+
+test("collectPrWatchStatus rejects a head change before watch", async () => {
+  let viewCalls = 0;
+  let watchCalls = 0;
+
+  const runner = async (_command, args) => {
+    if (args[1] === "view") {
+      viewCalls += 1;
+
+      return metadataResult(
+        viewCalls === 1
+          ? "a".repeat(40)
+          : "b".repeat(40),
+      );
+    }
+
+    if (args.includes("--json")) {
+      return checkResult([pendingCheck]);
+    }
+
+    if (args.includes("--watch")) {
+      watchCalls += 1;
+    }
+
+    throw new Error(`Unexpected command: ${args.join(" ")}`);
+  };
+
+  const result = await collectPrWatchStatus({
+    prNumber: 89,
+    runner,
+  });
+
+  assert.equal(result.state, "head_changed");
+  assert.equal(result.watch.skipped, true);
+  assert.equal(watchCalls, 0);
+});
+
+test("collectPrWatchStatus rejects a head change after watch", async () => {
+  let viewCalls = 0;
+  let checkCalls = 0;
+
+  const runner = async (_command, args) => {
+    if (args[1] === "view") {
+      viewCalls += 1;
+
+      return metadataResult(
+        viewCalls < 3
+          ? "a".repeat(40)
+          : "b".repeat(40),
+      );
+    }
+
+    if (args.includes("--json")) {
+      checkCalls += 1;
+
+      return checkResult(
+        checkCalls === 1
+          ? [pendingCheck]
+          : [passingCheck],
+      );
+    }
+
+    if (args.includes("--watch")) {
+      return {
+        ok: true,
+        exitCode: 0,
+        stdout: "checks passed",
+        stderr: "",
+        timedOut: false,
+      };
+    }
+
+    throw new Error(`Unexpected command: ${args.join(" ")}`);
+  };
+
+  const result = await collectPrWatchStatus({
+    prNumber: 89,
+    runner,
+  });
+
+  assert.equal(result.state, "head_changed");
+  assert.notEqual(result.checkState, "passed");
+});
+
+test("collectPrWatchStatus classifies cancelled checks as failed", async () => {
+  let checkCalls = 0;
+
+  const runner = async (_command, args) => {
+    if (args[1] === "view") {
+      return metadataResult();
+    }
+
+    if (args.includes("--json")) {
+      checkCalls += 1;
+
+      return checkResult(
+        checkCalls === 1
+          ? [pendingCheck]
+          : [{
+              name: "Forge Contracts",
+              state: "CANCELLED",
+              bucket: "cancelled",
+              link: "https://example.test/cancelled",
+            }],
+      );
+    }
+
+    if (args.includes("--watch")) {
+      return {
+        ok: false,
+        exitCode: 1,
+        stdout: "",
+        stderr: "checks cancelled",
+        timedOut: false,
+      };
+    }
+
+    throw new Error(`Unexpected command: ${args.join(" ")}`);
+  };
+
+  const result = await collectPrWatchStatus({
+    prNumber: 89,
+    runner,
+  });
+
+  assert.equal(result.state, "failing");
+  assert.equal(result.checkState, "failed");
 });
