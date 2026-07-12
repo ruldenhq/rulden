@@ -254,10 +254,59 @@ export async function validateStageEvidence({
 }
 
 
+export async function applyStageTransition({
+  taskPath,
+  boardPath,
+  contractBefore,
+  boardBefore,
+  contractAfter,
+  boardAfter,
+  writeFile = fs.writeFile,
+  rollbackWriteFile = fs.writeFile,
+} = {}) {
+  try {
+    await writeFile(taskPath, contractAfter, 'utf8');
+    await writeFile(boardPath, boardAfter, 'utf8');
+  } catch (error) {
+    const rollbackErrors = [];
+
+    for (
+      const [targetPath, originalText]
+      of [
+        [taskPath, contractBefore],
+        [boardPath, boardBefore],
+      ]
+    ) {
+      try {
+        await rollbackWriteFile(
+          targetPath,
+          originalText,
+          'utf8',
+        );
+      } catch (rollbackError) {
+        rollbackErrors.push(rollbackError);
+      }
+    }
+
+    if (rollbackErrors.length > 0) {
+      throw new AggregateError(
+        [error, ...rollbackErrors],
+        'Task stage transition failed and rollback could not fully restore repository state.',
+      );
+    }
+
+    throw new Error(
+      `Task stage transition failed; original repository state was restored: ${error.message}`,
+      { cause: error },
+    );
+  }
+}
+
 export async function stageTask({
   repositoryRoot = defaultRepositoryRoot,
   taskId,
   stage,
+  writeFile = fs.writeFile,
 } = {}) {
   validateTaskId(taskId);
   validateStage(stage);
@@ -292,8 +341,15 @@ export async function stageTask({
     stage,
   });
 
-  await fs.writeFile(taskPath, stagedContract.contractText, 'utf8');
-  await fs.writeFile(boardPath, stagedBoard, 'utf8');
+  await applyStageTransition({
+    taskPath,
+    boardPath,
+    contractBefore: contractText,
+    boardBefore: boardText,
+    contractAfter: stagedContract.contractText,
+    boardAfter: stagedBoard,
+    writeFile,
+  });
 
   return {
     taskId,

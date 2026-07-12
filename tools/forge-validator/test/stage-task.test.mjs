@@ -332,3 +332,99 @@ test('stageTask rejects reviewer transition without review report and preserves 
     'reviewer rejection must preserve task-board bytes',
   );
 });
+
+test('stageTask rolls back failed board write and succeeds on retry', async () => {
+  const repositoryRoot = await makeFixture({
+    status: 'approved',
+    boardStatus: 'approved',
+    nextLine: '- [ ] Run Builder for `TASK-9999`.',
+  });
+
+  const contractPath = path.join(
+    repositoryRoot,
+    '.forge',
+    'tasks',
+    'TASK-9999.yaml',
+  );
+
+  const boardPath = path.join(
+    repositoryRoot,
+    'docs',
+    'TASKS.md',
+  );
+
+  const contractBefore = await fs.readFile(
+    contractPath,
+    'utf8',
+  );
+
+  const boardBefore = await fs.readFile(
+    boardPath,
+    'utf8',
+  );
+
+  let failBoardWrite = true;
+
+  const writeFile = async (
+    targetPath,
+    text,
+    encoding,
+  ) => {
+    if (
+      targetPath === boardPath
+      && failBoardWrite
+    ) {
+      failBoardWrite = false;
+      throw new Error(
+        'simulated board write failure',
+      );
+    }
+
+    return fs.writeFile(
+      targetPath,
+      text,
+      encoding,
+    );
+  };
+
+  await assert.rejects(
+    () =>
+      stageTask({
+        repositoryRoot,
+        taskId: 'TASK-9999',
+        stage: 'builder',
+        writeFile,
+      }),
+    /original repository state was restored: simulated board write failure/,
+  );
+
+  assert.equal(
+    await fs.readFile(contractPath, 'utf8'),
+    contractBefore,
+  );
+
+  assert.equal(
+    await fs.readFile(boardPath, 'utf8'),
+    boardBefore,
+  );
+
+  const result = await stageTask({
+    repositoryRoot,
+    taskId: 'TASK-9999',
+    stage: 'builder',
+    writeFile,
+  });
+
+  assert.equal(result.fromStatus, 'approved');
+  assert.equal(result.toStatus, 'in_progress');
+
+  assert.match(
+    await fs.readFile(contractPath, 'utf8'),
+    /^status: in_progress$/m,
+  );
+
+  assert.match(
+    await fs.readFile(boardPath, 'utf8'),
+    /Run Tester for `TASK-9999`/,
+  );
+});
