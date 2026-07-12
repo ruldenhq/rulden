@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] No active task.
+- [ ] `TASK-0055` — Make Forge Validator test suite deterministic and repository-agnostic (`approved`).
 
 ## Next
 
-- [ ] Define the next task.
+- [ ] Run Builder for `TASK-0055`.
 
 ## Later
 

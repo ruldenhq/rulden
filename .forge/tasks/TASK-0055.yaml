@@ -1,0 +1,100 @@
+schema_version: 1
+
+id: TASK-0055
+title: "Make Forge Validator test suite deterministic and repository-agnostic"
+status: approved
+workflow: .forge/workflows/feature.yaml
+
+goal: "Make the canonical Forge Validator test suite complete, deterministic, cwd-independent, and portable across repository checkout names while registering confirmed dogfooding findings in Project Forge."
+
+in_scope:
+  - Replace the manually enumerated validator package test command with a deterministic Node.js test inventory runner.
+  - Discover, sort, print, and execute every intended top-level .test.mjs file exactly once.
+  - Fail clearly when the discovered test inventory is empty, duplicated, malformed, or incomplete.
+  - Make the validator suite produce the same result when invoked from the repository root or the validator package directory.
+  - Remove test assumptions that the repository checkout basename is ai-project-template.
+  - Fix post-task-check CLI tests that resolve ./src/cli.mjs from process.cwd().
+  - Replace validate.test.mjs dependence on copied live .forge and docs trees with a self-contained temporary fixture.
+  - Create required fixture tasks, documents, workflows, roles, templates, and artifact chains inside the test fixture.
+  - Preserve explicitly scoped repository-integration tests that inspect real tracked files without depending on the checkout basename.
+  - Add regression coverage for malformed concatenated test paths, duplicate inventory entries, empty inventory, and unregistered test files.
+  - Create docs/DOGFOODING_BACKLOG.md as the canonical upstream registry for confirmed findings and unconfirmed candidates.
+  - Register the ForgePilot validator findings without marking consumer-only workarounds as upstream resolutions.
+  - Preserve existing Forge Validator behavior outside the approved test-foundation changes.
+  - Run the canonical test and verify commands defined by .forge/project.yaml.
+
+out_of_scope:
+  - Porting the hardened delayed GitHub PR check registration watcher from ForgePilot.
+  - Changing PR status, PR merge, release, deployment, or publication behavior.
+  - Changing lifecycle stage transition atomicity, idempotency, or recovery behavior.
+  - Adding an artifact finalize or edit-body command.
+  - Changing PostgreSQL, Docker, Prisma, Next.js, or consumer application configuration.
+  - Adding ForgePilot pages, UI, or product features.
+  - Installing a global forge binary or changing system PATH configuration.
+  - Modifying completed task contracts or completed task artifacts.
+  - Rewriting historical evidence.
+  - Creating a release, tag, GitHub Release, deployment, or package publication.
+  - Fixing unrelated dogfooding findings in the same task.
+
+allowed_files:
+  - .forge/tasks/TASK-0055.yaml
+  - docs/TASKS.md
+  - docs/DOGFOODING_BACKLOG.md
+  - tools/forge-validator/package.json
+  - tools/forge-validator/src/test-runner.mjs
+  - tools/forge-validator/test/helpers/validator-fixture.mjs
+  - tools/forge-validator/test/test-runner.test.mjs
+  - tools/forge-validator/test/post-task-check.test.mjs
+  - tools/forge-validator/test/validate.test.mjs
+  - .forge/artifacts/TASK-0055/plan-001.md
+  - .forge/artifacts/TASK-0055/build-report-001.md
+  - .forge/artifacts/TASK-0055/test-report-001.md
+  - .forge/artifacts/TASK-0055/review-report-001.md
+
+protected_files:
+  - .github/workflows/forge-contracts.yml
+  - .forge/project.yaml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - scripts/operator
+  - completed TASK-0001..TASK-0054 contracts and artifacts
+
+acceptance_criteria:
+  - id: AC-01
+    description: "pnpm -C tools/forge-validator test exits with code 0."
+  - id: AC-02
+    description: "The canonical runner discovers every intended top-level .test.mjs file, sorts the inventory deterministically, prints it, and executes each file exactly once."
+  - id: AC-03
+    description: "Adding a new top-level .test.mjs file does not require manually editing a long package.json test-file list."
+  - id: AC-04
+    description: "The canonical runner exits non-zero with a clear diagnostic for an empty, duplicated, malformed, or incomplete test inventory."
+  - id: AC-05
+    description: "The canonical suite produces a passing result when invoked from both the repository root and tools/forge-validator."
+  - id: AC-06
+    description: "The validator suite passes from a checkout whose directory basename is not ai-project-template."
+  - id: AC-07
+    description: "post-task-check CLI tests resolve executable paths from module or package location rather than process.cwd()."
+  - id: AC-08
+    description: "validate.test.mjs no longer copies the live repository .forge or docs trees into its default temporary fixture."
+  - id: AC-09
+    description: "The self-contained fixture creates all required documents, task contracts, workflow files, role files, templates, and structurally valid plan, build, test, and review artifact inputs."
+  - id: AC-10
+    description: "Regression tests cover concatenated test paths, duplicate entries, empty inventory, and newly discovered test files."
+  - id: AC-11
+    description: "pnpm -C tools/forge-validator verify exits with code 0."
+  - id: AC-12
+    description: "Running the canonical test and verify commands does not modify tracked repository files."
+  - id: AC-13
+    description: "docs/DOGFOODING_BACKLOG.md records confirmed findings, candidates, consumer workarounds, upstream status, target task, resolution commit, and release fields."
+  - id: AC-14
+    description: "ForgePilot-only workarounds remain unresolved upstream until their Project Forge implementation, regression evidence, and release are recorded."
+  - id: AC-15
+    description: "The task changes only approved files and does not include the hardened PR watcher or unrelated reliability and template fixes."
+  - id: AC-16
+    description: "The task lifecycle artifacts are structurally valid and reference existing input artifacts."
+
+required_checks:
+  - verify
