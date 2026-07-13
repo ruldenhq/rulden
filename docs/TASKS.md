@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0056` — Make lifecycle transitions atomic and PR check registration reliable (`in_progress`).
+- [ ] `TASK-0056` — Make lifecycle transitions atomic and PR check registration reliable (`ready_for_pr`).
 
 ## Next
 
-- [ ] Run Reviewer for `TASK-0056`.
+- [ ] Prepare PR for `TASK-0056`.
 
 ## Later
 
