@@ -210,6 +210,34 @@ pnpm -C tools/forge-validator run artifact:new -- --id TASK-0015 --type plan
 pnpm -C tools/forge-validator run artifact:new -- --id TASK-0015 --type build_report
 pnpm -C tools/forge-validator run artifact:new -- --id TASK-0015 --type test_report
 pnpm -C tools/forge-validator run artifact:new -- --id TASK-0015 --type review_report
+
+## Safe artifact finalization
+
+Create the artifact scaffold first:
+
+    pnpm -C tools/forge-validator run artifact:new -- --id TASK-0015 --type build_report
+
+Prepare a separate Markdown body file and replace only the scaffold body:
+
+    node tools/forge-validator/src/cli.mjs artifact finalize -- --id TASK-0015 --type build-report --attempt 1 --body-file /tmp/build-body.md
+
+Supported finalization types:
+
+- `plan`
+- `build-report`
+- `test-report`
+- `review-report`
+
+The body file must contain body Markdown only. Empty content, complete YAML artifacts, directories, missing paths, and the canonical scaffold placeholder are rejected.
+
+The command preserves the existing YAML front matter bytes and runs canonical repository validation. Failed replacement triggers restoration of the original artifact. Applying identical content is an idempotent successful no-op.
+
+Validate an already edited artifact without writing:
+
+    node tools/forge-validator/src/cli.mjs artifact finalize -- --id TASK-0015 --type build-report --attempt 1
+
+The repository is not published as a public npm package. Use the repository-local command unless the existing `forge` bin has explicitly been linked or installed.
+
 ~~~
 
 Supported artifact types:

@@ -134,6 +134,26 @@ The packaged CLI supports the concise command shape:
     forge task stage -- --id TASK-XXXX --stage planner
     forge task complete -- --id TASK-XXXX
     forge artifact new -- --id TASK-XXXX --type plan
+    forge artifact finalize -- --id TASK-XXXX --type plan --attempt 1 --body-file docs/plan-body.md
+    forge artifact finalize -- --id TASK-XXXX --type plan --attempt 1
+
+### Safe artifact finalization
+
+`forge artifact new` creates the artifact path and canonical YAML front matter. After writing the evidence body into a separate Markdown file, finalize it with:
+
+    node tools/forge-validator/src/cli.mjs artifact finalize -- --id TASK-XXXX --type plan --attempt 1 --body-file docs/plan-body.md
+
+Supported type names are `plan`, `build-report`, `test-report`, and `review-report`.
+
+The body file contains Markdown body content only. It must not contain another YAML front matter document. Relative paths resolve from the repository root; absolute paths are also accepted.
+
+The finalizer preserves the existing front matter bytes, replaces only the Markdown body, rejects empty content and scaffold residue, and runs canonical Forge validation. If replacement or validation fails, Forge attempts to restore the exact original artifact.
+
+Omit `--body-file` to validate an already edited artifact without changing it:
+
+    node tools/forge-validator/src/cli.mjs artifact finalize -- --id TASK-XXXX --type plan --attempt 1
+
+Finalization is a bounded validation operation. It does not add persistent metadata or a new lifecycle status.
 
 Important accuracy note: the package exposes a bin entrypoint, but this repository is not currently published as a public npm package. Do not assume global `forge` availability unless the package is linked, installed, or executed in an environment that exposes its bin.
 

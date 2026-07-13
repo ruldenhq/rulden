@@ -114,17 +114,17 @@ Each entry must retain its stable identifier. Resolution commit and containing r
 
 ## DF-C003 — Artifact body editing and finalization UX
 
-- Classification: candidate operator-experience improvement
+- Classification: confirmed operator-experience defect
 - Severity: medium
-- Confirmation: repeated workflow friction observed
+- Confirmation: repeated workflow friction reproduced during Project Forge task execution
 - Source: Project Forge task execution
-- Observed behavior: artifact scaffolding creates valid metadata but offers no bounded command for replacing scaffold text, validating final content, or finalizing an artifact.
-- Impact: operators rely on external editing commands and must manually guard against overwrite or paste corruption.
-- Consumer workaround: edit new artifact files directly, verify hashes where needed, and run Forge validation before lifecycle transitions.
-- Upstream status: candidate
-- Target task: TBD
-- Regression evidence: pending
-- Resolution commit: pending
+- Observed behavior: artifact scaffolding created valid metadata but offered no bounded command for replacing scaffold text, validating final body content, or restoring the artifact after a failed edit.
+- Impact: operators relied on external editing commands and had to manually guard against front matter damage, wrong-attempt edits, paste corruption, scaffold residue, invalid repository state, and incomplete rollback.
+- Consumer workaround: use `forge artifact finalize` through the repository-local CLI with an explicit task ID, artifact type, attempt, and optional body file.
+- Upstream status: implemented; awaiting containing release
+- Target task: TASK-0057
+- Regression evidence: `finalize-artifact.test.mjs` covers explicit selectors, body replacement, exact front matter preservation including CRLF, validation-only operation, absolute and repository-relative body paths, identical-content no-op behavior, invalid arguments, unsafe body input, scaffold residue, canonical validation failure, partial write recovery, exact rollback, rollback failure reporting, and unrelated-file preservation. CLI and scaffold regressions verify routing, help output, and the shared canonical placeholder. Canonical verification reports 438 passing tests.
+- Resolution commits: `dccaf8eb819e40f4838e2d278c8dec682a84639e`, `d1be7727ffdd107e5f2018b3583a86852bbc2502`
 - Containing release: pending
 
 ## DF-C004 — Local CLI discoverability without a global binary
