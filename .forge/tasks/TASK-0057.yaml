@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0057
 title: "Add safe artifact body editing and finalization"
-status: approved
+status: in_progress
 workflow: .forge/workflows/feature.yaml
 
 goal: "Provide a bounded Forge command that safely replaces or validates an artifact Markdown body while preserving artifact identity, metadata, input-chain semantics, and repository validity."
