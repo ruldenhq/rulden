@@ -569,3 +569,229 @@ test('renderFinalizeResult reports changed and validated states', () => {
   assert.match(validated, /validation passed/);
   assert.match(validated, /Changed: no/);
 });
+
+test('TASK-0057 hardening rejects missing and invalid task IDs', async () => {
+  const fixture = await makeFixture();
+
+  await assert.rejects(
+    () => finalizeArtifact({
+      repositoryRoot: fixture.repositoryRoot,
+      type: 'plan',
+      attempt: 1,
+      validateRepositoryFn: async () => passingValidation(),
+    }),
+    /Task ID must match TASK-0000 format/,
+  );
+
+  await assert.rejects(
+    () => finalizeArtifact({
+      repositoryRoot: fixture.repositoryRoot,
+      taskId: '9999',
+      type: 'plan',
+      attempt: 1,
+      validateRepositoryFn: async () => passingValidation(),
+    }),
+    /Task ID must match TASK-0000 format/,
+  );
+});
+
+test('TASK-0057 hardening rejects missing flag values', () => {
+  for (const args of [
+    ['--id'],
+    ['--type'],
+    ['--attempt'],
+    ['--body-file'],
+  ]) {
+    assert.throws(
+      () => parseArgs(args),
+      /Missing value for/,
+    );
+  }
+});
+
+test('TASK-0057 hardening accepts an absolute body-file path', async () => {
+  const fixture = await makeFixture();
+
+  const absoluteBodyPath = path.join(
+    fixture.repositoryRoot,
+    'absolute-body.md',
+  );
+
+  await fs.writeFile(
+    absoluteBodyPath,
+    '# Absolute body\n\nVerified evidence.\n',
+    'utf8',
+  );
+
+  const result = await finalizeArtifact({
+    repositoryRoot: fixture.repositoryRoot,
+    taskId,
+    type: 'plan',
+    attempt: 1,
+    bodyFile: absoluteBodyPath,
+    validateRepositoryFn: async () => passingValidation(),
+  });
+
+  assert.equal(result.state, 'changed');
+
+  const source = await fs.readFile(
+    fixture.artifactPath,
+    'utf8',
+  );
+
+  assert.match(source, /# Absolute body/);
+});
+
+test('TASK-0057 hardening preserves CRLF front matter bytes', async () => {
+  const fixture = await makeFixture();
+
+  const originalLf = await fs.readFile(
+    fixture.artifactPath,
+    'utf8',
+  );
+
+  const originalCrLf = originalLf.replace(/\n/g, '\r\n');
+
+  await fs.writeFile(
+    fixture.artifactPath,
+    originalCrLf,
+    'utf8',
+  );
+
+  const before = splitArtifactSource(originalCrLf);
+
+  const bodyFile = await writeBody(
+    fixture.repositoryRoot,
+    '# CRLF body\n\nVerified evidence.\n',
+  );
+
+  await finalizeArtifact({
+    repositoryRoot: fixture.repositoryRoot,
+    taskId,
+    type: 'plan',
+    attempt: 1,
+    bodyFile,
+    validateRepositoryFn: async () => passingValidation(),
+  });
+
+  const afterSource = await fs.readFile(
+    fixture.artifactPath,
+    'utf8',
+  );
+
+  const after = splitArtifactSource(afterSource);
+
+  assert.equal(after.frontMatter, before.frontMatter);
+  assert.equal(after.newline, '\r\n');
+
+  assert.equal(
+    after.body,
+    '# CRLF body\r\n\r\nVerified evidence.\r\n',
+  );
+});
+
+test('TASK-0057 hardening restores the artifact after a partial write failure', async () => {
+  const fixture = await makeFixture();
+
+  const original = await fs.readFile(
+    fixture.artifactPath,
+    'utf8',
+  );
+
+  const bodyFile = await writeBody(
+    fixture.repositoryRoot,
+    '# Replacement\n\nWrite failure evidence.\n',
+  );
+
+  await assert.rejects(
+    () => finalizeArtifact({
+      repositoryRoot: fixture.repositoryRoot,
+      taskId,
+      type: 'plan',
+      attempt: 1,
+      bodyFile,
+      writeFileFn: async (
+        artifactPath,
+        candidate,
+        encoding,
+      ) => {
+        await fs.writeFile(
+          artifactPath,
+          candidate.slice(0, 40),
+          encoding,
+        );
+
+        throw new Error(
+          'simulated partial write failure',
+        );
+      },
+      rollbackWriteFileFn: fs.writeFile,
+      validateRepositoryFn: async () => passingValidation(),
+    }),
+    /original artifact was restored/,
+  );
+
+  assert.equal(
+    await fs.readFile(fixture.artifactPath, 'utf8'),
+    original,
+  );
+});
+
+test('TASK-0057 hardening validation-only mode propagates canonical failure without writing', async () => {
+  const fixture = await makeFixture();
+
+  const original = await fs.readFile(
+    fixture.artifactPath,
+    'utf8',
+  );
+
+  let writes = 0;
+
+  await assert.rejects(
+    () => finalizeArtifact({
+      repositoryRoot: fixture.repositoryRoot,
+      taskId,
+      type: 'plan',
+      attempt: 1,
+      writeFileFn: async () => {
+        writes += 1;
+      },
+      validateRepositoryFn: async () => ({
+        ok: false,
+        errors: [
+          'simulated validation-only failure',
+        ],
+      }),
+    }),
+    /Artifact finalization validation failed/,
+  );
+
+  assert.equal(writes, 0);
+
+  assert.equal(
+    await fs.readFile(fixture.artifactPath, 'utf8'),
+    original,
+  );
+});
+
+test('TASK-0057 hardening validation-only mode rejects scaffold residue', async () => {
+  const fixture = await makeFixture({
+    body: [
+      '# Plan',
+      '',
+      artifactScaffoldPlaceholder,
+      '',
+    ].join('\n'),
+  });
+
+  await assert.rejects(
+    () => finalizeArtifact({
+      repositoryRoot: fixture.repositoryRoot,
+      taskId,
+      type: 'plan',
+      attempt: 1,
+      validateRepositoryFn: async () => passingValidation(),
+    }),
+    /canonical scaffold placeholder/,
+  );
+});
