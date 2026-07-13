@@ -492,3 +492,57 @@ test("resolveCommand maps run verify to the operator runner script", () => {
     args: ["verify", "--", "--id", "TASK-0050"],
   });
 });
+
+test("renderHelp includes artifact finalize", () => {
+  const help = renderHelp();
+
+  assert.match(help, /forge artifact finalize/);
+  assert.match(help, /--attempt 1/);
+});
+
+test("resolveCommand maps artifact finalize", () => {
+  assert.deepEqual(
+    resolveCommand([
+      "artifact",
+      "finalize",
+      "--",
+      "--id",
+      "TASK-1234",
+      "--type",
+      "plan",
+      "--attempt",
+      "1",
+      "--body-file",
+      "body.md",
+    ]),
+    {
+      kind: "node-script",
+      script: "finalize-artifact.mjs",
+      args: [
+        "--id",
+        "TASK-1234",
+        "--type",
+        "plan",
+        "--attempt",
+        "1",
+        "--body-file",
+        "body.md",
+      ],
+    },
+  );
+});
+
+test("forge artifact finalize help dispatches successfully", () => {
+  const result = runCli([
+    "artifact",
+    "finalize",
+    "--help",
+  ]);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(
+    result.stdout,
+    /Forge Artifact Finalize/,
+  );
+  assert.equal(result.stderr, "");
+});

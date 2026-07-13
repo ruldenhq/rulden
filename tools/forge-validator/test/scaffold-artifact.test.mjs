@@ -5,6 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 import {
+  artifactScaffoldPlaceholder,
   artifactTypes,
   parseArgs,
   renderArtifactReport,
@@ -265,4 +266,21 @@ test('scaffoldArtifact does not change task contract', async () => {
   const after = await fs.readFile(taskPath, 'utf8');
 
   assert.equal(after, before);
+});
+
+test('renderArtifactReport uses the exported scaffold placeholder', () => {
+  const report = renderArtifactReport({
+    taskId: 'TASK-9999',
+    type: 'plan',
+  });
+
+  assert.match(
+    report,
+    new RegExp(
+      artifactScaffoldPlaceholder.replace(
+        /[.*+?^${}()|[\]\\]/g,
+        '\\$&',
+      ),
+    ),
+  );
 });
