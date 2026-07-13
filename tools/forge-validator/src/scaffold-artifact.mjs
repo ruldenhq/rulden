@@ -147,6 +147,9 @@ export function parseTaskContract(contractText) {
   };
 }
 
+export const artifactScaffoldPlaceholder =
+  'Replace this section with task-specific evidence before committing final work.';
+
 export function renderArtifactReport({ taskId, type }) {
   validateTaskId(taskId);
   validateArtifactType(type);
@@ -188,7 +191,7 @@ export function renderArtifactReport({ taskId, type }) {
     '',
     '## Details',
     '',
-    'Replace this section with task-specific evidence before committing final work.',
+    artifactScaffoldPlaceholder,
     '',
     '## Outcome',
     '',

@@ -25,6 +25,7 @@ const taskScriptByCommand = {
 
 const artifactScriptByCommand = {
   new: "scaffold-artifact.mjs",
+  finalize: "finalize-artifact.mjs",
 };
 
 function stripSeparator(args) {
@@ -184,6 +185,7 @@ function baseRenderHelp() {
     "  forge task complete -- --id TASK-XXXX",
     "  forge task check -- --id TASK-XXXX",
     "  forge artifact new -- --id TASK-XXXX --type plan",
+    "  forge artifact finalize -- --id TASK-XXXX --type plan --attempt 1 [--body-file PATH]",
     "  forge prompt ROLE [TASK_ID] [PR_NUMBER]",
     "  forge prompt --help",
     "  forge prompt --list",
