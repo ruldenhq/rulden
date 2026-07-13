@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0057` — Add safe artifact body editing and finalization (`proposed`).
+- [ ] `TASK-0057` — Add safe artifact body editing and finalization (`approved`).
 
 ## Next
 
-- [ ] Run Planner for `TASK-0057`.
+- [ ] Run Builder for `TASK-0057`.
 
 ## Later
 
