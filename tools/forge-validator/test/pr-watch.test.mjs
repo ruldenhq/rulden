@@ -134,51 +134,622 @@ test("renderPrWatchReport renders failure state and next action", () => {
   assert.match(report, /Diagnostics:/);
 });
 
-test("collectPrWatchStatus handles simulated GitHub CLI failures without mutation", async () => {
+function metadataResult(
+  headRefOid = "a".repeat(40),
+) {
+  return {
+    ok: true,
+    exitCode: 0,
+    stdout: JSON.stringify({
+      number: 89,
+      title: "Complete TASK-0042",
+      state: "OPEN",
+      isDraft: false,
+      mergeable: "MERGEABLE",
+      headRefName: "chore/complete-TASK-0042",
+      headRefOid,
+      baseRefName: "main",
+      url: "https://github.com/example/repo/pull/89",
+    }),
+    stderr: "",
+  };
+}
+
+function checkResult(rows) {
+  return {
+    ok: true,
+    exitCode: 0,
+    stdout: JSON.stringify(rows),
+    stderr: "",
+  };
+}
+
+const pendingCheck = {
+  name: "Forge Contracts",
+  state: "IN_PROGRESS",
+  bucket: "pending",
+  link: "https://example.test/pending",
+};
+
+const passingCheck = {
+  name: "Forge Contracts",
+  state: "SUCCESS",
+  bucket: "pass",
+  link: "https://example.test/pass",
+};
+
+const failingCheck = {
+  name: "Forge Contracts",
+  state: "FAILURE",
+  bucket: "fail",
+  link: "https://example.test/fail",
+};
+
+test("collectPrWatchStatus handles immediately registered passing checks", async () => {
+  let checksJsonCalls = 0;
   const calls = [];
+
   const runner = async (command, args) => {
     calls.push([command, args]);
 
     if (args[0] === "pr" && args[1] === "view") {
+      return metadataResult();
+    }
+
+    if (
+      args[0] === "pr" &&
+      args[1] === "checks" &&
+      args.includes("--json")
+    ) {
+      checksJsonCalls += 1;
+
+      return checksJsonCalls === 1
+        ? checkResult([pendingCheck])
+        : checkResult([passingCheck]);
+    }
+
+    if (
+      args[0] === "pr" &&
+      args[1] === "checks" &&
+      args.includes("--watch")
+    ) {
       return {
         ok: true,
         exitCode: 0,
-        stdout: JSON.stringify({
-          number: 89,
-          title: "Complete TASK-0042",
-          state: "OPEN",
-          isDraft: false,
-          mergeable: "MERGEABLE",
-          headRefName: "chore/complete-TASK-0042",
-          baseRefName: "main",
-          url: "https://github.com/example/repo/pull/89",
-        }),
+        stdout: "checks passed",
         stderr: "",
       };
     }
 
-    if (args[0] === "pr" && args[1] === "checks" && args.includes("--watch")) {
-      return { ok: false, exitCode: 8, stdout: "", stderr: "checks did not pass" };
-    }
-
-    if (args[0] === "pr" && args[1] === "checks" && args.includes("--json")) {
-      return { ok: false, exitCode: 1, stdout: "", stderr: "no checks reported" };
-    }
-
-    throw new Error(`Unexpected command: ${command} ${args.join(" ")}`);
+    throw new Error(
+      `Unexpected command: ${command} ${args.join(" ")}`,
+    );
   };
 
-  const result = await collectPrWatchStatus({ prNumber: 89, runner });
+  const result = await collectPrWatchStatus({
+    prNumber: 89,
+    runner,
+    registrationAttempts: 3,
+    registrationDelayMs: 0,
+    sleep: async () => {},
+  });
 
-  assert.equal(result.state, "unavailable");
-  assert.equal(result.metadata.title, "Complete TASK-0042");
-  assert.match(result.errors.join("\n"), /PR checks unavailable/);
-  assert.deepEqual(
-    calls.map(([command, args]) => [command, args.slice(0, 3)]),
-    [
-      ["gh", ["pr", "view", "89"]],
-      ["gh", ["pr", "checks", "89"]],
-      ["gh", ["pr", "checks", "89"]],
-    ],
+  assert.equal(result.registration.state, "immediate");
+  assert.equal(result.registration.attempts, 1);
+  assert.equal(result.state, "passing");
+  assert.equal(result.checkState, "passed");
+  assert.equal(result.watch.skipped, false);
+  assert.equal(
+    calls.filter(([, args]) => args.includes("--watch")).length,
+    1,
   );
+});
+
+test("collectPrWatchStatus retries delayed check registration", async () => {
+  let checksJsonCalls = 0;
+  const sleepCalls = [];
+
+  const runner = async (command, args) => {
+    if (args[0] === "pr" && args[1] === "view") {
+      return metadataResult();
+    }
+
+    if (
+      args[0] === "pr" &&
+      args[1] === "checks" &&
+      args.includes("--json")
+    ) {
+      checksJsonCalls += 1;
+
+      if (checksJsonCalls === 1) {
+        return {
+          ok: false,
+          exitCode: 1,
+          stdout: "",
+          stderr: "no checks reported on the branch",
+        };
+      }
+
+      if (checksJsonCalls === 2) {
+        return checkResult([pendingCheck]);
+      }
+
+      return checkResult([passingCheck]);
+    }
+
+    if (
+      args[0] === "pr" &&
+      args[1] === "checks" &&
+      args.includes("--watch")
+    ) {
+      return {
+        ok: true,
+        exitCode: 0,
+        stdout: "checks passed",
+        stderr: "",
+      };
+    }
+
+    throw new Error(
+      `Unexpected command: ${command} ${args.join(" ")}`,
+    );
+  };
+
+  const result = await collectPrWatchStatus({
+    prNumber: 89,
+    runner,
+    registrationAttempts: 3,
+    registrationDelayMs: 25,
+    sleep: async (milliseconds) => {
+      sleepCalls.push(milliseconds);
+    },
+  });
+
+  assert.equal(result.registration.state, "delayed");
+  assert.equal(result.registration.attempts, 2);
+  assert.deepEqual(sleepCalls, [25]);
+  assert.equal(result.state, "passing");
+});
+
+test("collectPrWatchStatus reports persistent missing checks without starting watch", async () => {
+  const calls = [];
+  const sleepCalls = [];
+
+  const runner = async (command, args) => {
+    calls.push([command, args]);
+
+    if (args[0] === "pr" && args[1] === "view") {
+      return metadataResult();
+    }
+
+    if (
+      args[0] === "pr" &&
+      args[1] === "checks" &&
+      args.includes("--json")
+    ) {
+      return checkResult([]);
+    }
+
+    throw new Error(
+      `Unexpected command: ${command} ${args.join(" ")}`,
+    );
+  };
+
+  const result = await collectPrWatchStatus({
+    prNumber: 89,
+    runner,
+    registrationAttempts: 3,
+    registrationDelayMs: 10,
+    sleep: async (milliseconds) => {
+      sleepCalls.push(milliseconds);
+    },
+  });
+
+  assert.equal(result.registration.state, "not_registered");
+  assert.equal(result.registration.attempts, 3);
+  assert.equal(result.state, "timed_out");
+  assert.equal(result.watch.skipped, true);
+  assert.deepEqual(sleepCalls, [10, 10]);
+  assert.equal(
+    calls.filter(([, args]) => args.includes("--watch")).length,
+    0,
+  );
+  assert.match(
+    result.errors.join("\n"),
+    /No PR checks registered after 3 attempts/,
+  );
+});
+
+test("collectPrWatchStatus does not retry real GitHub CLI failures", async () => {
+  const calls = [];
+  const sleepCalls = [];
+
+  const runner = async (command, args) => {
+    calls.push([command, args]);
+
+    if (args[0] === "pr" && args[1] === "view") {
+      return metadataResult();
+    }
+
+    if (
+      args[0] === "pr" &&
+      args[1] === "checks" &&
+      args.includes("--json")
+    ) {
+      return {
+        ok: false,
+        exitCode: 1,
+        stdout: "",
+        stderr: "authentication failed",
+      };
+    }
+
+    throw new Error(
+      `Unexpected command: ${command} ${args.join(" ")}`,
+    );
+  };
+
+  const result = await collectPrWatchStatus({
+    prNumber: 89,
+    runner,
+    registrationAttempts: 5,
+    registrationDelayMs: 10,
+    sleep: async (milliseconds) => {
+      sleepCalls.push(milliseconds);
+    },
+  });
+
+  assert.equal(result.registration.state, "unavailable");
+  assert.equal(result.registration.attempts, 1);
+  assert.equal(result.state, "unavailable");
+  assert.equal(result.watch.skipped, true);
+  assert.deepEqual(sleepCalls, []);
+  assert.match(
+    result.errors.join("\n"),
+    /authentication failed/,
+  );
+});
+
+test("collectPrWatchStatus treats malformed registration JSON as unavailable", async () => {
+  const runner = async (command, args) => {
+    if (args[0] === "pr" && args[1] === "view") {
+      return metadataResult();
+    }
+
+    if (
+      args[0] === "pr" &&
+      args[1] === "checks" &&
+      args.includes("--json")
+    ) {
+      return {
+        ok: true,
+        exitCode: 0,
+        stdout: "{",
+        stderr: "",
+      };
+    }
+
+    throw new Error(
+      `Unexpected command: ${command} ${args.join(" ")}`,
+    );
+  };
+
+  const result = await collectPrWatchStatus({
+    prNumber: 89,
+    runner,
+    registrationAttempts: 3,
+    registrationDelayMs: 0,
+    sleep: async () => {},
+  });
+
+  assert.equal(result.registration.state, "unavailable");
+  assert.equal(result.state, "unavailable");
+  assert.match(
+    result.errors.join("\n"),
+    /malformed JSON/,
+  );
+});
+
+test("collectPrWatchStatus preserves failing final checks", async () => {
+  let checksJsonCalls = 0;
+
+  const runner = async (command, args) => {
+    if (args[0] === "pr" && args[1] === "view") {
+      return metadataResult();
+    }
+
+    if (
+      args[0] === "pr" &&
+      args[1] === "checks" &&
+      args.includes("--json")
+    ) {
+      checksJsonCalls += 1;
+
+      return checksJsonCalls === 1
+        ? checkResult([pendingCheck])
+        : checkResult([failingCheck]);
+    }
+
+    if (
+      args[0] === "pr" &&
+      args[1] === "checks" &&
+      args.includes("--watch")
+    ) {
+      return {
+        ok: false,
+        exitCode: 1,
+        stdout: "",
+        stderr: "checks failed",
+      };
+    }
+
+    throw new Error(
+      `Unexpected command: ${command} ${args.join(" ")}`,
+    );
+  };
+
+  const result = await collectPrWatchStatus({
+    prNumber: 89,
+    runner,
+    registrationAttempts: 2,
+    registrationDelayMs: 0,
+    sleep: async () => {},
+  });
+
+  assert.equal(result.state, "failing");
+  assert.equal(result.checkState, "failed");
+  assert.equal(result.summary.failing, 1);
+  assert.equal(result.watch.ok, false);
+});
+
+test("collectPrWatchStatus preserves pending final checks", async () => {
+  const runner = async (command, args) => {
+    if (args[0] === "pr" && args[1] === "view") {
+      return metadataResult();
+    }
+
+    if (
+      args[0] === "pr" &&
+      args[1] === "checks" &&
+      args.includes("--json")
+    ) {
+      return checkResult([pendingCheck]);
+    }
+
+    if (
+      args[0] === "pr" &&
+      args[1] === "checks" &&
+      args.includes("--watch")
+    ) {
+      return {
+        ok: false,
+        exitCode: 8,
+        stdout: "",
+        stderr: "checks still pending",
+      };
+    }
+
+    throw new Error(
+      `Unexpected command: ${command} ${args.join(" ")}`,
+    );
+  };
+
+  const result = await collectPrWatchStatus({
+    prNumber: 89,
+    runner,
+    registrationAttempts: 2,
+    registrationDelayMs: 0,
+    sleep: async () => {},
+  });
+
+  assert.equal(result.state, "pending");
+  assert.equal(result.checkState, "pending");
+  assert.equal(result.summary.pending, 1);
+});
+
+test("renderPrWatchReport exposes delayed registration diagnostics", () => {
+  const report = renderPrWatchReport({
+    prNumber: 89,
+    metadata: {
+      title: "Complete TASK-0042",
+      state: "OPEN",
+      mergeable: "MERGEABLE",
+      headRefName: "chore/complete-TASK-0042",
+      baseRefName: "main",
+      url: "https://github.com/example/repo/pull/89",
+    },
+    registration: {
+      state: "delayed",
+      attempts: 2,
+      maxAttempts: 12,
+    },
+    watch: {
+      ok: true,
+      exitCode: 0,
+      skipped: false,
+    },
+    summary: {
+      total: 1,
+      passing: 1,
+      failing: 0,
+      pending: 0,
+      skipped: 0,
+      unknown: 0,
+    },
+    state: "passing",
+    errors: [],
+  });
+
+  assert.match(report, /Registration:/);
+  assert.match(report, /State: delayed/);
+  assert.match(report, /Attempts: 2\/12/);
+  assert.match(report, /Delayed: yes/);
+});
+
+
+test("collectPrWatchStatus times out a bounded watch", async () => {
+  let observedTimeout = null;
+
+  const runner = async (_command, args, options = {}) => {
+    if (args[1] === "view") {
+      return metadataResult();
+    }
+
+    if (args.includes("--json")) {
+      return checkResult([pendingCheck]);
+    }
+
+    if (args.includes("--watch")) {
+      observedTimeout = options.timeoutMs;
+
+      return {
+        ok: false,
+        exitCode: 1,
+        stdout: "",
+        stderr: "watch timed out",
+        timedOut: true,
+      };
+    }
+
+    throw new Error(`Unexpected command: ${args.join(" ")}`);
+  };
+
+  const result = await collectPrWatchStatus({
+    prNumber: 89,
+    runner,
+    watchTimeoutMs: 1234,
+  });
+
+  assert.equal(observedTimeout, 1234);
+  assert.equal(result.state, "timed_out");
+  assert.equal(result.checkState, "timed_out");
+  assert.equal(result.watch.timedOut, true);
+});
+
+test("collectPrWatchStatus rejects a head change before watch", async () => {
+  let viewCalls = 0;
+  let watchCalls = 0;
+
+  const runner = async (_command, args) => {
+    if (args[1] === "view") {
+      viewCalls += 1;
+
+      return metadataResult(
+        viewCalls === 1
+          ? "a".repeat(40)
+          : "b".repeat(40),
+      );
+    }
+
+    if (args.includes("--json")) {
+      return checkResult([pendingCheck]);
+    }
+
+    if (args.includes("--watch")) {
+      watchCalls += 1;
+    }
+
+    throw new Error(`Unexpected command: ${args.join(" ")}`);
+  };
+
+  const result = await collectPrWatchStatus({
+    prNumber: 89,
+    runner,
+  });
+
+  assert.equal(result.state, "head_changed");
+  assert.equal(result.watch.skipped, true);
+  assert.equal(watchCalls, 0);
+});
+
+test("collectPrWatchStatus rejects a head change after watch", async () => {
+  let viewCalls = 0;
+  let checkCalls = 0;
+
+  const runner = async (_command, args) => {
+    if (args[1] === "view") {
+      viewCalls += 1;
+
+      return metadataResult(
+        viewCalls < 3
+          ? "a".repeat(40)
+          : "b".repeat(40),
+      );
+    }
+
+    if (args.includes("--json")) {
+      checkCalls += 1;
+
+      return checkResult(
+        checkCalls === 1
+          ? [pendingCheck]
+          : [passingCheck],
+      );
+    }
+
+    if (args.includes("--watch")) {
+      return {
+        ok: true,
+        exitCode: 0,
+        stdout: "checks passed",
+        stderr: "",
+        timedOut: false,
+      };
+    }
+
+    throw new Error(`Unexpected command: ${args.join(" ")}`);
+  };
+
+  const result = await collectPrWatchStatus({
+    prNumber: 89,
+    runner,
+  });
+
+  assert.equal(result.state, "head_changed");
+  assert.notEqual(result.checkState, "passed");
+});
+
+test("collectPrWatchStatus classifies cancelled checks as failed", async () => {
+  let checkCalls = 0;
+
+  const runner = async (_command, args) => {
+    if (args[1] === "view") {
+      return metadataResult();
+    }
+
+    if (args.includes("--json")) {
+      checkCalls += 1;
+
+      return checkResult(
+        checkCalls === 1
+          ? [pendingCheck]
+          : [{
+              name: "Forge Contracts",
+              state: "CANCELLED",
+              bucket: "cancelled",
+              link: "https://example.test/cancelled",
+            }],
+      );
+    }
+
+    if (args.includes("--watch")) {
+      return {
+        ok: false,
+        exitCode: 1,
+        stdout: "",
+        stderr: "checks cancelled",
+        timedOut: false,
+      };
+    }
+
+    throw new Error(`Unexpected command: ${args.join(" ")}`);
+  };
+
+  const result = await collectPrWatchStatus({
+    prNumber: 89,
+    runner,
+  });
+
+  assert.equal(result.state, "failing");
+  assert.equal(result.checkState, "failed");
 });

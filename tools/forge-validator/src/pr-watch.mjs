@@ -3,6 +3,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const DEFAULT_MAX_BUFFER = 10 * 1024 * 1024;
+const DEFAULT_REGISTRATION_ATTEMPTS = 12;
+const DEFAULT_REGISTRATION_DELAY_MS = 5_000;
+const CHECK_FIELDS = "name,state,bucket,link";
+const DEFAULT_WATCH_TIMEOUT_MS = 10 * 60_000;
+const PR_FIELDS =
+  "number,title,state,isDraft,mergeable,headRefName,headRefOid,baseRefName,url";
 
 export function stripSeparator(args) {
   return args[0] === "--" ? args.slice(1) : args;
@@ -231,6 +237,10 @@ function nextActionForState(state, prNumber) {
     return "Wait for PR checks to finish.";
   }
 
+  if (state === "missing") {
+    return `No checks registered within the grace period. Inspect GitHub checks manually with \`gh pr checks ${prNumber}\`.`;
+  }
+
   return `Inspect GitHub checks manually with \`gh pr checks ${prNumber}\`.`;
 }
 
@@ -240,6 +250,26 @@ function renderOptionalLine(label, value) {
 
 export function renderPrWatchReport(result) {
   const metadata = result.metadata || {};
+  const registration = result.registration || {
+    state: "unknown",
+    attempts: 0,
+    maxAttempts: 0,
+  };
+  const watch = result.watch || {
+    ok: false,
+    exitCode: null,
+    skipped: true,
+  };
+  const watchExitCode =
+    watch.exitCode === null || watch.exitCode === undefined
+      ? "(not run)"
+      : watch.exitCode;
+  const watchState = watch.skipped
+    ? "not run"
+    : watch.ok
+      ? "completed"
+      : "non-zero";
+
   const lines = [
     "Forge PR Checks Watch",
     "",
@@ -252,9 +282,14 @@ export function renderPrWatchReport(result) {
     renderOptionalLine("Base", metadata.baseRefName),
     renderOptionalLine("URL", metadata.url),
     "",
+    "Registration:",
+    `- State: ${registration.state}`,
+    `- Attempts: ${registration.attempts}/${registration.maxAttempts}`,
+    `- Delayed: ${registration.state === "delayed" ? "yes" : "no"}`,
+    "",
     "Watch:",
-    `- Exit code: ${result.watch.exitCode}`,
-    `- State: ${result.watch.ok ? "completed" : "non-zero"}`,
+    `- Exit code: ${watchExitCode}`,
+    `- State: ${watchState}`,
     "",
     "Checks:",
     `- Total: ${result.summary.total}`,
@@ -326,42 +361,427 @@ function parseJson(result, label, errors) {
   }
 }
 
+function commandDetail(result) {
+  return (
+    stringValue(result?.stderr).trim() ||
+    stringValue(result?.stdout).trim() ||
+    "command failed"
+  );
+}
+
+export function isNoChecksReported(result) {
+  if (result?.ok) {
+    return false;
+  }
+
+  return /no checks reported/i.test(
+    `${stringValue(result?.stderr)}\n${stringValue(result?.stdout)}`,
+  );
+}
+
+function parseRegistrationResult(result) {
+  if (!result.ok) {
+    if (isNoChecksReported(result)) {
+      return {
+        state: "missing",
+        checks: [],
+        error: null,
+      };
+    }
+
+    return {
+      state: "unavailable",
+      checks: [],
+      error: `PR check registration unavailable: ${commandDetail(result)}`,
+    };
+  }
+
+  let parsed;
+
+  try {
+    parsed = JSON.parse(result.stdout);
+  } catch (error) {
+    return {
+      state: "unavailable",
+      checks: [],
+      error: `PR check registration returned malformed JSON: ${error.message}`,
+    };
+  }
+
+  if (!Array.isArray(parsed)) {
+    return {
+      state: "unavailable",
+      checks: [],
+      error: "PR check registration JSON must be an array.",
+    };
+  }
+
+  const checks = normalizeCheckRows(parsed);
+
+  return {
+    state: checks.length > 0 ? "registered" : "missing",
+    checks,
+    error: null,
+  };
+}
+
+function wait(milliseconds) {
+  return new Promise((resolve) => {
+    setTimeout(resolve, milliseconds);
+  });
+}
+
+export async function waitForCheckRegistration(options) {
+  const prNumber = options.prNumber;
+  const cwd = options.cwd || process.cwd();
+  const runner = options.runner || runCommand;
+  const sleep = options.sleep || wait;
+  const maxAttempts =
+    options.maxAttempts ?? DEFAULT_REGISTRATION_ATTEMPTS;
+  const delayMs =
+    options.delayMs ?? DEFAULT_REGISTRATION_DELAY_MS;
+
+  if (!Number.isSafeInteger(maxAttempts) || maxAttempts <= 0) {
+    throw new Error("Registration maxAttempts must be a positive integer.");
+  }
+
+  if (
+    !Number.isFinite(delayMs) ||
+    delayMs < 0
+  ) {
+    throw new Error("Registration delayMs must be a non-negative number.");
+  }
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    const result = await runner(
+      "gh",
+      [
+        "pr",
+        "checks",
+        String(prNumber),
+        "--json",
+        CHECK_FIELDS,
+      ],
+      { cwd },
+    );
+
+    const observation = parseRegistrationResult(result);
+
+    if (observation.state === "registered") {
+      return {
+        state: attempt === 1 ? "immediate" : "delayed",
+        attempts: attempt,
+        maxAttempts,
+        checks: observation.checks,
+        errors: [],
+      };
+    }
+
+    if (observation.state === "unavailable") {
+      return {
+        state: "unavailable",
+        attempts: attempt,
+        maxAttempts,
+        checks: [],
+        errors: [observation.error],
+      };
+    }
+
+    if (attempt < maxAttempts) {
+      await sleep(delayMs);
+    }
+  }
+
+  return {
+    state: "not_registered",
+    attempts: maxAttempts,
+    maxAttempts,
+    checks: [],
+    errors: [
+      `No PR checks registered after ${maxAttempts} attempts.`,
+    ],
+  };
+}
+
+export function evaluateHeadSha(
+  metadata,
+  expectedHeadSha,
+) {
+  const expected = stringValue(expectedHeadSha).trim();
+  const observed = stringValue(metadata?.headRefOid).trim();
+  const shaPattern = /^[0-9a-f]{40}$/i;
+
+  if (!shaPattern.test(expected)) {
+    return {
+      state: "unavailable",
+      expected,
+      observed,
+      error: "Expected PR head SHA is missing or invalid.",
+    };
+  }
+
+  if (!shaPattern.test(observed)) {
+    return {
+      state: "unavailable",
+      expected,
+      observed,
+      error: "Observed PR head SHA is missing or invalid.",
+    };
+  }
+
+  if (observed !== expected) {
+    return {
+      state: "changed",
+      expected,
+      observed,
+      error:
+        `PR head SHA changed: expected ${expected}, observed ${observed}.`,
+    };
+  }
+
+  return {
+    state: "matched",
+    expected,
+    observed,
+    error: null,
+  };
+}
+
+export function checkStateForResult(state) {
+  if (state === "passing") {
+    return "passed";
+  }
+
+  if (state === "failing") {
+    return "failed";
+  }
+
+  if (state === "pending") {
+    return "pending";
+  }
+
+  if (state === "timed_out") {
+    return "timed_out";
+  }
+
+  if (state === "missing") {
+    return "not_registered";
+  }
+
+  return "unavailable";
+}
+
 export async function collectPrWatchStatus(options) {
   const prNumber = options.prNumber;
   const cwd = options.cwd || process.cwd();
   const runner = options.runner || runCommand;
   const errors = [];
+  const watchTimeoutMs =
+    options.watchTimeoutMs ?? DEFAULT_WATCH_TIMEOUT_MS;
 
-  const viewResult = await runner(
-    "gh",
-    [
-      "pr",
-      "view",
-      String(prNumber),
-      "--json",
-      "number,title,state,isDraft,mergeable,headRefName,baseRefName,url",
-    ],
-    { cwd },
+  if (
+    !Number.isFinite(watchTimeoutMs) ||
+    watchTimeoutMs <= 0
+  ) {
+    throw new Error(
+      "Watch timeout must be a positive number.",
+    );
+  }
+
+  const readMetadata = async (label) => {
+    const result = await runner(
+      "gh",
+      [
+        "pr",
+        "view",
+        String(prNumber),
+        "--json",
+        PR_FIELDS,
+      ],
+      { cwd },
+    );
+
+    return parseJson(result, label, errors);
+  };
+
+  const metadata = await readMetadata("PR metadata");
+  const expectedHeadSha = stringValue(
+    options.expectedHeadSha || metadata?.headRefOid,
+  ).trim();
+
+  const initialHead = evaluateHeadSha(
+    metadata,
+    expectedHeadSha,
   );
 
-  const metadata = parseJson(viewResult, "PR metadata", errors);
+  if (initialHead.error) {
+    errors.push(initialHead.error);
+  }
+
+  const emptyRegistration = {
+    state: "unavailable",
+    attempts: 0,
+    maxAttempts:
+      options.registrationAttempts
+      ?? DEFAULT_REGISTRATION_ATTEMPTS,
+    checks: [],
+    errors: [],
+  };
+
+  const skippedResult = ({
+    currentMetadata,
+    registration,
+    state,
+    headValidation,
+  }) => ({
+    prNumber,
+    metadata: currentMetadata || metadata,
+    registration,
+    headValidation,
+    watch: {
+      ok: false,
+      exitCode: null,
+      stderr: "",
+      skipped: true,
+      timedOut: false,
+      timeoutMs: watchTimeoutMs,
+    },
+    checks: registration.checks || [],
+    summary: summarizeCheckRows(
+      registration.checks || [],
+    ),
+    state,
+    checkState: checkStateForResult(state),
+    errors,
+  });
+
+  if (initialHead.state !== "matched") {
+    return skippedResult({
+      currentMetadata: metadata,
+      registration: emptyRegistration,
+      state:
+        initialHead.state === "changed"
+          ? "head_changed"
+          : "unavailable",
+      headValidation: {
+        state: initialHead.state,
+        expected: expectedHeadSha,
+        beforeWatch: initialHead.observed,
+        afterWatch: "",
+      },
+    });
+  }
+
+  const registration = await waitForCheckRegistration({
+    prNumber,
+    cwd,
+    runner,
+    sleep: options.sleep,
+    maxAttempts: options.registrationAttempts,
+    delayMs: options.registrationDelayMs,
+  });
+
+  errors.push(...registration.errors);
+
+  if (
+    registration.state === "not_registered" ||
+    registration.state === "unavailable"
+  ) {
+    return skippedResult({
+      currentMetadata: metadata,
+      registration,
+      state:
+        registration.state === "not_registered"
+          ? "timed_out"
+          : "unavailable",
+      headValidation: {
+        state: "matched",
+        expected: expectedHeadSha,
+        beforeWatch: initialHead.observed,
+        afterWatch: "",
+      },
+    });
+  }
+
+  const beforeWatchMetadata = await readMetadata(
+    "PR metadata before watch",
+  );
+
+  const beforeWatchHead = evaluateHeadSha(
+    beforeWatchMetadata,
+    expectedHeadSha,
+  );
+
+  if (beforeWatchHead.error) {
+    errors.push(beforeWatchHead.error);
+  }
+
+  if (beforeWatchHead.state !== "matched") {
+    return skippedResult({
+      currentMetadata: beforeWatchMetadata,
+      registration,
+      state:
+        beforeWatchHead.state === "changed"
+          ? "head_changed"
+          : "unavailable",
+      headValidation: {
+        state: beforeWatchHead.state,
+        expected: expectedHeadSha,
+        beforeWatch: beforeWatchHead.observed,
+        afterWatch: "",
+      },
+    });
+  }
 
   const watchResult = await runner(
     "gh",
     ["pr", "checks", String(prNumber), "--watch"],
-    { cwd },
+    {
+      cwd,
+      timeoutMs: watchTimeoutMs,
+    },
   );
 
   const checksResult = await runner(
     "gh",
-    ["pr", "checks", String(prNumber), "--json", "name,state,bucket,link"],
+    [
+      "pr",
+      "checks",
+      String(prNumber),
+      "--json",
+      CHECK_FIELDS,
+    ],
     { cwd },
   );
 
-  const parsedChecks = parseJson(checksResult, "PR checks", errors);
-  const checks = Array.isArray(parsedChecks) ? parsedChecks : [];
-  const normalizedChecks = normalizeCheckRows(checks);
-  const summary = summarizeCheckRows(normalizedChecks);
+  const finalMetadata = await readMetadata(
+    "PR metadata after watch",
+  );
+
+  const afterWatchHead = evaluateHeadSha(
+    finalMetadata,
+    expectedHeadSha,
+  );
+
+  if (afterWatchHead.error) {
+    errors.push(afterWatchHead.error);
+  }
+
+  const parsedChecks = parseJson(
+    checksResult,
+    "PR checks",
+    errors,
+  );
+
+  const normalizedChecks = normalizeCheckRows(
+    Array.isArray(parsedChecks)
+      ? parsedChecks
+      : [],
+  );
+
+  const summary = summarizeCheckRows(
+    normalizedChecks,
+  );
 
   let state = classifyCheckSummary(summary);
 
@@ -369,22 +789,51 @@ export async function collectPrWatchStatus(options) {
     state = "unavailable";
   }
 
-  if (parsedChecks !== null && !Array.isArray(parsedChecks)) {
+  if (
+    parsedChecks !== null &&
+    !Array.isArray(parsedChecks)
+  ) {
     errors.push("PR checks JSON must be an array.");
     state = "unavailable";
   }
 
+  if (watchResult.timedOut) {
+    state = "timed_out";
+    errors.push(
+      `PR checks watch timed out after ${watchTimeoutMs} ms.`,
+    );
+  } else if (afterWatchHead.state !== "matched") {
+    state =
+      afterWatchHead.state === "changed"
+        ? "head_changed"
+        : "unavailable";
+  }
+
   return {
     prNumber,
-    metadata,
+    metadata:
+      finalMetadata ||
+      beforeWatchMetadata ||
+      metadata,
+    registration,
+    headValidation: {
+      state: afterWatchHead.state,
+      expected: expectedHeadSha,
+      beforeWatch: beforeWatchHead.observed,
+      afterWatch: afterWatchHead.observed,
+    },
     watch: {
       ok: watchResult.ok,
       exitCode: watchResult.exitCode,
-      stderr: watchResult.stderr,
+      stderr: stringValue(watchResult.stderr),
+      skipped: false,
+      timedOut: Boolean(watchResult.timedOut),
+      timeoutMs: watchTimeoutMs,
     },
     checks: normalizedChecks,
     summary,
     state,
+    checkState: checkStateForResult(state),
     errors,
   };
 }
@@ -421,6 +870,13 @@ export async function main(rawArgs = process.argv.slice(2), options = {}) {
       prNumber: parsed.prNumber,
       cwd: options.cwd,
       runner: options.runner,
+      sleep: options.sleep,
+      registrationAttempts:
+        options.registrationAttempts,
+      registrationDelayMs:
+        options.registrationDelayMs,
+      watchTimeoutMs: options.watchTimeoutMs,
+      expectedHeadSha: options.expectedHeadSha,
     });
 
     console.log(renderPrWatchReport(result));

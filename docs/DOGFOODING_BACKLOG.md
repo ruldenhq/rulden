@@ -84,17 +84,17 @@ Each entry must retain its stable identifier. Resolution commit and containing r
 
 ## DF-C001 — Delayed GitHub PR check registration
 
-- Classification: candidate upstream reliability improvement
+- Classification: confirmed upstream reliability defect
 - Severity: medium
-- Confirmation: consumer behavior confirmed; upstream scope not yet approved
+- Confirmation: consumer behavior confirmed and deterministically reproduced upstream
 - Source: ForgePilot dogfooding
 - Observed behavior: immediately watching a newly created PR can temporarily report no registered checks even though checks appear shortly afterward.
-- Impact: operators may treat normal GitHub registration delay as a missing-check failure.
-- Consumer workaround: ForgePilot contains a hardened watcher with a check-registration grace period.
-- Upstream status: candidate
-- Target task: TBD
-- Regression evidence: pending upstream reproduction and bounded task
-- Resolution commit: pending
+- Impact: operators may treat normal GitHub registration delay as a missing-check failure or continue without trustworthy merge-safety evidence.
+- Consumer workaround: use the hardened watcher with bounded registration polling and fail-closed result classification.
+- Upstream status: implemented; awaiting containing release
+- Target task: TASK-0056
+- Regression evidence: `pr-watch.test.mjs` covers immediate registration, delayed registration, registration exhaustion, malformed or unavailable GitHub responses, pending checks, failed checks, cancelled checks, bounded watch timeout, and PR head changes before and after watch.
+- Resolution commits: `2a47fb6b5b28579c30ef5cd52f11c13f594e71f9`, `d9ba86e32e991bdc1385d487f26f74c36dba122a`
 - Containing release: pending
 
 ## DF-C002 — Lifecycle transition atomicity and recovery
@@ -104,13 +104,14 @@ Each entry must retain its stable identifier. Resolution commit and containing r
 - Confirmation: reproduced upstream during the TASK-0055 Reviewer transition on 2026-07-13
 - Source: Project Forge TASK-0055 Reviewer lifecycle execution
 - Observed behavior: the Reviewer stage command changed TASK-0055 and the task board to `ready_for_pr` before a required `review_report` artifact existed. Canonical verification then failed because the new lifecycle status required that artifact.
-- Impact: a successful mutating stage command can leave the repository in an invalid intermediate state until a separate artifact-creation step succeeds. An interruption between those steps requires manual diagnosis and recovery.
-- Consumer workaround: inspect the task contract, board, artifacts, and Git state after every mutating transition; create the missing append-only artifact without repeating the successful transition; then rerun canonical verification.
-- Upstream status: confirmed
-- Target task: TBD
-- Regression evidence: TASK-0055 Reviewer transition reproduced `in_progress -> ready_for_pr`, followed by a canonical verify result of 386 passed and 1 failed solely because `.forge/artifacts/TASK-0055/review-report-001.md` did not yet exist. No upstream fix or regression test has been implemented.
-- Resolution commit: pending
+- Impact: a successful mutating stage command could leave the repository in an invalid intermediate state and require manual diagnosis after interruption.
+- Consumer workaround: use the hardened lifecycle transition command, preserve append-only artifacts, follow partial-state recovery diagnostics, and rerun canonical verification before remote actions.
+- Upstream status: implemented; awaiting containing release
+- Target task: TASK-0056
+- Regression evidence: `stage-task.test.mjs` reproduces missing Reviewer evidence, verifies zero mutation on validation failure, verifies rollback after a later write failure, verifies successful retry, verifies safe idempotent no-op behavior, and verifies explicit recovery diagnostics for historical partial states. `workflow-smoke.test.mjs` verifies the complete compatible lifecycle.
+- Resolution commits: `9b28a5fa7730a05287e061220b07713611801c55`, `9287e6b1b4dfb15ccf2050d3feaadcfb826ab369`, `41328cdbfdc3dadd81b18e4d586fd209846670a4`
 - Containing release: pending
+
 ## DF-C003 — Artifact body editing and finalization UX
 
 - Classification: candidate operator-experience improvement

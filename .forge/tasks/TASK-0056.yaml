@@ -1,0 +1,110 @@
+schema_version: 1
+
+id: TASK-0056
+title: "Make lifecycle transitions atomic and PR check registration reliable"
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+
+goal: "Prevent Forge lifecycle and pull-request orchestration commands from reporting success while leaving repositories in invalid or prematurely classified states."
+
+in_scope:
+  - Reproduce and fix DF-C002 lifecycle transition atomicity and recovery failures.
+  - Ensure a lifecycle transition either reaches a structurally valid target state or leaves the repository unchanged.
+  - Prevent reviewer transition from committing ready_for_pr state before a structurally valid review report exists.
+  - Define and enforce valid ordering between lifecycle artifact creation, artifact validation, and stage transition.
+  - Make interrupted or historically partial lifecycle states safely diagnosable and recoverable.
+  - Make safe lifecycle retries idempotent where the requested target state is already satisfied.
+  - Preserve append-only lifecycle artifact semantics.
+  - Reproduce and resolve DF-C001 delayed GitHub PR check registration behavior.
+  - Add a bounded registration grace period before classifying a PR as having no checks.
+  - Distinguish check states including not_registered, pending, passed, failed, and timed_out.
+  - Ensure delayed registration is not incorrectly reported as success or permanent absence.
+  - Preserve exact PR head-SHA validation before watch, merge, or completion decisions.
+  - Add focused regression coverage for lifecycle rollback, retry, recovery, delayed registration, timeout, failure, and successful completion.
+  - Update docs/DOGFOODING_BACKLOG.md with implementation evidence and unresolved release status.
+  - Run the canonical test and verify commands defined by .forge/project.yaml.
+
+out_of_scope:
+  - Artifact body editing or artifact finalization UX beyond what is strictly required for lifecycle correctness.
+  - Installing a global forge binary or changing system PATH configuration.
+  - Redesigning unrelated task, artifact, operator, release, or deployment commands.
+  - Changing GitHub repository branch-protection settings.
+  - Adding Project Forge or ForgePilot product UI.
+  - Changing PostgreSQL, Docker, Prisma, Next.js, or consumer application configuration.
+  - Creating a release, tag, GitHub Release, deployment, or package publication.
+  - Marking a finding released before a containing Project Forge release exists.
+  - Modifying completed TASK-0001 through TASK-0055 contracts or lifecycle artifacts.
+  - Rewriting historical TASK-0055 evidence.
+
+allowed_files:
+  - .forge/tasks/TASK-0056.yaml
+  - docs/TASKS.md
+  - docs/DOGFOODING_BACKLOG.md
+  - tools/forge-validator/src/cli.mjs
+  - tools/forge-validator/src/stage-task.mjs
+  - tools/forge-validator/src/scaffold-artifact.mjs
+  - tools/forge-validator/src/pr-watch.mjs
+  - tools/forge-validator/src/pr-status.mjs
+  - tools/forge-validator/src/workflow-smoke.mjs
+  - tools/forge-validator/test/stage-task.test.mjs
+  - tools/forge-validator/test/scaffold-artifact.test.mjs
+  - tools/forge-validator/test/pr-watch.test.mjs
+  - tools/forge-validator/test/pr-status.test.mjs
+  - tools/forge-validator/test/workflow-smoke.test.mjs
+  - tools/forge-validator/test/helpers/lifecycle-fixture.mjs
+  - .forge/artifacts/TASK-0056/plan-001.md
+  - .forge/artifacts/TASK-0056/build-report-001.md
+  - .forge/artifacts/TASK-0056/test-report-001.md
+  - .forge/artifacts/TASK-0056/review-report-001.md
+
+protected_files:
+  - .github/workflows/forge-contracts.yml
+  - .forge/project.yaml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - scripts/operator
+  - completed TASK-0001..TASK-0055 contracts and artifacts
+
+acceptance_criteria:
+  - id: AC-01
+    description: "A failed lifecycle transition does not leave task contract, task board, or lifecycle artifacts partially mutated."
+  - id: AC-02
+    description: "Reviewer transition cannot produce ready_for_pr unless a structurally valid review_report artifact exists."
+  - id: AC-03
+    description: "Lifecycle transition validation occurs before irreversible repository mutations."
+  - id: AC-04
+    description: "Safe retries of an already satisfied lifecycle transition are idempotent and do not duplicate artifacts or board entries."
+  - id: AC-05
+    description: "A repository left in a known historical partial-transition state receives a clear diagnosis and documented recovery path."
+  - id: AC-06
+    description: "Regression coverage reproduces the TASK-0055 ready_for_pr-without-review-report failure."
+  - id: AC-07
+    description: "PR check orchestration waits through a bounded registration grace period before concluding that no checks exist."
+  - id: AC-08
+    description: "PR check results distinguish not_registered, pending, passed, failed, and timed_out states."
+  - id: AC-09
+    description: "A delayed check that registers within the grace period is observed and evaluated normally."
+  - id: AC-10
+    description: "A check that never registers reaches an explicit timeout result rather than false success."
+  - id: AC-11
+    description: "A pending, failed, or cancelled check cannot be classified as passed."
+  - id: AC-12
+    description: "PR orchestration verifies the expected head SHA before reporting a merge-safe result."
+  - id: AC-13
+    description: "Focused regression suites cover lifecycle success, failure, rollback, retry, recovery, delayed check registration, timeout, and failed checks."
+  - id: AC-14
+    description: "Existing lifecycle and PR orchestration behavior outside the approved fixes remains compatible."
+  - id: AC-15
+    description: "pnpm -C tools/forge-validator verify exits with code 0 and does not modify tracked files."
+  - id: AC-16
+    description: "docs/DOGFOODING_BACKLOG.md records DF-C001 and DF-C002 implementation evidence without marking either finding released."
+  - id: AC-17
+    description: "Only approved TASK-0056 files change and no completed task evidence is rewritten."
+  - id: AC-18
+    description: "TASK-0056 plan, build, test, and review artifacts are structurally valid and reference existing inputs."
+
+required_checks:
+  - verify

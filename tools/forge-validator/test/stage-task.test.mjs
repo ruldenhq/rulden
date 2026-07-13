@@ -20,6 +20,7 @@ async function makeFixture({
   status = 'proposed',
   boardStatus = status,
   nextLine = '- [ ] Run Planner for `TASK-9999`.',
+  reviewReport = false,
 } = {}) {
   const repositoryRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'forge-stage-task-'));
   const taskDir = path.join(repositoryRoot, '.forge', 'tasks');
@@ -66,6 +67,22 @@ async function makeFixture({
     ].join('\n'),
     'utf8',
   );
+
+  if (reviewReport) {
+    const artifactDir = path.join(
+      repositoryRoot,
+      '.forge',
+      'artifacts',
+      taskId,
+    );
+
+    await fs.mkdir(artifactDir, { recursive: true });
+    await fs.writeFile(
+      path.join(artifactDir, 'review-report-001.md'),
+      'review fixture\n',
+      'utf8',
+    );
+  }
 
   return repositoryRoot;
 }
@@ -209,12 +226,17 @@ for (const [stage, transition] of Object.entries(stageTransitions)) {
       status: transition.fromStatus,
       boardStatus: transition.fromStatus,
       nextLine: nextLine('TASK-9999', transition.fromNext),
+      reviewReport: stage === 'reviewer',
     });
 
     const result = await stageTask({
       repositoryRoot,
-      taskId: 'TASK-9999',
+      taskId: "TASK-9999",
       stage,
+      validateRepositoryFn: async () => ({
+        ok: true,
+        errors: [],
+      }),
     });
 
     const contract = await fs.readFile(
@@ -257,7 +279,7 @@ test('stageTask rejects board mismatch without updating contract', async () => {
 
   await assert.rejects(
     () => stageTask({ repositoryRoot, taskId: 'TASK-9999', stage: 'builder' }),
-    /does not show TASK-9999 as the active approved task/,
+    /partial builder transition state.*Recovery:/s,
   );
 
   const contract = await fs.readFile(
@@ -266,4 +288,378 @@ test('stageTask rejects board mismatch without updating contract', async () => {
   );
 
   assert.match(contract, /^status: approved$/m);
+});
+
+test('stageTask rejects reviewer transition without review report and preserves repository state', async () => {
+  const repositoryRoot = await makeFixture({
+    status: 'in_progress',
+    boardStatus: 'in_progress',
+    nextLine: '- [ ] Run Reviewer for `TASK-9999`.',
+  });
+
+  const contractPath = path.join(
+    repositoryRoot,
+    '.forge',
+    'tasks',
+    'TASK-9999.yaml',
+  );
+  const boardPath = path.join(
+    repositoryRoot,
+    'docs',
+    'TASKS.md',
+  );
+
+  const contractBefore = await fs.readFile(contractPath, 'utf8');
+  const boardBefore = await fs.readFile(boardPath, 'utf8');
+
+  await assert.rejects(
+    () =>
+      stageTask({
+        repositoryRoot,
+        taskId: 'TASK-9999',
+        stage: 'reviewer',
+      }),
+    /review(?:-| )report-001\.md|review report/i,
+  );
+
+  const contractAfter = await fs.readFile(contractPath, 'utf8');
+  const boardAfter = await fs.readFile(boardPath, 'utf8');
+
+  assert.equal(
+    contractAfter,
+    contractBefore,
+    'reviewer rejection must preserve task contract bytes',
+  );
+  assert.equal(
+    boardAfter,
+    boardBefore,
+    'reviewer rejection must preserve task-board bytes',
+  );
+});
+
+test('stageTask rolls back failed board write and succeeds on retry', async () => {
+  const repositoryRoot = await makeFixture({
+    status: 'approved',
+    boardStatus: 'approved',
+    nextLine: '- [ ] Run Builder for `TASK-9999`.',
+  });
+
+  const contractPath = path.join(
+    repositoryRoot,
+    '.forge',
+    'tasks',
+    'TASK-9999.yaml',
+  );
+
+  const boardPath = path.join(
+    repositoryRoot,
+    'docs',
+    'TASKS.md',
+  );
+
+  const contractBefore = await fs.readFile(
+    contractPath,
+    'utf8',
+  );
+
+  const boardBefore = await fs.readFile(
+    boardPath,
+    'utf8',
+  );
+
+  let failBoardWrite = true;
+
+  const writeFile = async (
+    targetPath,
+    text,
+    encoding,
+  ) => {
+    if (
+      targetPath === boardPath
+      && failBoardWrite
+    ) {
+      failBoardWrite = false;
+      throw new Error(
+        'simulated board write failure',
+      );
+    }
+
+    return fs.writeFile(
+      targetPath,
+      text,
+      encoding,
+    );
+  };
+
+  await assert.rejects(
+    () =>
+      stageTask({
+        repositoryRoot,
+        taskId: 'TASK-9999',
+        stage: 'builder',
+        writeFile,
+      }),
+    /original repository state was restored: simulated board write failure/,
+  );
+
+  assert.equal(
+    await fs.readFile(contractPath, 'utf8'),
+    contractBefore,
+  );
+
+  assert.equal(
+    await fs.readFile(boardPath, 'utf8'),
+    boardBefore,
+  );
+
+  const result = await stageTask({
+    repositoryRoot,
+    taskId: 'TASK-9999',
+    stage: 'builder',
+    writeFile,
+  });
+
+  assert.equal(result.fromStatus, 'approved');
+  assert.equal(result.toStatus, 'in_progress');
+
+  assert.match(
+    await fs.readFile(contractPath, 'utf8'),
+    /^status: in_progress$/m,
+  );
+
+  assert.match(
+    await fs.readFile(boardPath, 'utf8'),
+    /Run Tester for `TASK-9999`/,
+  );
+});
+
+test("stageTask treats an already satisfied reviewer transition as an idempotent no-op", async () => {
+  const repositoryRoot = await makeFixture({
+    status: "ready_for_pr",
+    boardStatus: "ready_for_pr",
+    nextLine: "- [ ] Prepare PR for `TASK-9999`.",
+    reviewReport: true,
+  });
+
+  const contractPath = path.join(
+    repositoryRoot,
+    ".forge",
+    "tasks",
+    "TASK-9999.yaml",
+  );
+
+  const boardPath = path.join(
+    repositoryRoot,
+    "docs",
+    "TASKS.md",
+  );
+
+  const contractBefore = await fs.readFile(
+    contractPath,
+    "utf8",
+  );
+
+  const boardBefore = await fs.readFile(
+    boardPath,
+    "utf8",
+  );
+
+  let writeCount = 0;
+
+  const result = await stageTask({
+    repositoryRoot,
+    taskId: "TASK-9999",
+    stage: "reviewer",
+    writeFile: async () => {
+      writeCount += 1;
+      throw new Error(
+        "idempotent retry must not write",
+      );
+    },
+    validateRepositoryFn: async () => ({
+      ok: true,
+      errors: [],
+    }),
+  });
+
+  assert.equal(result.changed, false);
+  assert.equal(result.alreadySatisfied, true);
+  assert.equal(result.fromStatus, "ready_for_pr");
+  assert.equal(result.toStatus, "ready_for_pr");
+  assert.equal(writeCount, 0);
+
+  assert.equal(
+    await fs.readFile(contractPath, "utf8"),
+    contractBefore,
+  );
+
+  assert.equal(
+    await fs.readFile(boardPath, "utf8"),
+    boardBefore,
+  );
+});
+
+test("stageTask diagnoses the historical target state without required review evidence", async () => {
+  const repositoryRoot = await makeFixture({
+    status: "ready_for_pr",
+    boardStatus: "ready_for_pr",
+    nextLine: "- [ ] Prepare PR for `TASK-9999`.",
+  });
+
+  const contractPath = path.join(
+    repositoryRoot,
+    ".forge",
+    "tasks",
+    "TASK-9999.yaml",
+  );
+
+  const boardPath = path.join(
+    repositoryRoot,
+    "docs",
+    "TASKS.md",
+  );
+
+  const contractBefore = await fs.readFile(
+    contractPath,
+    "utf8",
+  );
+
+  const boardBefore = await fs.readFile(
+    boardPath,
+    "utf8",
+  );
+
+  await assert.rejects(
+    () =>
+      stageTask({
+        repositoryRoot,
+        taskId: "TASK-9999",
+        stage: "reviewer",
+      }),
+    /already records the reviewer target state.*Recovery:.*review-report-001\.md/s,
+  );
+
+  assert.equal(
+    await fs.readFile(contractPath, "utf8"),
+    contractBefore,
+  );
+
+  assert.equal(
+    await fs.readFile(boardPath, "utf8"),
+    boardBefore,
+  );
+});
+
+test("stageTask diagnoses contract and board partial-transition disagreement", async () => {
+  const repositoryRoot = await makeFixture({
+    status: "ready_for_pr",
+    boardStatus: "in_progress",
+    nextLine: "- [ ] Run Reviewer for `TASK-9999`.",
+    reviewReport: true,
+  });
+
+  const contractPath = path.join(
+    repositoryRoot,
+    ".forge",
+    "tasks",
+    "TASK-9999.yaml",
+  );
+
+  const boardPath = path.join(
+    repositoryRoot,
+    "docs",
+    "TASKS.md",
+  );
+
+  const contractBefore = await fs.readFile(
+    contractPath,
+    "utf8",
+  );
+
+  const boardBefore = await fs.readFile(
+    boardPath,
+    "utf8",
+  );
+
+  await assert.rejects(
+    () =>
+      stageTask({
+        repositoryRoot,
+        taskId: "TASK-9999",
+        stage: "reviewer",
+        validateRepositoryFn: async () => ({
+          ok: true,
+          errors: [],
+        }),
+      }),
+    /partial reviewer transition state.*Recovery:/s,
+  );
+
+  assert.equal(
+    await fs.readFile(contractPath, "utf8"),
+    contractBefore,
+  );
+
+  assert.equal(
+    await fs.readFile(boardPath, "utf8"),
+    boardBefore,
+  );
+});
+
+test("stageTask rejects a structurally invalid review report before mutation", async () => {
+  const repositoryRoot = await makeFixture({
+    status: "in_progress",
+    boardStatus: "in_progress",
+    nextLine: "- [ ] Run Reviewer for `TASK-9999`.",
+    reviewReport: true,
+  });
+
+  const contractPath = path.join(
+    repositoryRoot,
+    ".forge",
+    "tasks",
+    "TASK-9999.yaml",
+  );
+
+  const boardPath = path.join(
+    repositoryRoot,
+    "docs",
+    "TASKS.md",
+  );
+
+  const contractBefore = await fs.readFile(
+    contractPath,
+    "utf8",
+  );
+
+  const boardBefore = await fs.readFile(
+    boardPath,
+    "utf8",
+  );
+
+  await assert.rejects(
+    () =>
+      stageTask({
+        repositoryRoot,
+        taskId: "TASK-9999",
+        stage: "reviewer",
+        validateRepositoryFn: async () => ({
+          ok: false,
+          errors: [
+            "Contract error in .forge/artifacts/TASK-9999/review-report-001.md: artifact must start with YAML front matter.",
+          ],
+        }),
+      }),
+    /structurally valid review report.*front matter/s,
+  );
+
+  assert.equal(
+    await fs.readFile(contractPath, "utf8"),
+    contractBefore,
+  );
+
+  assert.equal(
+    await fs.readFile(boardPath, "utf8"),
+    boardBefore,
+  );
 });
