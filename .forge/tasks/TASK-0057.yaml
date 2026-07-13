@@ -1,0 +1,109 @@
+schema_version: 1
+
+id: TASK-0057
+title: "Add safe artifact body editing and finalization"
+status: proposed
+workflow: .forge/workflows/feature.yaml
+
+goal: "Provide a bounded Forge command that safely replaces or validates an artifact Markdown body while preserving artifact identity, metadata, input-chain semantics, and repository validity."
+
+in_scope:
+  - "Add a repository-local CLI command named forge artifact finalize."
+  - "Require explicit task ID, artifact type, and numeric attempt selectors."
+  - "Support plan, build-report, test-report, and review-report artifact types."
+  - "Support an optional body file that replaces only the Markdown body of an existing artifact."
+  - "When no body file is provided, validate the existing artifact without mutating it."
+  - "Preserve the existing YAML front matter bytes during body replacement."
+  - "Reject missing artifacts, invalid selectors, missing body files, non-files, empty bodies, full-artifact input, and known scaffold placeholders."
+  - "Run canonical repository validation before reporting successful finalization."
+  - "Restore the exact original artifact bytes when replacement produces invalid repository state or a later write step fails."
+  - "Treat replacement with identical content as a successful idempotent no-op."
+  - "Add deterministic unit and CLI regression coverage."
+  - "Document command behavior, safety boundaries, and repository-local invocation."
+  - "Update DF-C003 with implementation evidence while leaving its containing release pending."
+
+out_of_scope:
+  - "Adding a persisted finalized field or changing artifact metadata schemas."
+  - "Making finalization a new lifecycle status or mandatory lifecycle transition."
+  - "Changing existing artifact outcome or input-chain rules."
+  - "Launching an interactive editor."
+  - "Accepting artifact bodies from standard input."
+  - "Editing multiple artifacts in one command."
+  - "Generating artifact prose with an AI model."
+  - "Publishing Forge to npm or guaranteeing a globally installed forge command."
+  - "Resolving DF-C004."
+  - "Creating a release, tag, package publication, or deployment."
+  - "Modifying completed task contracts or completed task artifacts."
+  - "Rewriting previous task evidence."
+
+allowed_files:
+  - .forge/tasks/TASK-0057.yaml
+  - docs/TASKS.md
+  - docs/DOGFOODING_BACKLOG.md
+  - README.md
+  - tools/forge-validator/README.md
+  - tools/forge-validator/src/cli.mjs
+  - tools/forge-validator/src/finalize-artifact.mjs
+  - tools/forge-validator/src/scaffold-artifact.mjs
+  - tools/forge-validator/src/validate.mjs
+  - tools/forge-validator/test/cli.test.mjs
+  - tools/forge-validator/test/finalize-artifact.test.mjs
+  - tools/forge-validator/test/scaffold-artifact.test.mjs
+  - tools/forge-validator/test/validate.test.mjs
+  - .forge/artifacts/TASK-0057/plan-001.md
+  - .forge/artifacts/TASK-0057/build-report-001.md
+  - .forge/artifacts/TASK-0057/test-report-001.md
+  - .forge/artifacts/TASK-0057/review-report-001.md
+
+protected_files:
+  - .github/workflows/forge-contracts.yml
+  - .forge/project.yaml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - tools/forge-validator/package.json
+  - scripts/operator
+  - completed TASK-0001..TASK-0056 contracts and artifacts
+
+acceptance_criteria:
+  - id: AC-01
+    description: "The CLI exposes forge artifact finalize and routes help and execution deterministically."
+  - id: AC-02
+    description: "The command requires a valid task ID, supported artifact type, and positive numeric attempt."
+  - id: AC-03
+    description: "The command resolves exactly one existing artifact from the explicit selectors and never guesses an attempt."
+  - id: AC-04
+    description: "With a body file, only the Markdown body is replaced and the original YAML front matter bytes remain unchanged."
+  - id: AC-05
+    description: "Without a body file, the command performs validation only and does not mutate the artifact."
+  - id: AC-06
+    description: "Empty body input, full-artifact input, known scaffold placeholder text, missing paths, and non-file paths fail before success is reported."
+  - id: AC-07
+    description: "Artifact filename identity, metadata identity, producing role, outcome, referenced inputs, retry-chain rules, and repository contracts remain governed by canonical Forge validation."
+  - id: AC-08
+    description: "A failed replacement restores the exact original artifact bytes and leaves unrelated repository files unchanged."
+  - id: AC-09
+    description: "Applying content identical to the current body succeeds as an idempotent no-op and reports that no write was needed."
+  - id: AC-10
+    description: "The command clearly reports changed, unchanged, validated, and failed outcomes."
+  - id: AC-11
+    description: "The command does not create commits, branches, pushes, pull requests, merges, tags, releases, publications, or deployments."
+  - id: AC-12
+    description: "Focused tests cover successful replacement, validation-only mode, no-op behavior, selector failures, unsafe body input, canonical validation failure, rollback, and CLI routing."
+  - id: AC-13
+    description: "Existing scaffold and repository validation behavior remains compatible."
+  - id: AC-14
+    description: "Canonical pnpm -C tools/forge-validator verify passes."
+  - id: AC-15
+    description: "README documentation explains repository-local invocation and does not claim npm publication or global availability."
+  - id: AC-16
+    description: "DF-C003 records regression evidence and resolution commits as implemented but unreleased, with containing release pending."
+  - id: AC-17
+    description: "Only approved TASK-0057 files change and completed task evidence remains untouched."
+  - id: AC-18
+    description: "Plan, build, test, and review artifacts form a valid append-only lifecycle evidence chain."
+
+required_checks:
+  - verify
