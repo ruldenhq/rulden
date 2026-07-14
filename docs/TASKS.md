@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0058` — Audit release readiness for Forge reliability improvements (`ready_for_pr`).
+- [ ] No active task.
 
 ## Next
 
-- [ ] Prepare PR for `TASK-0058`.
+- [ ] Define the next task.
 
 ## Later
 
@@ -14,6 +14,7 @@
 
 ## Completed
 
+- [x] `TASK-0058` — Audit release readiness for Forge reliability improvements (`completed`, 2026-07-15).
 - [x] `TASK-0057` — Add safe artifact body editing and finalization (`completed`, 2026-07-14).
 - [x] `TASK-0056` — Make lifecycle transitions atomic and PR check registration reliable (`completed`, 2026-07-13).
 - [x] `TASK-0055` — Make Forge Validator test suite deterministic and repository-agnostic (`completed`, 2026-07-13).
