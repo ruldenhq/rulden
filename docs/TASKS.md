@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0058` — Audit release readiness for Forge reliability improvements (`proposed`).
+- [ ] `TASK-0058` — Audit release readiness for Forge reliability improvements (`approved`).
 
 ## Next
 
-- [ ] Run Planner for `TASK-0058`.
+- [ ] Run Builder for `TASK-0058`.
 
 ## Later
 
