@@ -1,0 +1,81 @@
+schema_version: 1
+
+id: TASK-0058
+title: "Audit release readiness for Forge reliability improvements"
+status: proposed
+workflow: .forge/workflows/feature.yaml
+
+goal: "Produce an evidence-backed release-readiness decision for the unreleased reliability and artifact-finalization improvements delivered by TASK-0055 through TASK-0057, without publishing or mutating a release."
+
+in_scope:
+  - Establish the current released Forge version, release tag, release commit, and next candidate version according to existing repository conventions.
+  - Inventory every confirmed dogfooding finding that remains implemented but unreleased, including its target task, regression evidence, resolution commit, and pending containing release.
+  - Audit the current release documentation, release-status command, operator scripts, package metadata, CLI bin declaration, version reporting, and installation model.
+  - Build the current Forge Validator package tarball in a clean temporary workspace and record the exact packed-file inventory.
+  - Test installation from the generated tarball in a clean temporary project without relying on the source checkout's node_modules.
+  - Test the installed CLI entry point, help output, version behavior, canonical validation behavior, and a bounded lifecycle smoke scenario where supported.
+  - Verify the repository from a fresh or detached checkout and record exact commands, exit codes, test totals, and relevant environment details.
+  - Identify accidental package contents, missing runtime files, source-checkout assumptions, undocumented prerequisites, and discrepancies between documented commands and the actually available launcher.
+  - Classify every observed problem as a release blocker, non-blocking follow-up, known candidate, or behavior working as designed.
+  - Produce a final READY or BLOCKED recommendation with explicit blockers, evidence, proposed owner tasks, and the minimum safe release sequence.
+  - Preserve the current v0.5.0 release and all completed lifecycle evidence unchanged.
+
+out_of_scope:
+  - Changing package versions, release notes, tags, GitHub Releases, registry publications, or dogfooding findings to released status.
+  - Publishing, deploying, or otherwise creating the containing release for TASK-0055 through TASK-0057.
+  - Implementing release blockers or changing the supported Forge installation contract.
+  - Resolving DF-C004 within this audit task.
+  - Updating ForgePilot or starting ForgePilot TASK-0014.
+  - Modifying Forge Validator runtime behavior, test behavior, operator commands, CI workflows, or release scripts.
+  - Rewriting completed TASK-0001 through TASK-0057 contracts or artifacts.
+  - Adding unrelated product features or repository cleanup.
+  - Treating a failed packaging or installation probe as task failure when it is accurately captured and classified as release evidence.
+
+allowed_files:
+  - .forge/tasks/TASK-0058.yaml
+  - docs/TASKS.md
+  - .forge/artifacts/TASK-0058/plan-001.md
+  - .forge/artifacts/TASK-0058/build-report-001.md
+  - .forge/artifacts/TASK-0058/test-report-001.md
+  - .forge/artifacts/TASK-0058/review-report-001.md
+
+protected_files:
+  - .github/workflows/forge-contracts.yml
+  - .forge/project.yaml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - tools/forge-validator
+  - scripts/operator
+  - docs/releases
+  - docs/DOGFOODING_BACKLOG.md
+  - README.md
+  - AGENTS.md
+  - completed TASK-0001..TASK-0057 contracts and artifacts
+
+acceptance_criteria:
+  - id: AC-01
+    description: The audit identifies the current released version and commit, selects or recommends the next candidate version, and explains the versioning decision from repository evidence.
+  - id: AC-02
+    description: Every confirmed finding awaiting a containing release is inventoried with status, target task, regression evidence, resolution commit, and expected release treatment.
+  - id: AC-03
+    description: Release documentation, release tooling, package metadata, CLI bin exposure, version reporting, and the documented installation model are inspected and compared against actual behavior.
+  - id: AC-04
+    description: A package tarball is generated in temporary storage and its complete file inventory is checked for required runtime files and accidental repository content.
+  - id: AC-05
+    description: Installation from the generated tarball is attempted in a clean temporary environment, and CLI help, version behavior, validation, and bounded smoke behavior are tested where available.
+  - id: AC-06
+    description: A fresh or detached checkout verification is executed and records environment details, exact commands, exit codes, test totals, and Forge contract validation outcome.
+  - id: AC-07
+    description: Each failed or unsupported probe is preserved as evidence and classified as a release blocker, follow-up, candidate finding, or expected behavior rather than being hidden.
+  - id: AC-08
+    description: The final audit conclusion is explicitly READY or BLOCKED and contains the blocking conditions, non-blocking follow-ups, proposed target tasks, and minimum safe release sequence.
+  - id: AC-09
+    description: No version, release note, tag, GitHub Release, registry publication, ForgePilot checkout, completed task evidence, or dogfooding release status is mutated by the audit.
+  - id: AC-10
+    description: TASK-0058 plan, build, test, and review artifacts form a valid evidence chain and canonical Forge verification passes after repository-tracked audit evidence is added.
+
+required_checks:
+  - verify
