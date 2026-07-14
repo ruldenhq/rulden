@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0058
 title: "Audit release readiness for Forge reliability improvements"
-status: in_progress
+status: ready_for_pr
 workflow: .forge/workflows/feature.yaml
 
 goal: "Produce an evidence-backed release-readiness decision for the unreleased reliability and artifact-finalization improvements delivered by TASK-0055 through TASK-0057, without publishing or mutating a release."
