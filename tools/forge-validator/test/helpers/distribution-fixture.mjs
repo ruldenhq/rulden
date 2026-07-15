@@ -60,14 +60,35 @@ export function sanitizedEnvironment({
     process.execPath,
   );
 
+  // Preserve externally installed package-manager binaries, including
+  // CI-provided pnpm installations, while excluding source-checkout paths.
+  const safePathEntries = (
+    process.env.PATH ?? ''
+  )
+    .split(path.delimiter)
+    .filter(Boolean)
+    .filter(
+      (entry) => !pathIsInside(
+        sourceRepositoryRoot,
+        path.resolve(entry),
+      ),
+    );
+
   const environment = {
     ...baseEnvironment,
     PATH: [
       nodeBinDirectory,
+      ...safePathEntries,
       '/usr/local/bin',
       '/usr/bin',
       '/bin',
-    ].join(path.delimiter),
+    ]
+      .filter(
+        (entry, index, entries) => (
+          entries.indexOf(entry) === index
+        ),
+      )
+      .join(path.delimiter),
     npm_config_audit: 'false',
     npm_config_fund: 'false',
     npm_config_update_notifier: 'false',
