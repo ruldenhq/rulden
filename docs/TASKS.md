@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0059` — Define and enforce the supported Forge distribution contract (`proposed`).
+- [ ] `TASK-0059` — Define and enforce the supported Forge distribution contract (`approved`).
 
 ## Next
 
-- [ ] Run Planner for `TASK-0059`.
+- [ ] Run Builder for `TASK-0059`.
 
 ## Later
 
