@@ -136,12 +136,13 @@ Each entry must retain its stable identifier. Resolution commit and containing r
 - Observed behavior: a global `forge` command may be unavailable even though the repository-local CLI works.
 - Impact: commands can fail when they assume global installation or do not distinguish source-checkout development from release-consumer installation.
 - Consumer workaround: before the containing release, use the repository-local CLI or package scripts. After release, install the verified tarball as a project-local dependency and invoke `forge` through npm or pnpm.
-- Upstream status: implemented_unreleased
+- Upstream status: released
 - Target task: TASK-0059
 - Regression evidence: candidate version 0.6.0 is reported by `forge --version`; npm and pnpm pack succeed; archive inventory is constrained; a clean offline consumer installation invokes its own `node_modules/.bin/forge` without `NODE_PATH`, links, source-checkout dependencies, or repository-local executable paths; installed help, version, canonical validation, and workflow smoke pass. Canonical verification reports 454 passing tests before documentation alignment.
+- Release evidence: annotated tag `v0.6.0` object `adbfdd678ef32f0d1a1f19321a1c7116c87b14c5` resolves to release commit `8992605a6036011d4e77fe9157bc54b0d18fef58`; GitHub Release `Forge v0.6.0` contains the canonical tarball and checksum; the downloaded tarball SHA-256 is `2f43be1545960ba890920c96ee692a758213d3222f9b09286afafe12c9507989`; the approved 20-file inventory SHA-256 is `0de801d80f26dc9ef39fdefcbef14619b731f7780343f4e335ccbeb84e3a13d3`; checksum verification, clean installation, installed version, help, validation, and workflow smoke all pass.
 - Related TASK-0058 blockers: package version, pack failure, installed version reporting, clean installation, source-checkout independence, consumer invocation, and artifact selector inconsistencies are implemented and regression-covered.
 - Resolution commits: `c779ca676c4837970ce68cff8dfda7be71b48ccd`, `0c894564ff6351be5e31ab383ef82c54b5fb8387`; documentation is recorded by the containing TASK-0059 commit.
-- Containing release: pending TASK-0060
+- Containing release: v0.6.0
 
 
 ## DF-C005 — Completion PR operator cannot reuse a prepared local branch
