@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0060` — Release Forge v0.6.0 (`in_progress`).
+- [ ] `TASK-0060` — Release Forge v0.6.0 (`ready_for_pr`).
 
 ## Next
 
-- [ ] Run Reviewer for `TASK-0060`.
+- [ ] Prepare PR for `TASK-0060`.
 
 ## Later
 
