@@ -1,0 +1,120 @@
+schema_version: 1
+id: TASK-0060
+title: Release Forge v0.6.0
+status: proposed
+workflow: .forge/workflows/feature.yaml
+goal: Publish Forge Validator v0.6.0 from an exact reviewed main commit as an immutable Git tag and non-draft GitHub Release containing a verified npm-compatible tarball, prove that the downloaded release asset installs and runs independently of the source checkout, update release and dogfooding evidence, and preserve the no-registry and project-local installation contract.
+in_scope:
+  - Define a safe and explicit sequence for implementation PR merge, exact release commit selection, immutable tag creation, GitHub Release publication, post-publication verification, release evidence updates, and task completion.
+  - Use the completed TASK-0059 distribution contract as the authoritative release-consumer model.
+  - Release the existing @local/forge-validator package candidate version 0.6.0 without changing its production implementation or version.
+  - Prepare docs/releases/v0.6.0.md with the release scope, upgrade notes, compatibility boundary, verification procedure, artifact names, and changes delivered since v0.5.0.
+  - Include the reliability, artifact finalization, distribution, selector normalization, installed-consumer, and CI portability work delivered by TASK-0055 through TASK-0059.
+  - Select one exact release commit on main and require a clean synchronized repository before any irreversible release action.
+  - Run canonical Forge Validator tests and contract validation on the exact release commit.
+  - Run npm pack and pnpm pack from tools/forge-validator and prove that both succeed with identical package inventories.
+  - Select the canonical v0.6.0 npm-compatible tarball release asset and record its exact filename, byte size, SHA-256 digest, and inventory.
+  - Verify that the release tarball excludes tests, lifecycle evidence, Git metadata, dependencies, temporary files, and unrelated repository content.
+  - Create an annotated v0.6.0 Git tag that points to the exact approved release commit and push it without moving or rewriting any existing tag.
+  - Create a non-draft, non-prerelease GitHub Release v0.6.0 from the exact tag and publish the approved release notes.
+  - Attach the canonical versioned tarball and a SHA-256 checksum file to the GitHub Release.
+  - Download the published assets back from GitHub into clean temporary storage instead of reusing the locally generated files.
+  - Verify the downloaded asset digest, archive inventory, package metadata, and version against the approved release evidence.
+  - Install the downloaded tarball into a clean temporary consumer project without NODE_PATH, package linking, source-checkout node_modules, or repository-local executable paths.
+  - Verify the downloaded and installed project-local forge binary, help output, version output, canonical validation, and bounded workflow smoke behavior.
+  - Verify the supported Node.js >=24 runtime boundary and the documented project-local npm and pnpm invocation model.
+  - Update docs/DISTRIBUTION.md, README.md, and tools/forge-validator/README.md only where required to reference the verified v0.6.0 release-consumer workflow.
+  - Update DF-C004 from implemented_unreleased to released only after the remote tag, GitHub Release, assets, checksum, download, installation, and installed CLI verification all succeed.
+  - Record the TASK-0059 completion-operator preflight-ordering friction as a new dogfooding finding using the next available finding ID, including reproduction, impact, workaround, and deferred-fix status, without implementing the fix in TASK-0060.
+  - Use failure-safe and idempotent release checks so a retry never silently replaces a tag, release, or asset.
+  - Run the canonical test and verify commands defined by .forge/project.yaml before approval, before irreversible release actions, and after all tracked release evidence changes.
+out_of_scope:
+  - Publishing @local/forge-validator to the public npm registry or any private package registry.
+  - Guaranteeing, documenting, or requiring a globally installed forge executable.
+  - Changing the package version away from 0.6.0.
+  - Changing Forge Validator production source code, package behavior, artifact schemas, selector behavior, lifecycle behavior, or test semantics.
+  - Changing package.json, pnpm-lock.yaml, runtime source files, or tests to repair a newly discovered release blocker; such a blocker must stop TASK-0060 and be handled by a separate corrective task.
+  - Creating, moving, deleting, or force-updating any tag other than the initial creation of v0.6.0.
+  - Replacing an existing GitHub Release or overwriting an existing release asset.
+  - Changing GitHub Actions workflows, branch protection, repository secrets, tokens, credentials, or publication permissions.
+  - Publishing Docker images, standalone binaries, installers, archives other than the approved npm-compatible tarball and checksum file, or operating-system packages.
+  - Releasing ForgePilot or modifying the ForgePilot repository.
+  - Starting ForgePilot TASK-0014 before the verified v0.6.0 release has completed.
+  - Implementing the completion-operator idempotency or branch-reuse improvement discovered during TASK-0059.
+  - Rewriting historical release notes, historical task evidence, or completed TASK-0001 through TASK-0059 contracts and artifacts.
+  - Adding unrelated documentation, refactors, dependency upgrades, cleanup, or product functionality.
+allowed_files:
+  - .forge/tasks/TASK-0060.yaml
+  - docs/TASKS.md
+  - docs/releases/v0.6.0.md
+  - docs/DISTRIBUTION.md
+  - docs/DOGFOODING_BACKLOG.md
+  - README.md
+  - tools/forge-validator/README.md
+  - .forge/artifacts/TASK-0060/plan-001.md
+  - .forge/artifacts/TASK-0060/build-report-001.md
+  - .forge/artifacts/TASK-0060/test-report-001.md
+  - .forge/artifacts/TASK-0060/review-report-001.md
+protected_files:
+  - .github/workflows
+  - .forge/project.yaml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - scripts/operator
+  - tools/forge-validator/package.json
+  - tools/forge-validator/pnpm-lock.yaml
+  - tools/forge-validator/src
+  - tools/forge-validator/test
+  - AGENTS.md
+  - existing docs/releases files other than docs/releases/v0.6.0.md
+  - completed TASK-0001..TASK-0059 contracts and artifacts
+  - ForgePilot repository and task state
+  - GitHub Actions workflows, repository settings, branch protection, secrets, credentials, and publication permissions
+acceptance_criteria:
+  - id: AC-01
+    description: The release plan defines the exact sequencing and rollback boundary for implementation merge, release commit selection, tag creation, GitHub Release publication, post-publication verification, evidence updates, and task completion.
+  - id: AC-02
+    description: The selected release commit is on synchronized main, has a clean working tree, contains completed TASK-0059, reports package and CLI version 0.6.0, and is recorded before any irreversible release action.
+  - id: AC-03
+    description: docs/releases/v0.6.0.md accurately summarizes the changes since v0.5.0, supported installation model, Node.js requirement, compatibility boundary, upgrade guidance, verification procedure, and known deferred work.
+  - id: AC-04
+    description: Canonical verification passes on the exact release commit with all discovered tests passing and Forge contract validation succeeding.
+  - id: AC-05
+    description: npm pack and pnpm pack both succeed from tools/forge-validator and produce the expected versioned v0.6.0 tarball filename.
+  - id: AC-06
+    description: Automated inspection proves that npm and pnpm package inventories are identical, contain the approved runtime inventory, and exclude tests, lifecycle evidence, dependencies, Git metadata, temporary files, and unrelated content.
+  - id: AC-07
+    description: The canonical release tarball filename, byte size, SHA-256 digest, and complete sorted inventory are recorded before publication.
+  - id: AC-08
+    description: Pre-release guards prove that local and remote v0.6.0 tags, GitHub Release v0.6.0, and conflicting release assets do not already exist before creation.
+  - id: AC-09
+    description: An annotated local and remote v0.6.0 tag is created exactly once and resolves to the approved release commit without force update, replacement, or retagging.
+  - id: AC-10
+    description: GitHub Release v0.6.0 exists for the exact v0.6.0 tag, is published, non-draft, non-prerelease, and contains the approved release notes.
+  - id: AC-11
+    description: The GitHub Release contains exactly one approved versioned Forge tarball asset and its SHA-256 checksum file, with non-zero sizes and unambiguous names.
+  - id: AC-12
+    description: Assets downloaded from the published GitHub Release match the recorded SHA-256 digest, expected package version, and approved sorted archive inventory.
+  - id: AC-13
+    description: The downloaded release tarball installs successfully into a clean temporary consumer project without NODE_PATH, package linking, source-checkout node_modules, or repository-local executable paths.
+  - id: AC-14
+    description: The downloaded and installed project-local forge binary provides successful help, exact 0.6.0 version output, canonical validation, and bounded workflow smoke behavior.
+  - id: AC-15
+    description: Installed-consumer verification continues to pass when the source checkout is deliberately excluded from module and executable resolution.
+  - id: AC-16
+    description: Release and distribution documentation provides exact npm and pnpm commands for downloading or selecting the release tarball, installation, invocation, version inspection, upgrade, downgrade, uninstall, and troubleshooting.
+  - id: AC-17
+    description: DF-C004 is changed to released with containing release v0.6.0 only after remote release assets and clean downloaded-consumer verification succeed.
+  - id: AC-18
+    description: The TASK-0059 completion-operator branch-reuse and preflight-ordering friction is recorded as a new dogfooding finding with reproduction, impact, workaround, and deferred implementation status.
+  - id: AC-19
+    description: No npm registry publication, global-install guarantee, workflow change, secret change, credential change, repository-setting change, ForgePilot mutation, or unrelated implementation change occurs.
+  - id: AC-20
+    description: "Release commands are guarded and idempotent: a failure before tag creation leaves no release side effects, while any failure after tag or release creation stops immediately, preserves immutable state, and records the exact recovery point without replacing existing objects."
+  - id: AC-21
+    description: TASK-0060 is not completed until the remote tag, published GitHub Release, release assets, checksum verification, downloaded clean installation, installed CLI probes, release evidence updates, and final canonical verification all pass.
+required_checks:
+  - verify
