@@ -165,7 +165,7 @@ Use the plan artifact to describe:
 
 pnpm -C tools/forge-validator run task:stage -- --id TASK-0001 --stage builder
 
-pnpm -C tools/forge-validator run artifact:new -- --id TASK-0001 --type build_report
+pnpm -C tools/forge-validator run artifact:new -- --id TASK-0001 --type build-report
 
 Use the build report to summarize:
 
@@ -178,7 +178,7 @@ Use the build report to summarize:
 
 pnpm -C tools/forge-validator run task:stage -- --id TASK-0001 --stage tester
 
-pnpm -C tools/forge-validator run artifact:new -- --id TASK-0001 --type test_report
+pnpm -C tools/forge-validator run artifact:new -- --id TASK-0001 --type test-report
 
 Use the test report to record:
 
@@ -193,7 +193,7 @@ Use the test report to record:
 
 pnpm -C tools/forge-validator run task:stage -- --id TASK-0001 --stage reviewer
 
-pnpm -C tools/forge-validator run artifact:new -- --id TASK-0001 --type review_report
+pnpm -C tools/forge-validator run artifact:new -- --id TASK-0001 --type review-report
 
 Use the review report to confirm:
 

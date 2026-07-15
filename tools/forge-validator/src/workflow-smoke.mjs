@@ -93,17 +93,17 @@ export async function runWorkflowSmoke({
   await stageTask({ repositoryRoot, taskId, stage: 'builder' });
   steps.push('builder');
 
-  await scaffoldArtifact({ repositoryRoot, taskId, type: 'build_report' });
-  steps.push('build_report');
+  await scaffoldArtifact({ repositoryRoot, taskId, type: 'build-report' });
+  steps.push('build-report');
 
   await stageTask({ repositoryRoot, taskId, stage: 'tester' });
   steps.push('tester');
 
-  await scaffoldArtifact({ repositoryRoot, taskId, type: 'test_report' });
-  steps.push('test_report');
+  await scaffoldArtifact({ repositoryRoot, taskId, type: 'test-report' });
+  steps.push('test-report');
 
-  await scaffoldArtifact({ repositoryRoot, taskId, type: 'review_report' });
-  steps.push('review_report');
+  await scaffoldArtifact({ repositoryRoot, taskId, type: 'review-report' });
+  steps.push('review-report');
 
   await stageTask({
     repositoryRoot,

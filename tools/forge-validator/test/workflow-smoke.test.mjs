@@ -119,10 +119,10 @@ test('runWorkflowSmoke completes full lifecycle and creates all artifacts', asyn
     'planner',
     'plan',
     'builder',
-    'build_report',
+    'build-report',
     'tester',
-    'test_report',
-    'review_report',
+    'test-report',
+    'review-report',
     'reviewer',
     'complete',
   ]);

@@ -164,7 +164,7 @@ Then create a build report:
 
     pnpm -C tools/forge-validator run artifact:new -- \
       --id TASK-XXXX \
-      --type build_report
+      --type build-report
 
 Write:
 
@@ -201,7 +201,7 @@ Create the test report:
 
     pnpm -C tools/forge-validator run artifact:new -- \
       --id TASK-XXXX \
-      --type test_report
+      --type test-report
 
 Write:
 
@@ -230,7 +230,7 @@ Create the review report:
 
     pnpm -C tools/forge-validator run artifact:new -- \
       --id TASK-XXXX \
-      --type review_report
+      --type review-report
 
 Write:
 
@@ -356,9 +356,9 @@ Create task:
 Create artifacts:
 
     pnpm -C tools/forge-validator run artifact:new -- --id TASK-XXXX --type plan
-    pnpm -C tools/forge-validator run artifact:new -- --id TASK-XXXX --type build_report
-    pnpm -C tools/forge-validator run artifact:new -- --id TASK-XXXX --type test_report
-    pnpm -C tools/forge-validator run artifact:new -- --id TASK-XXXX --type review_report
+    pnpm -C tools/forge-validator run artifact:new -- --id TASK-XXXX --type build-report
+    pnpm -C tools/forge-validator run artifact:new -- --id TASK-XXXX --type test-report
+    pnpm -C tools/forge-validator run artifact:new -- --id TASK-XXXX --type review-report
 
 Move stages:
 
@@ -391,7 +391,7 @@ Forge also exposes a packaged `forge` bin entrypoint with commands like:
     forge task complete -- --id TASK-XXXX
     forge artifact new -- --id TASK-XXXX --type plan
 
-The repository is not currently published as a public npm package, so the pnpm commands remain the reliable direct way to run the demo from a fresh clone.
+The package is not published to the public npm registry. Repository development uses the source-checkout commands shown here. Released consumers install a verified tarball as a project-local dependency; see `docs/DISTRIBUTION.md`.
 
 ## What This Demo Is Not
 

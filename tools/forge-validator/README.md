@@ -201,21 +201,39 @@ The command refuses to run when:
 
 The command intentionally does not create artifact reports, branches, commits, pushes, pull requests, merges, releases, or task completion updates.
 
+## Release-consumer tarball
+
+The supported consumer package is a verified versioned tarball installed as a project-local dependency.
+
+With npm:
+
+    npm install --save-exact ./local-forge-validator-0.6.0.tgz
+    npm exec -- forge --version
+    npm exec -- forge --help
+
+With pnpm:
+
+    pnpm add --save-exact ./local-forge-validator-0.6.0.tgz
+    pnpm exec forge --version
+    pnpm exec forge --help
+
+Forge Validator 0.6.0 requires Node.js 24 or newer. Public npm publication and guaranteed global installation are not part of the contract.
+
 ## Scaffold an artifact report
 
 Use the artifact scaffold command to create lifecycle artifact report files with valid frontmatter.
 
 ~~~bash
 pnpm -C tools/forge-validator run artifact:new -- --id TASK-0015 --type plan
-pnpm -C tools/forge-validator run artifact:new -- --id TASK-0015 --type build_report
-pnpm -C tools/forge-validator run artifact:new -- --id TASK-0015 --type test_report
-pnpm -C tools/forge-validator run artifact:new -- --id TASK-0015 --type review_report
+pnpm -C tools/forge-validator run artifact:new -- --id TASK-0015 --type build-report
+pnpm -C tools/forge-validator run artifact:new -- --id TASK-0015 --type test-report
+pnpm -C tools/forge-validator run artifact:new -- --id TASK-0015 --type review-report
 
 ## Safe artifact finalization
 
 Create the artifact scaffold first:
 
-    pnpm -C tools/forge-validator run artifact:new -- --id TASK-0015 --type build_report
+    pnpm -C tools/forge-validator run artifact:new -- --id TASK-0015 --type build-report
 
 Prepare a separate Markdown body file and replace only the scaffold body:
 
@@ -236,16 +254,18 @@ Validate an already edited artifact without writing:
 
     node tools/forge-validator/src/cli.mjs artifact finalize -- --id TASK-0015 --type build-report --attempt 1
 
-The repository is not published as a public npm package. Use the repository-local command unless the existing `forge` bin has explicitly been linked or installed.
+Forge Validator is not published to the public npm registry and global installation is not guaranteed. Released consumers install a verified tarball as a project-local dependency and invoke `forge` through npm or pnpm. The source repository documents the complete contract in `docs/DISTRIBUTION.md`.
 
 ~~~
 
-Supported artifact types:
+Canonical external artifact selectors:
 
 - `plan`
-- `build_report`
-- `test_report`
-- `review_report`
+- `build-report`
+- `test-report`
+- `review-report`
+
+Legacy `build_report`, `test_report`, and `review_report` selectors remain accepted as compatibility aliases. Internal artifact metadata remains underscored.
 
 The command creates files under:
 
