@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0059
 title: "Define and enforce the supported Forge distribution contract"
-status: approved
+status: in_progress
 workflow: .forge/workflows/feature.yaml
 
 goal: "Establish and enforce a versioned npm-compatible tarball distribution contract for Forge Validator, prove that the installed CLI works independently of the source checkout, normalize external artifact type selectors, and remove the release blockers identified by TASK-0058 without publishing a release."

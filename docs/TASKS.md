@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0059` — Define and enforce the supported Forge distribution contract (`approved`).
+- [ ] `TASK-0059` — Define and enforce the supported Forge distribution contract (`in_progress`).
 
 ## Next
 
-- [ ] Run Builder for `TASK-0059`.
+- [ ] Run Tester for `TASK-0059`.
 
 ## Later
 
