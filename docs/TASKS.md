@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0059` — Define and enforce the supported Forge distribution contract (`in_progress`).
+- [ ] `TASK-0059` — Define and enforce the supported Forge distribution contract (`ready_for_pr`).
 
 ## Next
 
-- [ ] Run Reviewer for `TASK-0059`.
+- [ ] Prepare PR for `TASK-0059`.
 
 ## Later
 
