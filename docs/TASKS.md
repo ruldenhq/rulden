@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0060` — Release Forge v0.6.0 (`proposed`).
+- [ ] `TASK-0060` — Release Forge v0.6.0 (`approved`).
 
 ## Next
 
-- [ ] Run Planner for `TASK-0060`.
+- [ ] Run Builder for `TASK-0060`.
 
 ## Later
 
