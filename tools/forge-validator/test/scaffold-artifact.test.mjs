@@ -284,3 +284,48 @@ test('renderArtifactReport uses the exported scaffold placeholder', () => {
     ),
   );
 });
+
+
+test('canonical hyphenated scaffold selectors are accepted', () => {
+  for (const type of [
+    'plan',
+    'build-report',
+    'test-report',
+    'review-report',
+  ]) {
+    assert.doesNotThrow(
+      () => validateArtifactType(type),
+    );
+  }
+});
+
+test('legacy underscored scaffold selectors remain accepted', () => {
+  for (const type of [
+    'build_report',
+    'test_report',
+    'review_report',
+  ]) {
+    assert.doesNotThrow(
+      () => validateArtifactType(type),
+    );
+  }
+});
+
+test('canonical and legacy scaffold selectors render identical metadata', () => {
+  for (const [canonical, legacy] of [
+    ['build-report', 'build_report'],
+    ['test-report', 'test_report'],
+    ['review-report', 'review_report'],
+  ]) {
+    assert.equal(
+      renderArtifactReport({
+        taskId: 'TASK-9999',
+        type: canonical,
+      }),
+      renderArtifactReport({
+        taskId: 'TASK-9999',
+        type: legacy,
+      }),
+    );
+  }
+});

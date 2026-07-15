@@ -4,28 +4,19 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import {
   artifactScaffoldPlaceholder,
-  artifactTypes,
   validateTaskId,
 } from './scaffold-artifact.mjs';
+import {
+  canonicalArtifactTypeSelectors,
+  legacyArtifactTypeAliases,
+  resolveArtifactType,
+} from './artifact-types.mjs';
 import { validateRepository } from './validate.mjs';
 
 const srcDir = path.dirname(fileURLToPath(import.meta.url));
 const defaultRepositoryRoot = path.resolve(srcDir, '../../..');
 
-export const finalizeArtifactTypes = {
-  plan: {
-    scaffoldType: 'plan',
-  },
-  'build-report': {
-    scaffoldType: 'build_report',
-  },
-  'test-report': {
-    scaffoldType: 'test_report',
-  },
-  'review-report': {
-    scaffoldType: 'review_report',
-  },
-};
+
 
 function stripSeparator(argv) {
   return argv[0] === '--' ? argv.slice(1) : argv;
@@ -47,11 +38,12 @@ export function renderHelp() {
     '  forge artifact finalize -- --id TASK-XXXX --type TYPE --attempt N',
     '  forge artifact finalize -- --id TASK-XXXX --type TYPE --attempt N --body-file PATH',
     '',
-    'Types:',
-    '  plan',
-    '  build-report',
-    '  test-report',
-    '  review-report',
+    'Canonical types:',
+    ...canonicalArtifactTypeSelectors.map(
+      (type) => `  ${type}`,
+    ),
+    '',
+    `Legacy aliases: ${legacyArtifactTypeAliases.join(', ')}`,
     '',
     'Behavior:',
     '  Without --body-file, validates the existing artifact without writing.',
@@ -116,13 +108,7 @@ export function parseArgs(argv = process.argv.slice(2)) {
 }
 
 export function validateFinalizeType(type) {
-  if (typeof type !== 'string' || !(type in finalizeArtifactTypes)) {
-    throw new Error(
-      `Artifact type must be one of: ${Object.keys(finalizeArtifactTypes).join(', ')}.`,
-    );
-  }
-
-  return type;
+  return resolveArtifactType(type).canonicalSelector;
 }
 
 export function validateAttempt(attempt) {
@@ -150,12 +136,7 @@ export function artifactPathFor({
   validateFinalizeType(type);
 
   const numericAttempt = validateAttempt(attempt);
-  const scaffoldType = finalizeArtifactTypes[type].scaffoldType;
-  const config = artifactTypes[scaffoldType];
-
-  if (!config) {
-    throw new Error(`Missing scaffold configuration for artifact type '${type}'.`);
-  }
+  const config = resolveArtifactType(type);
 
   const attemptText = String(numericAttempt).padStart(3, '0');
 

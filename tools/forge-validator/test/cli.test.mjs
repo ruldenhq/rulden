@@ -546,3 +546,34 @@ test("forge artifact finalize help dispatches successfully", () => {
   );
   assert.equal(result.stderr, "");
 });
+
+
+test("renderHelp documents version and canonical artifact selectors", () => {
+  const help = renderHelp();
+
+  assert.match(help, /forge --version/);
+  assert.match(
+    help,
+    /plan, build-report, test-report, review-report/,
+  );
+});
+
+test("resolveCommand maps version flags to version output", () => {
+  assert.deepEqual(resolveCommand(["--version"]), {
+    kind: "version",
+  });
+
+  assert.deepEqual(resolveCommand(["-v"]), {
+    kind: "version",
+  });
+});
+
+test("forge version flags exit successfully", () => {
+  for (const flag of ["--version", "-v"]) {
+    const result = runCli([flag]);
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, "0.6.0\n");
+    assert.equal(result.stderr, "");
+  }
+});

@@ -795,3 +795,42 @@ test('TASK-0057 hardening validation-only mode rejects scaffold residue', async 
     /canonical scaffold placeholder/,
   );
 });
+
+
+test('legacy underscored finalize selectors remain accepted', () => {
+  assert.equal(
+    validateFinalizeType('build_report'),
+    'build-report',
+  );
+
+  assert.equal(
+    validateFinalizeType('test_report'),
+    'test-report',
+  );
+
+  assert.equal(
+    validateFinalizeType('review_report'),
+    'review-report',
+  );
+});
+
+test('canonical and legacy finalize selectors resolve identical paths', () => {
+  for (const [canonical, legacy] of [
+    ['build-report', 'build_report'],
+    ['test-report', 'test_report'],
+    ['review-report', 'review_report'],
+  ]) {
+    assert.equal(
+      artifactPathFor({
+        taskId: 'TASK-9999',
+        type: canonical,
+        attempt: 2,
+      }),
+      artifactPathFor({
+        taskId: 'TASK-9999',
+        type: legacy,
+        attempt: 2,
+      }),
+    );
+  }
+});

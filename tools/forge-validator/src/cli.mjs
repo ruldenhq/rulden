@@ -4,6 +4,8 @@ import { spawn, spawnSync} from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { readPackageVersion } from "./version.mjs";
+
 const currentFile = fileURLToPath(import.meta.url);
 const srcDir = path.dirname(currentFile);
 const packageRoot = path.resolve(srcDir, "..");
@@ -171,6 +173,7 @@ function baseRenderHelp() {
     "",
     "Usage:",
     "  forge help",
+    "  forge --version",
 
     "  forge next                         Show the next recommended operator action.",
     "  forge pr status                    Show read-only PR workflow status.",
@@ -184,8 +187,9 @@ function baseRenderHelp() {
     "  forge task stage -- --id TASK-XXXX --stage planner",
     "  forge task complete -- --id TASK-XXXX",
     "  forge task check -- --id TASK-XXXX",
-    "  forge artifact new -- --id TASK-XXXX --type plan",
-    "  forge artifact finalize -- --id TASK-XXXX --type plan --attempt 1 [--body-file PATH]",
+    "  forge artifact new -- --id TASK-XXXX --type build-report",
+    "  forge artifact finalize -- --id TASK-XXXX --type build-report --attempt 1 [--body-file PATH]",
+    "  Artifact types: plan, build-report, test-report, review-report.",
     "  forge prompt ROLE [TASK_ID] [PR_NUMBER]",
     "  forge prompt --help",
     "  forge prompt --list",
@@ -203,6 +207,12 @@ export function resolveCommand(rawArgs) {
   if (!command || command === "help" || command === "-h" || command === "--help") {
     return {
       kind: "help",
+    };
+  }
+
+  if (command === "--version" || command === "-v") {
+    return {
+      kind: "version",
     };
   }
 
@@ -319,14 +329,14 @@ export function resolveCommand(rawArgs) {
     if (!subcommand || subcommand === "help" || subcommand === "-h" || subcommand === "--help") {
       return {
         kind: "error",
-        message: "Missing artifact subcommand. Expected: new.",
+        message: "Missing artifact subcommand. Expected one of: new, finalize.",
       };
     }
 
     if (!(subcommand in artifactScriptByCommand)) {
       return {
         kind: "error",
-        message: `Unknown artifact subcommand '${subcommand}'. Expected: new.`,
+        message: `Unknown artifact subcommand '${subcommand}'. Expected one of: new, finalize.`,
       };
     }
 
@@ -366,6 +376,11 @@ function spawnCommand(command, args, options = {}) {
 export async function runResolvedCommand(resolved) {
   if (resolved.kind === "help") {
     console.log(renderHelp());
+    return 0;
+  }
+
+  if (resolved.kind === "version") {
+    console.log(readPackageVersion());
     return 0;
   }
 

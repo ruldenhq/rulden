@@ -2,43 +2,17 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import {
+  artifactTypes,
+  resolveArtifactType,
+} from './artifact-types.mjs';
+
+export { artifactTypes };
+
 const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const defaultRepositoryRoot = path.resolve(packageDir, '../..');
 
-export const artifactTypes = {
-  plan: {
-    fileName: 'plan-001.md',
-    artifactType: 'plan',
-    producingRole: 'planner',
-    outcome: 'READY_FOR_APPROVAL',
-    inputArtifacts: [],
-    title: 'Plan',
-  },
-  build_report: {
-    fileName: 'build-report-001.md',
-    artifactType: 'build_report',
-    producingRole: 'builder',
-    outcome: 'READY_FOR_TEST',
-    inputArtifacts: ['plan-001.md'],
-    title: 'Build Report',
-  },
-  test_report: {
-    fileName: 'test-report-001.md',
-    artifactType: 'test_report',
-    producingRole: 'tester',
-    outcome: 'PASS',
-    inputArtifacts: ['plan-001.md', 'build-report-001.md'],
-    title: 'Test Report',
-  },
-  review_report: {
-    fileName: 'review-report-001.md',
-    artifactType: 'review_report',
-    producingRole: 'reviewer',
-    outcome: 'ACCEPT',
-    inputArtifacts: ['plan-001.md', 'build-report-001.md', 'test-report-001.md'],
-    title: 'Review Report',
-  },
-};
+
 
 export function parseArgs(argv = process.argv.slice(2)) {
   const args = {
@@ -110,9 +84,9 @@ export function validateTaskId(taskId) {
 }
 
 export function validateArtifactType(type) {
-  if (!Object.hasOwn(artifactTypes, type || '')) {
-    throw new Error(`Artifact type must be one of: ${Object.keys(artifactTypes).join(', ')}.`);
-  }
+  resolveArtifactType(type);
+
+  return type;
 }
 
 function parseScalar(value) {
@@ -154,7 +128,7 @@ export function renderArtifactReport({ taskId, type }) {
   validateTaskId(taskId);
   validateArtifactType(type);
 
-  const config = artifactTypes[type];
+  const config = resolveArtifactType(type);
   const inputArtifacts = config.inputArtifacts.map(
     (fileName) => `.forge/artifacts/${taskId}/${fileName}`,
   );
@@ -208,7 +182,7 @@ export async function scaffoldArtifact({
   validateTaskId(taskId);
   validateArtifactType(type);
 
-  const config = artifactTypes[type];
+  const config = resolveArtifactType(type);
   const taskPath = path.join(repositoryRoot, '.forge', 'tasks', `${taskId}.yaml`);
   const artifactDir = path.join(repositoryRoot, '.forge', 'artifacts', taskId);
   const artifactPath = path.join(artifactDir, config.fileName);
