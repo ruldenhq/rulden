@@ -129,18 +129,19 @@ Each entry must retain its stable identifier. Resolution commit and containing r
 
 ## DF-C004 — Local CLI discoverability without a global binary
 
-- Classification: candidate documentation and packaging improvement
+- Classification: packaging and documentation improvement
 - Severity: low
-- Confirmation: environment behavior confirmed; not currently classified as a functional defect
+- Confirmation: confirmed during Project Forge and ForgePilot operator sessions
 - Source: Project Forge and ForgePilot operator sessions
-- Observed behavior: the `forge` global command may be unavailable while the repository-local CLI works through `node tools/forge-validator/src/cli.mjs`.
-- Impact: copied suggested commands may fail until the operator substitutes the repository-local command surface.
-- Consumer workaround: use `node tools/forge-validator/src/cli.mjs ...` or configured package scripts.
-- Upstream status: candidate
-- Target task: TBD
-- Regression evidence: pending decision on supported installation and documentation contract
-- Resolution commit: pending
-- Containing release: pending
+- Observed behavior: a global `forge` command may be unavailable even though the repository-local CLI works.
+- Impact: commands can fail when they assume global installation or do not distinguish source-checkout development from release-consumer installation.
+- Consumer workaround: before the containing release, use the repository-local CLI or package scripts. After release, install the verified tarball as a project-local dependency and invoke `forge` through npm or pnpm.
+- Upstream status: implemented_unreleased
+- Target task: TASK-0059
+- Regression evidence: candidate version 0.6.0 is reported by `forge --version`; npm and pnpm pack succeed; archive inventory is constrained; a clean offline consumer installation invokes its own `node_modules/.bin/forge` without `NODE_PATH`, links, source-checkout dependencies, or repository-local executable paths; installed help, version, canonical validation, and workflow smoke pass. Canonical verification reports 454 passing tests before documentation alignment.
+- Related TASK-0058 blockers: package version, pack failure, installed version reporting, clean installation, source-checkout independence, consumer invocation, and artifact selector inconsistencies are implemented and regression-covered.
+- Resolution commits: `c779ca676c4837970ce68cff8dfda7be71b48ccd`, `0c894564ff6351be5e31ab383ef82c54b5fb8387`; documentation is recorded by the containing TASK-0059 commit.
+- Containing release: pending TASK-0060
 
 ---
 

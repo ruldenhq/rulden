@@ -127,7 +127,9 @@ The existing pnpm commands remain the most explicit and reliable way to run the 
 
 The packaged CLI supports the concise command shape:
 
+    forge --version
     forge status
+    forge validate [REPOSITORY]
     forge smoke
     forge verify
     forge task new -- --id TASK-XXXX --title "Task title"
@@ -155,7 +157,7 @@ Omit `--body-file` to validate an already edited artifact without changing it:
 
 Finalization is a bounded validation operation. It does not add persistent metadata or a new lifecycle status.
 
-Important accuracy note: the package exposes a bin entrypoint, but this repository is not currently published as a public npm package. Do not assume global `forge` availability unless the package is linked, installed, or executed in an environment that exposes its bin.
+Forge Validator is not published to the public npm registry and does not guarantee a global `forge` executable. Released consumers install a verified tarball as a project-local dependency and invoke it through npm or pnpm. Version 0.6.0 remains a candidate until TASK-0060 publishes the containing release. See `docs/DISTRIBUTION.md`.
 
 For direct local execution during development, you can run the CLI entrypoint with Node:
 
@@ -298,13 +300,13 @@ A typical feature workflow looks like this:
     pnpm -C tools/forge-validator run task:stage -- --id TASK-XXXX --stage planner
 
     pnpm -C tools/forge-validator run task:stage -- --id TASK-XXXX --stage builder
-    pnpm -C tools/forge-validator run artifact:new -- --id TASK-XXXX --type build_report
+    pnpm -C tools/forge-validator run artifact:new -- --id TASK-XXXX --type build-report
 
     pnpm -C tools/forge-validator run task:stage -- --id TASK-XXXX --stage tester
-    pnpm -C tools/forge-validator run artifact:new -- --id TASK-XXXX --type test_report
+    pnpm -C tools/forge-validator run artifact:new -- --id TASK-XXXX --type test-report
 
     pnpm -C tools/forge-validator run task:stage -- --id TASK-XXXX --stage reviewer
-    pnpm -C tools/forge-validator run artifact:new -- --id TASK-XXXX --type review_report
+    pnpm -C tools/forge-validator run artifact:new -- --id TASK-XXXX --type review-report
 
     pnpm -C tools/forge-validator verify
 

@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 
 import { spawn, spawnSync} from "node:child_process";
+import { realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { readPackageVersion } from "./version.mjs";
 
 const currentFile = fileURLToPath(import.meta.url);
 const srcDir = path.dirname(currentFile);
@@ -12,6 +15,7 @@ const repoRoot = path.resolve(packageRoot, "../..");
 const scriptByCommand = {
   next: "next.mjs",
   status: "status.mjs",
+  validate: "validate.mjs",
   smoke: "workflow-smoke.mjs",
   run: "operator-runner.mjs",
 };
@@ -171,11 +175,13 @@ function baseRenderHelp() {
     "",
     "Usage:",
     "  forge help",
+    "  forge --version",
 
     "  forge next                         Show the next recommended operator action.",
     "  forge pr status                    Show read-only PR workflow status.",
     "  forge release status -- --tag v0.4.0 --target COMMIT --title \"Forge v0.4.0\"",
     "  forge status",
+    "  forge validate [REPOSITORY]",
     "  forge smoke",
     "  forge verify",
     "  forge run inspect -- --id TASK-XXXX",
@@ -184,8 +190,9 @@ function baseRenderHelp() {
     "  forge task stage -- --id TASK-XXXX --stage planner",
     "  forge task complete -- --id TASK-XXXX",
     "  forge task check -- --id TASK-XXXX",
-    "  forge artifact new -- --id TASK-XXXX --type plan",
-    "  forge artifact finalize -- --id TASK-XXXX --type plan --attempt 1 [--body-file PATH]",
+    "  forge artifact new -- --id TASK-XXXX --type build-report",
+    "  forge artifact finalize -- --id TASK-XXXX --type build-report --attempt 1 [--body-file PATH]",
+    "  Artifact types: plan, build-report, test-report, review-report.",
     "  forge prompt ROLE [TASK_ID] [PR_NUMBER]",
     "  forge prompt --help",
     "  forge prompt --list",
@@ -203,6 +210,12 @@ export function resolveCommand(rawArgs) {
   if (!command || command === "help" || command === "-h" || command === "--help") {
     return {
       kind: "help",
+    };
+  }
+
+  if (command === "--version" || command === "-v") {
+    return {
+      kind: "version",
     };
   }
 
@@ -319,14 +332,14 @@ export function resolveCommand(rawArgs) {
     if (!subcommand || subcommand === "help" || subcommand === "-h" || subcommand === "--help") {
       return {
         kind: "error",
-        message: "Missing artifact subcommand. Expected: new.",
+        message: "Missing artifact subcommand. Expected one of: new, finalize.",
       };
     }
 
     if (!(subcommand in artifactScriptByCommand)) {
       return {
         kind: "error",
-        message: `Unknown artifact subcommand '${subcommand}'. Expected: new.`,
+        message: `Unknown artifact subcommand '${subcommand}'. Expected one of: new, finalize.`,
       };
     }
 
@@ -366,6 +379,11 @@ function spawnCommand(command, args, options = {}) {
 export async function runResolvedCommand(resolved) {
   if (resolved.kind === "help") {
     console.log(renderHelp());
+    return 0;
+  }
+
+  if (resolved.kind === "version") {
+    console.log(readPackageVersion());
     return 0;
   }
 
@@ -413,7 +431,21 @@ export async function main(argv = process.argv.slice(2)) {
   return runResolvedCommand(resolveCommand(argv));
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+export function isDirectExecution(
+  argvEntry = process.argv[1],
+) {
+  if (!argvEntry) {
+    return false;
+  }
+
+  try {
+    return realpathSync(argvEntry) === currentFile;
+  } catch {
+    return path.resolve(argvEntry) === currentFile;
+  }
+}
+
+if (isDirectExecution()) {
   process.exitCode = await main();
 }
 

@@ -1,0 +1,138 @@
+schema_version: 1
+
+id: TASK-0059
+title: "Define and enforce the supported Forge distribution contract"
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+
+goal: "Establish and enforce a versioned npm-compatible tarball distribution contract for Forge Validator, prove that the installed CLI works independently of the source checkout, normalize external artifact type selectors, and remove the release blockers identified by TASK-0058 without publishing a release."
+
+in_scope:
+  - "Define the supported consumer distribution model as a versioned npm-compatible tarball produced from tools/forge-validator and attached to a verified GitHub Release by a later release task."
+  - "Preserve repository-local source-checkout operation as a supported development mode while clearly separating it from the released consumer installation model."
+  - "Keep public npm registry publication and guaranteed global installation outside the supported contract."
+  - "Set the Forge Validator package candidate version to 0.6.0 without creating a tag, GitHub Release, registry publication, or deployment."
+  - "Define one authoritative package version source and make the installed forge --version command report that exact version deterministically."
+  - "Declare the supported Node.js runtime requirement in package metadata and installation documentation."
+  - "Make pnpm pack and npm pack produce a valid versioned tarball from tools/forge-validator."
+  - "Restrict the packed inventory to required package metadata, documentation, CLI entry point, and runtime source files."
+  - "Exclude tests, repository lifecycle evidence, Git metadata, root documentation, temporary files, and unrelated project content from the tarball."
+  - "Install the generated tarball into a clean temporary consumer project without using the source checkout node_modules, NODE_PATH, linked packages, or repository-local executable paths."
+  - "Verify the installed local forge binary, help output, version output, canonical validation behavior, and a bounded lifecycle or workflow smoke scenario."
+  - "Define the supported consumer invocation as a project-local dependency invoked through the consumer package manager, without requiring system PATH mutation."
+  - "Document the supported installation, invocation, version inspection, upgrade, downgrade, and uninstall procedures for the release tarball."
+  - "Define upgrade behavior as replacing the installed tarball dependency with a newer verified release tarball and confirming the new installed version."
+  - "Use hyphenated external artifact selectors plan, build-report, test-report, and review-report consistently across CLI help, documentation, generated commands, scaffolding, and finalization."
+  - "Preserve build_report, test_report, and review_report as internal artifact metadata values required by the existing schema."
+  - "Accept legacy underscored CLI selectors build_report, test_report, and review_report as compatibility aliases while documenting the hyphenated selectors as canonical."
+  - "Centralize artifact selector normalization so scaffold and finalize commands do not maintain contradictory external type tables."
+  - "Add deterministic regression coverage for packaging, packed inventory, clean installation, installed CLI execution, version reporting, source-checkout independence, and artifact selector aliases."
+  - "Update DF-C004 and related TASK-0058 findings with implementation and regression evidence while leaving release status pending."
+  - "Preserve all existing Forge Validator behavior and the existing 438 passing tests while adding the new distribution-contract coverage."
+  - "Run the canonical test and verify commands defined by .forge/project.yaml."
+
+out_of_scope:
+  - "Publishing the package to the public npm registry or any private package registry."
+  - "Guaranteeing or requiring a globally installed forge executable."
+  - "Creating or moving a Git tag."
+  - "Creating, editing, or publishing a GitHub Release."
+  - "Uploading a release asset or declaring v0.6.0 released."
+  - "Updating dogfooding findings to released status before TASK-0060 verifies the containing release."
+  - "Implementing TASK-0060 or performing any release workflow."
+  - "Updating ForgePilot or starting ForgePilot TASK-0014."
+  - "Changing GitHub Actions workflows, repository branch protection, secrets, credentials, or publication permissions."
+  - "Redesigning unrelated task lifecycle, pull-request, operator, prompt, validation, release-status, or deployment behavior."
+  - "Changing the artifact YAML metadata schema from underscored artifact_type values."
+  - "Removing compatibility for existing underscored artifact selectors."
+  - "Modifying completed TASK-0001 through TASK-0058 contracts or lifecycle artifacts."
+  - "Rewriting historical release documentation or previous task evidence."
+  - "Adding unrelated product features or repository cleanup."
+
+allowed_files:
+  - .forge/tasks/TASK-0059.yaml
+  - docs/TASKS.md
+  - docs/DOGFOODING_BACKLOG.md
+  - README.md
+  - docs/DISTRIBUTION.md
+  - docs/BOOTSTRAP_PROJECT.md
+  - docs/DEMO.md
+  - docs/DECISIONS.md
+  - tools/forge-validator/README.md
+  - tools/forge-validator/package.json
+  - tools/forge-validator/pnpm-lock.yaml
+  - tools/forge-validator/src/cli.mjs
+  - tools/forge-validator/src/version.mjs
+  - tools/forge-validator/src/artifact-types.mjs
+  - tools/forge-validator/src/scaffold-artifact.mjs
+  - tools/forge-validator/src/finalize-artifact.mjs
+  - tools/forge-validator/src/workflow-smoke.mjs
+  - tools/forge-validator/test/cli.test.mjs
+  - tools/forge-validator/test/scaffold-artifact.test.mjs
+  - tools/forge-validator/test/finalize-artifact.test.mjs
+  - tools/forge-validator/test/workflow-smoke.test.mjs
+  - tools/forge-validator/test/version.test.mjs
+  - tools/forge-validator/test/distribution-contract.test.mjs
+  - tools/forge-validator/test/helpers/distribution-fixture.mjs
+  - tools/forge-validator/test/helpers/validator-fixture.mjs
+  - .forge/artifacts/TASK-0059/plan-001.md
+  - .forge/artifacts/TASK-0059/build-report-001.md
+  - .forge/artifacts/TASK-0059/test-report-001.md
+  - .forge/artifacts/TASK-0059/review-report-001.md
+
+protected_files:
+  - .github/workflows/forge-contracts.yml
+  - .forge/project.yaml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - scripts/operator
+  - docs/releases
+  - AGENTS.md
+  - completed TASK-0001..TASK-0058 contracts and artifacts
+
+acceptance_criteria:
+  - id: AC-01
+    description: "Documentation defines the supported release-consumer model as a versioned npm-compatible tarball installed as a project-local dependency, and explicitly states that public npm publication and guaranteed global installation are unsupported."
+  - id: AC-02
+    description: "tools/forge-validator/package.json contains a valid 0.6.0 candidate version, a valid forge bin entry, an explicit supported Node.js runtime requirement, and deterministic package metadata."
+  - id: AC-03
+    description: "forge --version executed from the source checkout and from a clean tarball installation exits with code 0 and prints the exact package version."
+  - id: AC-04
+    description: "pnpm pack and npm pack both succeed from tools/forge-validator and produce a versioned tarball in temporary storage."
+  - id: AC-05
+    description: "Automated inspection proves that the tarball contains every required runtime file and excludes tests, lifecycle evidence, repository metadata, source-checkout-only content, and unrelated files."
+  - id: AC-06
+    description: "The generated tarball installs successfully into a clean temporary consumer project without NODE_PATH, package linking, source-checkout node_modules, or repository-local executable paths."
+  - id: AC-07
+    description: "The installed project-local forge binary provides working help, version reporting, canonical validation, and a bounded lifecycle or workflow smoke scenario."
+  - id: AC-08
+    description: "Installed CLI and smoke tests continue to pass when the source repository path is unavailable or deliberately excluded from module and executable resolution."
+  - id: AC-09
+    description: "Consumer documentation provides exact install, invoke, inspect-version, upgrade, downgrade, uninstall, and troubleshooting commands for release tarballs."
+  - id: AC-10
+    description: "CLI help, artifact scaffolding, artifact finalization, generated commands, and current documentation use plan, build-report, test-report, and review-report as canonical external selectors."
+  - id: AC-11
+    description: "Legacy build_report, test_report, and review_report CLI selectors remain accepted as compatibility aliases and produce artifacts with the existing underscored metadata values."
+  - id: AC-12
+    description: "Artifact selector normalization is centralized and scaffold and finalize behavior no longer expose contradictory selector contracts."
+  - id: AC-13
+    description: "Focused tests cover package metadata, both pack commands, packed inventory, clean consumer installation, installed CLI help, installed version, consumer smoke, source-checkout independence, canonical selectors, and compatibility aliases."
+  - id: AC-14
+    description: "The canonical test runner discovers and executes the new top-level test files automatically without manual inventory maintenance."
+  - id: AC-15
+    description: "All previously passing 438 Forge Validator tests remain passing and the full expanded test suite exits with zero failures."
+  - id: AC-16
+    description: "pnpm -C tools/forge-validator verify exits with code 0 and neither packaging nor verification modifies tracked repository files."
+  - id: AC-17
+    description: "docs/DOGFOODING_BACKLOG.md records DF-C004 and related distribution findings as implemented with regression evidence but not released."
+  - id: AC-18
+    description: "No tag, GitHub Release, registry publication, release asset, ForgePilot checkout, completed task evidence, release-status record, or publication credential is created or modified."
+  - id: AC-19
+    description: "Only approved TASK-0059 files change and unrelated Forge behavior remains compatible."
+  - id: AC-20
+    description: "TASK-0059 plan, build, test, and review artifacts form a structurally valid append-only lifecycle evidence chain."
+
+required_checks:
+  - verify

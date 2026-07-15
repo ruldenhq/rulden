@@ -1,10 +1,15 @@
 {
   "name": "@local/forge-validator",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=24"
   },
+  "files": [
+    "src",
+    "README.md"
+  ],
   "scripts": {
     "validate": "node ./src/validate.mjs ../..",
     "test": "node ./src/test-runner.mjs",

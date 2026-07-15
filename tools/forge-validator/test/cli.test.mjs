@@ -546,3 +546,124 @@ test("forge artifact finalize help dispatches successfully", () => {
   );
   assert.equal(result.stderr, "");
 });
+
+
+test("renderHelp documents version and canonical artifact selectors", () => {
+  const help = renderHelp();
+
+  assert.match(help, /forge --version/);
+  assert.match(
+    help,
+    /plan, build-report, test-report, review-report/,
+  );
+});
+
+test("resolveCommand maps version flags to version output", () => {
+  assert.deepEqual(resolveCommand(["--version"]), {
+    kind: "version",
+  });
+
+  assert.deepEqual(resolveCommand(["-v"]), {
+    kind: "version",
+  });
+});
+
+test("forge version flags exit successfully", () => {
+  for (const flag of ["--version", "-v"]) {
+    const result = runCli([flag]);
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, "0.6.0\n");
+    assert.equal(result.stderr, "");
+  }
+});
+
+
+test("renderHelp includes canonical repository validation", () => {
+  assert.match(
+    renderHelp(),
+    /forge validate \[REPOSITORY\]/,
+  );
+});
+
+test("resolveCommand maps validate to the canonical validator", () => {
+  assert.deepEqual(
+    resolveCommand([
+      "validate",
+      "/tmp/forge-consumer",
+    ]),
+    {
+      kind: "node-script",
+      script: "validate.mjs",
+      args: ["/tmp/forge-consumer"],
+    },
+  );
+});
+
+
+test("CLI executes through an installed-style symlink", async () => {
+  const {
+    mkdtemp,
+    rm,
+    symlink,
+  } = await import("node:fs/promises");
+
+  const {
+    tmpdir,
+  } = await import("node:os");
+
+  const fixtureRoot = await mkdtemp(
+    path.join(
+      tmpdir(),
+      "forge-cli-symlink-",
+    ),
+  );
+
+  const linkedCli = path.join(
+    fixtureRoot,
+    "forge",
+  );
+
+  try {
+    await symlink(
+      cliPath,
+      linkedCli,
+    );
+
+    const result = spawnSync(
+      linkedCli,
+      [
+        "--help",
+      ],
+      {
+        cwd: packageRoot,
+        encoding: "utf8",
+        shell: false,
+      },
+    );
+
+    assert.equal(
+      result.status,
+      0,
+      result.stderr,
+    );
+
+    assert.match(
+      result.stdout,
+      /Forge CLI/,
+    );
+
+    assert.equal(
+      result.stderr,
+      "",
+    );
+  } finally {
+    await rm(
+      fixtureRoot,
+      {
+        recursive: true,
+        force: true,
+      },
+    );
+  }
+});
