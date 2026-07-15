@@ -143,6 +143,23 @@ Each entry must retain its stable identifier. Resolution commit and containing r
 - Resolution commits: `c779ca676c4837970ce68cff8dfda7be71b48ccd`, `0c894564ff6351be5e31ab383ef82c54b5fb8387`; documentation is recorded by the containing TASK-0059 commit.
 - Containing release: pending TASK-0060
 
+
+## DF-C005 — Completion PR operator cannot reuse a prepared local branch
+
+- Classification: operator idempotency and recovery improvement
+- Severity: medium
+- Confirmation: reproduced during Project Forge TASK-0059 completion on 2026-07-15
+- Source: Project Forge TASK-0059 completion workflow
+- Observed behavior: `forge pr create-completion` switched to and verified `main`, then failed because the expected local completion branch already existed, even though that branch contained the correct clean completion commit and no remote completion branch or pull request existed.
+- Reproduction: prepare and commit the valid completion mutation on `chore/complete-TASK-XXXX`, leave the branch local-only, then run `forge pr create-completion -- --id TASK-XXXX --branch chore/complete-TASK-XXXX`.
+- Impact: a safe retry cannot continue from valid prepared state. The operator changes the checked-out branch before reporting the conflict and requires manual restoration, revalidation, push, and pull-request creation.
+- Consumer workaround: verify the existing branch base, exact HEAD, clean tree, completion-only inventory, lifecycle state, and canonical checks; then push the existing branch and create or reuse the completion pull request without creating another completion commit.
+- Upstream status: confirmed; deferred
+- Target task: separate corrective task after TASK-0060
+- Regression evidence: not yet implemented. TASK-0059 recovery preserved commit `1d3fce2c3eeace5b0939e5415d0b949e41e927c2`, created completion PR #122, passed exact-head CI, and merged through the normal completion merge operator.
+- Resolution commits: pending
+- Containing release: pending
+
 ---
 
 ## Investigated Non-Finding

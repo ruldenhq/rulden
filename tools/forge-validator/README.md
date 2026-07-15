@@ -254,7 +254,7 @@ Validate an already edited artifact without writing:
 
     node tools/forge-validator/src/cli.mjs artifact finalize -- --id TASK-0015 --type build-report --attempt 1
 
-Forge Validator is not published to the public npm registry and global installation is not guaranteed. Released consumers install a verified tarball as a project-local dependency and invoke `forge` through npm or pnpm. The source repository documents the complete contract in `docs/DISTRIBUTION.md`.
+Forge Validator is not published to the public npm registry and global installation is not guaranteed. Released consumers install a verified tarball as a project-local dependency and invoke `forge` through npm or pnpm. Until TASK-0060 publishes and verifies v0.6.0, the documented tarball remains a release candidate rather than a downloadable release asset. The source repository documents the complete contract in `docs/DISTRIBUTION.md` and the prepared scope in `docs/releases/v0.6.0.md`.
 
 ~~~
 
