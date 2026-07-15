@@ -1,7 +1,7 @@
 schema_version: 1
 id: TASK-0060
 title: Release Forge v0.6.0
-status: approved
+status: in_progress
 workflow: .forge/workflows/feature.yaml
 goal: Publish Forge Validator v0.6.0 from an exact reviewed main commit as an immutable Git tag and non-draft GitHub Release containing a verified npm-compatible tarball, prove that the downloaded release asset installs and runs independently of the source checkout, update release and dogfooding evidence, and preserve the no-registry and project-local installation contract.
 in_scope:

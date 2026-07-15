@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0060` — Release Forge v0.6.0 (`approved`).
+- [ ] `TASK-0060` — Release Forge v0.6.0 (`in_progress`).
 
 ## Next
 
-- [ ] Run Builder for `TASK-0060`.
+- [ ] Run Tester for `TASK-0060`.
 
 ## Later
 
