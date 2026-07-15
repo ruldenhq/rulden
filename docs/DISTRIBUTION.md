@@ -179,8 +179,27 @@ Forge Validator is not published to the public npm registry. Install a verified 
 
 Run `forge --version`, then reinstall the intended tarball using `--save-exact`.
 
+## Obtain the release asset
+
+After TASK-0060 publishes v0.6.0, consumers obtain these assets from the GitHub Release:
+
+- `local-forge-validator-0.6.0.tgz`;
+- `local-forge-validator-0.6.0.tgz.sha256`.
+
+Verify the downloaded tarball before installation:
+
+    sha256sum --check local-forge-validator-0.6.0.tgz.sha256
+
+During release preparation these remote assets do not yet exist. A locally generated candidate tarball is not a published release asset.
+
+## Release notes
+
+The prepared release scope is documented in `docs/releases/v0.6.0.md`.
+
+Tracked release notes do not replace verification of the exact tag, GitHub Release, assets, checksum, downloaded installation, and installed CLI behavior.
+
 ## Release boundary
 
-A package version and a generated tarball do not constitute a release.
+A package version, tracked release notes, and a locally generated tarball do not constitute a release.
 
-Version 0.6.0 remains implemented but unreleased until TASK-0060 verifies and publishes the containing release.
+Version 0.6.0 remains implemented but unreleased until TASK-0060 publishes the containing release and independently validates the downloaded GitHub Release asset.

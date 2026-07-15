@@ -157,7 +157,7 @@ Omit `--body-file` to validate an already edited artifact without changing it:
 
 Finalization is a bounded validation operation. It does not add persistent metadata or a new lifecycle status.
 
-Forge Validator is not published to the public npm registry and does not guarantee a global `forge` executable. Released consumers install a verified tarball as a project-local dependency and invoke it through npm or pnpm. Version 0.6.0 remains a candidate until TASK-0060 publishes the containing release. See `docs/DISTRIBUTION.md`.
+Forge Validator is not published to the public npm registry and does not guarantee a global `forge` executable. Released consumers install a verified tarball as a project-local dependency and invoke it through npm or pnpm. Version 0.6.0 remains a candidate until TASK-0060 publishes and independently verifies the containing release assets. See `docs/DISTRIBUTION.md` and `docs/releases/v0.6.0.md`.
 
 For direct local execution during development, you can run the CLI entrypoint with Node:
 
