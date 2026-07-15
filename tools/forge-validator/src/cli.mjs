@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { spawn, spawnSync} from "node:child_process";
+import { realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -14,6 +15,7 @@ const repoRoot = path.resolve(packageRoot, "../..");
 const scriptByCommand = {
   next: "next.mjs",
   status: "status.mjs",
+  validate: "validate.mjs",
   smoke: "workflow-smoke.mjs",
   run: "operator-runner.mjs",
 };
@@ -179,6 +181,7 @@ function baseRenderHelp() {
     "  forge pr status                    Show read-only PR workflow status.",
     "  forge release status -- --tag v0.4.0 --target COMMIT --title \"Forge v0.4.0\"",
     "  forge status",
+    "  forge validate [REPOSITORY]",
     "  forge smoke",
     "  forge verify",
     "  forge run inspect -- --id TASK-XXXX",
@@ -428,7 +431,21 @@ export async function main(argv = process.argv.slice(2)) {
   return runResolvedCommand(resolveCommand(argv));
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+export function isDirectExecution(
+  argvEntry = process.argv[1],
+) {
+  if (!argvEntry) {
+    return false;
+  }
+
+  try {
+    return realpathSync(argvEntry) === currentFile;
+  } catch {
+    return path.resolve(argvEntry) === currentFile;
+  }
+}
+
+if (isDirectExecution()) {
   process.exitCode = await main();
 }
 
