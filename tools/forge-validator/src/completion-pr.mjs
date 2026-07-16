@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { parseDocument } from "yaml";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { completeTask } from "./complete-task.mjs";
 import { validateRepository } from "./validate.mjs";
@@ -1655,5 +1656,98 @@ export async function executeCompletionPr({
   fail(
     "PULL_REQUEST_NOT_DISCOVERABLE",
     "GitHub reported PR creation success, but the completion PR could not be rediscovered.",
+  );
+}
+
+
+export function renderCompletionPrResult(result) {
+  const lines = [
+    "Forge Completion PR",
+    "",
+    `Task: ${result.taskId}`,
+    `Branch: ${result.branchName}`,
+    `State: ${result.classification.kind}`,
+  ];
+
+  if (result.prNumber) {
+    lines.push(`PR: #${result.prNumber}`);
+  }
+
+  if (result.prUrl) {
+    lines.push(`URL: ${result.prUrl}`);
+  }
+
+  lines.push(
+    "",
+    result.classification.kind === "MERGED"
+      ? "Result: completion PR was already merged."
+      : "Result: completion PR is open.",
+  );
+
+  if (result.prUrl) {
+    lines.push(
+      "",
+      `PR_URL=${result.prUrl}`,
+    );
+  }
+
+  return lines.join("\n");
+}
+
+export async function runCompletionPrCli(
+  argv = process.argv.slice(2),
+  {
+    cwd = process.cwd(),
+    commandRunner = defaultCommandRunner,
+  } = {},
+) {
+  const args = parseCompletionPrArgs(argv);
+
+  if (args.help) {
+    console.log(renderCompletionPrHelp());
+    return 0;
+  }
+
+  const repositoryRoot =
+    resolveCompletionRepositoryRoot({
+      repositoryRoot: args.repositoryRoot,
+      cwd,
+      commandRunner,
+    });
+
+  const result = await executeCompletionPr({
+    repositoryRoot,
+    taskId: args.taskId,
+    branchName: args.branchName,
+    commandRunner,
+  });
+
+  console.log(
+    renderCompletionPrResult(result),
+  );
+
+  return 0;
+}
+
+function isCompletionPrDirectExecution() {
+  if (!process.argv[1]) {
+    return false;
+  }
+
+  return (
+    path.resolve(process.argv[1])
+    === fileURLToPath(import.meta.url)
+  );
+}
+
+if (isCompletionPrDirectExecution()) {
+  runCompletionPrCli().then(
+    (exitCode) => {
+      process.exitCode = exitCode;
+    },
+    (error) => {
+      console.error(error.message);
+      process.exitCode = 1;
+    },
   );
 }

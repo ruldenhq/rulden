@@ -402,8 +402,8 @@ test("resolvePrOperatorCommand maps merge-implementation and forwards script arg
   ]);
 });
 
-test("resolvePrOperatorCommand maps create-completion and forwards script arguments", () => {
-  const resolved = resolvePrOperatorCommand([
+test("resolveCommand maps create-completion to the packaged runtime", () => {
+  const resolved = resolveCommand([
     "pr",
     "create-completion",
     "--",
@@ -413,12 +413,27 @@ test("resolvePrOperatorCommand maps create-completion and forwards script argume
     "chore/complete-TASK-0045",
   ]);
 
-  assert.equal(resolved.command, "bash");
-  assert.match(resolved.args[0], /scripts\/operator\/create-completion-pr\.sh$/);
-  assert.deepEqual(resolved.args.slice(1), [
-    "TASK-0045",
-    "chore/complete-TASK-0045",
+  assert.deepEqual(resolved, {
+    kind: "repository-node-script",
+    script: "completion-pr.mjs",
+    args: [
+      "--id",
+      "TASK-0045",
+      "--branch",
+      "chore/complete-TASK-0045",
+    ],
+  });
+});
+
+test("forge pr create-completion help uses the packaged runtime", () => {
+  const result = runCli([
+    "pr",
+    "create-completion",
+    "--help",
   ]);
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /Forge Completion PR/);
 });
 
 test("resolvePrOperatorCommand maps merge-completion and forwards script arguments", () => {
@@ -446,6 +461,18 @@ test("resolvePrOperatorCommand maps merge-completion and forwards script argumen
 test("resolvePrOperatorCommand returns null for non-operator PR commands", () => {
   assert.equal(resolvePrOperatorCommand(["pr", "status"]), null);
   assert.equal(resolvePrOperatorCommand(["pr", "watch", "--", "--pr", "95"]), null);
+  assert.equal(
+    resolvePrOperatorCommand([
+      "pr",
+      "create-completion",
+      "--",
+      "--id",
+      "TASK-0045",
+      "--branch",
+      "chore/complete-TASK-0045",
+    ]),
+    null,
+  );
 });
 
 test("resolvePrOperatorCommand rejects missing required flags", () => {
@@ -455,13 +482,25 @@ test("resolvePrOperatorCommand rejects missing required flags", () => {
   );
 });
 
-test("resolvePrOperatorCommand rejects unknown flags", () => {
-  assert.throws(
-    () => resolvePrOperatorCommand(["pr", "create-completion", "--", "--id", "TASK-0045", "--branch", "x", "--bad", "y"]),
+test("packaged create-completion rejects unknown flags", () => {
+  const result = runCli([
+    "pr",
+    "create-completion",
+    "--",
+    "--id",
+    "TASK-0045",
+    "--branch",
+    "chore/complete-TASK-0045",
+    "--bad",
+    "y",
+  ]);
+
+  assert.equal(result.status, 1);
+  assert.match(
+    result.stderr,
     /Unknown argument: --bad/,
   );
 });
-
 
 test("runPrOperatorCommand executes a safe local command", () => {
   const exitCode = runPrOperatorCommand({
