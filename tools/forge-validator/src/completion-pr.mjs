@@ -1,5 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { parseDocument } from "yaml";
+import path from "node:path";
+
+import { validateRepository } from "./validate.mjs";
 
 const SHA_PATTERN = /^[0-9a-f]{40}$/;
 
@@ -1062,5 +1065,249 @@ export function discoverCompletionPrState({
     pullRequests,
     verifyCommand: verifyCommand.trim(),
     classification,
+  };
+}
+
+
+function readCompletionCliValue(
+  argv,
+  index,
+  flagName,
+) {
+  const value = argv[index + 1];
+
+  if (
+    !value
+    || value.startsWith("--")
+  ) {
+    throw new Error(
+      `Missing value for ${flagName}.`,
+    );
+  }
+
+  return value;
+}
+
+export function parseCompletionPrArgs(
+  argv = process.argv.slice(2),
+) {
+  const parsed = {
+    help: false,
+    repositoryRoot: null,
+    taskId: null,
+    branchName: null,
+  };
+
+  for (
+    let index = 0;
+    index < argv.length;
+    index += 1
+  ) {
+    const argument = argv[index];
+
+    if (argument === "--") {
+      continue;
+    }
+
+    if (
+      argument === "--help"
+      || argument === "-h"
+    ) {
+      parsed.help = true;
+      continue;
+    }
+
+    if (argument === "--repo-root") {
+      parsed.repositoryRoot =
+        readCompletionCliValue(
+          argv,
+          index,
+          "--repo-root",
+        );
+
+      index += 1;
+      continue;
+    }
+
+    if (argument.startsWith("--repo-root=")) {
+      parsed.repositoryRoot = argument.slice(
+        "--repo-root=".length,
+      );
+      continue;
+    }
+
+    if (argument === "--id") {
+      parsed.taskId =
+        readCompletionCliValue(
+          argv,
+          index,
+          "--id",
+        );
+
+      index += 1;
+      continue;
+    }
+
+    if (argument.startsWith("--id=")) {
+      parsed.taskId = argument.slice(
+        "--id=".length,
+      );
+      continue;
+    }
+
+    if (argument === "--branch") {
+      parsed.branchName =
+        readCompletionCliValue(
+          argv,
+          index,
+          "--branch",
+        );
+
+      index += 1;
+      continue;
+    }
+
+    if (argument.startsWith("--branch=")) {
+      parsed.branchName = argument.slice(
+        "--branch=".length,
+      );
+      continue;
+    }
+
+    throw new Error(
+      `Unknown argument: ${argument}`,
+    );
+  }
+
+  if (parsed.help) {
+    return parsed;
+  }
+
+  validateTaskId(parsed.taskId);
+
+  parsed.branchName ??=
+    completionBranchForTask(
+      parsed.taskId,
+    );
+
+  validateCompletionBranchName(
+    parsed.taskId,
+    parsed.branchName,
+  );
+
+  return parsed;
+}
+
+export function renderCompletionPrHelp() {
+  return [
+    "Forge Completion PR",
+    "",
+    "Usage:",
+    "  forge pr create-completion -- --id TASK-XXXX --branch chore/complete-TASK-XXXX",
+    "",
+    "Options:",
+    "  --id TASK-XXXX",
+    "  --branch BRANCH",
+    "  --repo-root PATH",
+    "  --help",
+  ].join("\n");
+}
+
+export function resolveCompletionRepositoryRoot({
+  repositoryRoot = null,
+  cwd = process.cwd(),
+  commandRunner = defaultCommandRunner,
+} = {}) {
+  if (repositoryRoot) {
+    return path.resolve(
+      cwd,
+      repositoryRoot,
+    );
+  }
+
+  const discovered = runCheckedCommand({
+    commandRunner,
+    repositoryRoot: cwd,
+    command: "git",
+    args: [
+      "rev-parse",
+      "--show-toplevel",
+    ],
+  }).trim();
+
+  if (!discovered) {
+    fail(
+      "MISSING_REPOSITORY_ROOT",
+      "Git did not return a repository root.",
+    );
+  }
+
+  return path.resolve(discovered);
+}
+
+export async function verifyCompletionRepository({
+  repositoryRoot,
+  verifyCommand,
+  commandRunner = defaultCommandRunner,
+  validateRepositoryFn = validateRepository,
+}) {
+  const validation =
+    await validateRepositoryFn(
+      repositoryRoot,
+    );
+
+  if (!validation?.ok) {
+    const errors = Array.isArray(
+      validation?.errors,
+    )
+      ? validation.errors
+      : [];
+
+    fail(
+      "FORGE_CONTRACT_VALIDATION_FAILED",
+      [
+        "Forge contract validation failed.",
+        ...errors.map(
+          (error) => `- ${error}`,
+        ),
+      ].join("\n"),
+      {
+        errors,
+      },
+    );
+  }
+
+  const result = commandRunner(
+    "bash",
+    [
+      "-lc",
+      verifyCommand,
+    ],
+    {
+      cwd: repositoryRoot,
+    },
+  );
+
+  if (result.status !== 0) {
+    fail(
+      "PROJECT_VERIFY_FAILED",
+      commandFailureMessage(
+        "bash",
+        [
+          "-lc",
+          verifyCommand,
+        ],
+        result,
+      ),
+      {
+        verifyCommand,
+        status: result.status,
+      },
+    );
+  }
+
+  return {
+    validationPassed: true,
+    verifyCommand,
   };
 }

@@ -7,7 +7,10 @@ import {
   completionBranchForTask,
   deriveAllowedCompletionEvidence,
   discoverCompletionPrState,
+  parseCompletionPrArgs,
+  resolveCompletionRepositoryRoot,
   validateCompletionInventory,
+  verifyCompletionRepository,
 } from "../src/completion-pr.mjs";
 
 const TASK_ID = "TASK-0061";
@@ -731,5 +734,151 @@ test("discovery reuses matching remote state after local validation", () => {
   assert.equal(
     result.classification.requiresPush,
     false,
+  );
+});
+
+
+test("parseCompletionPrArgs derives the canonical branch", () => {
+  assert.deepEqual(
+    parseCompletionPrArgs([
+      "--id",
+      TASK_ID,
+    ]),
+    {
+      help: false,
+      repositoryRoot: null,
+      taskId: TASK_ID,
+      branchName: BRANCH,
+    },
+  );
+});
+
+test("resolveCompletionRepositoryRoot uses git root", () => {
+  const result =
+    resolveCompletionRepositoryRoot({
+      cwd: "/nested/path",
+      commandRunner(
+        command,
+        args,
+        options,
+      ) {
+        assert.equal(command, "git");
+
+        assert.deepEqual(
+          args,
+          [
+            "rev-parse",
+            "--show-toplevel",
+          ],
+        );
+
+        assert.equal(
+          options.cwd,
+          "/nested/path",
+        );
+
+        return {
+          status: 0,
+          stdout: "/repo\n",
+          stderr: "",
+        };
+      },
+    });
+
+  assert.equal(result, "/repo");
+});
+
+test("verification stops before project command on contract failure", async () => {
+  const commands = [];
+
+  await assert.rejects(
+    () =>
+      verifyCompletionRepository({
+        repositoryRoot: "/repo",
+        verifyCommand: "pnpm test",
+        commandRunner(
+          command,
+          args,
+        ) {
+          commands.push([
+            command,
+            ...args,
+          ]);
+
+          return {
+            status: 0,
+            stdout: "",
+            stderr: "",
+          };
+        },
+        async validateRepositoryFn() {
+          return {
+            ok: false,
+            errors: [
+              "fixture contract error",
+            ],
+          };
+        },
+      }),
+    (error) => (
+      error
+        instanceof CompletionPrStateError
+      && error.code
+        === "FORGE_CONTRACT_VALIDATION_FAILED"
+    ),
+  );
+
+  assert.deepEqual(commands, []);
+});
+
+test("verification runs project command from repository root", async () => {
+  const commands = [];
+
+  const result =
+    await verifyCompletionRepository({
+      repositoryRoot: "/repo",
+      verifyCommand: "pnpm test",
+      async validateRepositoryFn() {
+        return {
+          ok: true,
+          errors: [],
+        };
+      },
+      commandRunner(
+        command,
+        args,
+        options,
+      ) {
+        commands.push({
+          command,
+          args,
+          cwd: options.cwd,
+        });
+
+        return {
+          status: 0,
+          stdout: "",
+          stderr: "",
+        };
+      },
+    });
+
+  assert.deepEqual(
+    commands,
+    [
+      {
+        command: "bash",
+        args: [
+          "-lc",
+          "pnpm test",
+        ],
+        cwd: "/repo",
+      },
+    ],
+  );
+
+  assert.equal(
+    result.validationPassed,
+    true,
   );
 });
