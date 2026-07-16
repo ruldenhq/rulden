@@ -58,7 +58,6 @@ test('high-noise operator workflows use compact verification output', () => {
 test('PR creation workflows execute compact verify before remote mutation', () => {
   const scriptPaths = [
     'scripts/operator/create-implementation-pr.sh',
-    'scripts/operator/create-completion-pr.sh',
   ];
 
   for (const scriptPath of scriptPaths) {
@@ -110,7 +109,6 @@ test('PR creation workflows execute compact verify before remote mutation', () =
 test('PR body compact log references do not use shell command substitution backticks', () => {
   const scriptPaths = [
     'scripts/operator/create-implementation-pr.sh',
-    'scripts/operator/create-completion-pr.sh',
   ];
 
   for (const scriptPath of scriptPaths) {
@@ -164,7 +162,6 @@ test('high-noise operator workflows use compact verify consistently', () => {
     'scripts/operator/check-pr.sh',
     'scripts/operator/check-state.sh',
     'scripts/operator/create-implementation-pr.sh',
-    'scripts/operator/create-completion-pr.sh',
     'scripts/operator/merge-implementation-pr.sh',
     'scripts/operator/merge-completion-pr.sh',
     'scripts/operator/post-task-check.sh',
@@ -224,4 +221,59 @@ test('operator verify execution is centralized in compact helper', () => {
     1,
     'scripts/operator/lib.sh should contain exactly one direct full verify invocation',
   );
+});
+
+
+test('completion PR compatibility script delegates to packaged runtime', () => {
+  const script = readRepoFile(
+    'scripts/operator/create-completion-pr.sh',
+  );
+
+  assert.match(
+    script,
+    /Preferred Forge command:/,
+  );
+
+  assert.match(
+    script,
+    /Compatibility script:/,
+  );
+
+  assert.match(
+    script,
+    /exec node tools\/forge-validator\/src\/completion-pr\.mjs/,
+  );
+
+  assert.match(
+    script,
+    /--repo-root "\$PWD"/,
+  );
+
+  assert.match(
+    script,
+    /--id "\$TASK_ID"/,
+  );
+
+  assert.match(
+    script,
+    /--branch "\$COMPLETION_BRANCH"/,
+  );
+
+  assert.match(
+    script,
+    /COMPLETION_BRANCH="\$\{2:-chore\/complete-\$\{TASK_ID\}\}"/,
+  );
+
+  for (const duplicatedOperation of [
+    /forge_run_compact_verify/,
+    /git switch/,
+    /git commit/,
+    /git push/,
+    /gh pr create/,
+  ]) {
+    assert.doesNotMatch(
+      script,
+      duplicatedOperation,
+    );
+  }
 });

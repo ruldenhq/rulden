@@ -225,11 +225,39 @@ test(
         /Forge workflow smoke passed\./,
       );
 
+      const completionHelp = requireSuccessfulCommand(
+        'installed completion PR help',
+        runInstalledForge(
+          consumer,
+          [
+            'pr',
+            'create-completion',
+            '--help',
+          ],
+        ),
+      );
+
+      assert.match(
+        completionHelp.stdout,
+        /Forge Completion PR/,
+      );
+
+      assert.match(
+        completionHelp.stdout,
+        /--repo-root PATH/,
+      );
+
+      assert.equal(
+        completionHelp.stderr,
+        '',
+      );
+
       for (const result of [
         help,
         version,
         validation,
         smoke,
+        completionHelp,
       ]) {
         assert.equal(
           result.stdout.includes(
