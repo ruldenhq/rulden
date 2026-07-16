@@ -155,9 +155,25 @@ Each entry must retain its stable identifier. Resolution commit and containing r
 - Reproduction: prepare and commit the valid completion mutation on `chore/complete-TASK-XXXX`, leave the branch local-only, then run `forge pr create-completion -- --id TASK-XXXX --branch chore/complete-TASK-XXXX`.
 - Impact: a safe retry cannot continue from valid prepared state. The operator changes the checked-out branch before reporting the conflict and requires manual restoration, revalidation, push, and pull-request creation.
 - Consumer workaround: verify the existing branch base, exact HEAD, clean tree, completion-only inventory, lifecycle state, and canonical checks; then push the existing branch and create or reuse the completion pull request without creating another completion commit.
-- Upstream status: confirmed; deferred
-- Target task: separate corrective task after TASK-0060
-- Regression evidence: not yet implemented. TASK-0059 recovery preserved commit `1d3fce2c3eeace5b0939e5415d0b949e41e927c2`, created completion PR #122, passed exact-head CI, and merged through the normal completion merge operator.
+- Upstream status: implemented_unreleased
+- Target task: TASK-0061
+- Regression evidence: deterministic node:test coverage now validates fresh, prepared-local, matching-remote, open-PR, merged-PR, dirty, divergent, ambiguous, invalid-topology, invalid-inventory, and fail-closed states. Discovery is read-only before classification failure; executor verification occurs before mutation; the packaged CLI route and thin compatibility adapter are covered; and an independently installed tarball successfully runs `forge pr create-completion --help`. Final Builder canonical verification passed 489/489 tests.
+- Resolution commits: `ccb2f60d207246d9ba649f6cad523b5b6654c0aa`, `8a9b25b5bcbfc86f235a717ba4555b19a21839ca`, `d0e265cc4834567163e9a1496ebe445525807e9c`, `c782e932fa4cf8c55ee234edad56a2bfc3183d82`, `765b7ec1af807c5a5f7a0a679daaf8421828b26a`, and `6c37766bae70f1315a5b123092a7860a898d6d57`.
+- Containing release: pending
+
+## DF-C006 — Installed consumer operator routing resolves repository scripts under node_modules
+
+- Classification: confirmed distribution and canonical PR workflow defect
+- Severity: high
+- Confirmation: deterministically confirmed during TASK-0061 Builder reconnaissance from the installed package path calculation, CLI operator resolver, and published package inventory
+- Source: Project Forge TASK-0061 Builder reconnaissance
+- Observed behavior: the CLI derives the repository root as two directories above the validator package. This resolves correctly in the Project Forge source checkout, but a project-local tarball installation resolves it to the consumer's node_modules directory. Shell-routed PR and prompt commands then look for scripts under node_modules/scripts/operator even though the package publishes only src and README.md.
+- Reproduction: install the Forge tarball as a project-local dependency and invoke a shell-routed PR operator. The resolver targets a scripts/operator path beneath node_modules instead of a valid consumer repository or packaged runtime entrypoint.
+- Impact: the installed release consumer cannot execute the advertised full PR lifecycle independently of the Project Forge source checkout. This blocks real ForgePilot release-consumer dogfooding.
+- Consumer workaround: use the Project Forge source checkout or invoke suitable repository scripts manually. This workaround violates the intended source-checkout-independent consumer contract.
+- Upstream status: confirmed
+- Target task: TASK-0061 resolves the create-completion route required by DF-C005; a separate corrective task must address the remaining affected operator routes before the next release
+- Regression evidence: pending project-local installed-consumer coverage for PR operator resolution
 - Resolution commits: pending
 - Containing release: pending
 

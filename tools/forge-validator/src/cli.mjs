@@ -44,7 +44,6 @@ function stripSeparator(args) {
 const prOperatorScriptByCommand = {
   "create-implementation": "create-implementation-pr.sh",
   "merge-implementation": "merge-implementation-pr.sh",
-  "create-completion": "create-completion-pr.sh",
   "merge-completion": "merge-completion-pr.sh",
 };
 
@@ -123,19 +122,6 @@ export function resolvePrOperatorCommand(argv) {
       args: [
         scriptPath,
         readRequiredFlag(args, "--pr"),
-        readRequiredFlag(args, "--id"),
-        readRequiredFlag(args, "--branch"),
-      ],
-    };
-  }
-
-  if (command === "create-completion") {
-    rejectUnknownPrOperatorArgs(args, ["--id", "--branch"]);
-
-    return {
-      command: "bash",
-      args: [
-        scriptPath,
         readRequiredFlag(args, "--id"),
         readRequiredFlag(args, "--branch"),
       ],
@@ -244,6 +230,14 @@ export function resolveCommand(rawArgs) {
       return {
         kind: "node-script",
         script: "pr-watch.mjs",
+        args: stripSeparator(prRest),
+      };
+    }
+
+    if (prSubcommand === "create-completion") {
+      return {
+        kind: "repository-node-script",
+        script: "completion-pr.mjs",
         args: stripSeparator(prRest),
       };
     }
@@ -392,6 +386,18 @@ export async function runResolvedCommand(resolved) {
     console.error("");
     console.error(renderHelp());
     return 1;
+  }
+
+  if (resolved.kind === "repository-node-script") {
+    const scriptPath = path.join(srcDir, resolved.script);
+
+    return spawnCommand(
+      process.execPath,
+      [scriptPath, ...resolved.args],
+      {
+        cwd: process.cwd(),
+      },
+    );
   }
 
   if (resolved.kind === "node-script") {

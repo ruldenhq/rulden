@@ -1,0 +1,91 @@
+schema_version: 1
+
+id: TASK-0061
+title: "Make completion PR creation safely reusable and idempotent"
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+
+goal: "Make forge pr create-completion safely validate and resume fresh or partially completed completion PR workflows."
+
+in_scope:
+  - Preserve the compatible fresh completion workflow from synchronized main.
+  - Route forge pr create-completion directly through the packaged Node runtime so installed consumers do not depend on source-checkout operator scripts.
+  - Discover local branch, remote branch, and pull request state before unsafe mutation.
+  - Reuse a valid prepared local completion branch.
+  - Validate completion branch base, topology, lifecycle state, cleanliness, and file inventory.
+  - Reuse a matching remote branch without an unnecessary push.
+  - Reject differing local and remote branch HEADs without force push.
+  - Reuse one matching open completion pull request.
+  - Treat a matching merged completion pull request as idempotent success.
+  - Fail closed for dirty, wrong-base, invalid-inventory, ambiguous, and closed-unmerged states.
+  - Preserve the caller branch and tracked files when preflight fails.
+  - Add deterministic regression tests for fresh, recovery, retry, and failure states.
+  - Record DF-C005 implementation and regression evidence.
+
+out_of_scope:
+  - Publishing Forge v0.6.1 or changing the package version.
+  - Modifying the immutable v0.6.0 release.
+  - Changing merge-completion behavior without a separate confirmed defect.
+  - Repairing package-safe routing for create-implementation, merge-implementation, merge-completion, or prompt; those remaining routes are tracked separately as DF-C006.
+  - Automatic rebase, reset, branch deletion, or force push.
+  - Correcting unrelated historical backlog entries.
+  - Rewriting the complete operator architecture.
+
+allowed_files:
+  - .forge/tasks/TASK-0061.yaml
+  - docs/TASKS.md
+  - .forge/artifacts/TASK-0061/plan-001.md
+  - .forge/artifacts/TASK-0061/build-report-001.md
+  - .forge/artifacts/TASK-0061/test-report-001.md
+  - .forge/artifacts/TASK-0061/review-report-001.md
+  - docs/DOGFOODING_BACKLOG.md
+  - scripts/operator/create-completion-pr.sh
+  - scripts/operator/lib.sh
+  - tools/forge-validator/src/completion-pr.mjs
+  - tools/forge-validator/src/cli.mjs
+  - tools/forge-validator/test/create-completion-pr.test.mjs
+  - tools/forge-validator/test/cli.test.mjs
+  - tools/forge-validator/test/distribution-contract.test.mjs
+  - tools/forge-validator/test/helpers/distribution-fixture.mjs
+  - tools/forge-validator/test/operator-help.test.mjs
+  - tools/forge-validator/test/operator-compact-output.test.mjs
+
+protected_files:
+  - .github/workflows/forge-contracts.yml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - tools/forge-validator/package.json
+  - docs/releases/v0.6.0.md
+  - completed TASK-0001..TASK-0060 contracts and artifacts
+
+acceptance_criteria:
+  - id: AC-01
+    description: "The fresh completion PR workflow remains compatible."
+  - id: AC-02
+    description: "A valid prepared local completion branch is safely resumed."
+  - id: AC-03
+    description: "Invalid local recovery states fail before branch switching or remote mutation."
+  - id: AC-04
+    description: "A matching remote branch is reused without an unnecessary push."
+  - id: AC-05
+    description: "A divergent remote branch fails without force push."
+  - id: AC-06
+    description: "An existing open completion PR is reused without duplication."
+  - id: AC-07
+    description: "An existing merged completion PR produces idempotent success."
+  - id: AC-08
+    description: "Closed-unmerged and ambiguous PR states fail with actionable diagnostics."
+  - id: AC-09
+    description: "Regression tests cover meaningful fresh, retry, recovery, and failure states."
+  - id: AC-10
+    description: "DF-C005 is updated with implemented-unreleased evidence."
+  - id: AC-11
+    description: "Canonical Forge verification and contract validation pass."
+  - id: AC-12
+    description: "Canonical lifecycle artifacts are created and linked."
+
+required_checks:
+  - verify
