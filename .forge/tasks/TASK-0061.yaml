@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0061
 title: "Make completion PR creation safely reusable and idempotent"
-status: ready_for_pr
+status: completed
 workflow: .forge/workflows/feature.yaml
 
 goal: "Make forge pr create-completion safely validate and resume fresh or partially completed completion PR workflows."
