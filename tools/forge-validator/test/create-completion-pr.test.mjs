@@ -5,6 +5,8 @@ import {
   CompletionPrStateError,
   classifyCompletionPrState,
   completionBranchForTask,
+  deriveAllowedCompletionEvidence,
+  discoverCompletionPrState,
   validateCompletionInventory,
 } from "../src/completion-pr.mjs";
 
@@ -241,16 +243,17 @@ test("existing open PR is reused", () => {
   assert.equal(result.requiresPrCreation, false);
 });
 
-test("open PR can be reused without a local branch", () => {
-  const result = classifyCompletionPrState(
-    snapshot({
-      remoteHead: LOCAL_HEAD,
-      pullRequests: [pullRequest()],
-    }),
+test("open PR requires a locally validated branch", () => {
+  expectCode(
+    () =>
+      classifyCompletionPrState(
+        snapshot({
+          remoteHead: LOCAL_HEAD,
+          pullRequests: [pullRequest()],
+        }),
+      ),
+    "OPEN_PR_REQUIRES_LOCAL_VALIDATION",
   );
-
-  assert.equal(result.kind, "OPEN_PR");
-  assert.equal(result.localHead, null);
 });
 
 test("open PR HEAD must match remote branch", () => {
@@ -258,6 +261,7 @@ test("open PR HEAD must match remote branch", () => {
     () =>
       classifyCompletionPrState(
         snapshot({
+          localBranch: preparedLocal(),
           remoteHead: LOCAL_HEAD,
           pullRequests: [
             pullRequest({
@@ -344,5 +348,388 @@ test("noncanonical completion branch is rejected", () => {
         }),
       ),
     "INVALID_COMPLETION_BRANCH",
+  );
+});
+
+
+test("additional completion evidence must be documentation", () => {
+  expectCode(
+    () =>
+      validateCompletionInventory({
+        taskId: TASK_ID,
+        changedFiles: [
+          `.forge/tasks/${TASK_ID}.yaml`,
+          "docs/TASKS.md",
+          "tools/forge-validator/src/example.mjs",
+        ],
+        allowedAdditionalFiles: [
+          "tools/forge-validator/src/example.mjs",
+        ],
+      }),
+    "UNSAFE_ADDITIONAL_COMPLETION_FILES",
+  );
+});
+
+test("deriveAllowedCompletionEvidence keeps only documentation", () => {
+  assert.deepEqual(
+    deriveAllowedCompletionEvidence({
+      taskId: TASK_ID,
+      allowedFiles: [
+        `.forge/tasks/${TASK_ID}.yaml`,
+        "docs/TASKS.md",
+        "docs/DOGFOODING_BACKLOG.md",
+        "docs/releases/v0.6.1.md",
+        "tools/forge-validator/src/example.mjs",
+      ],
+    }),
+    [
+      "docs/DOGFOODING_BACKLOG.md",
+      "docs/releases/v0.6.1.md",
+    ],
+  );
+});
+
+function createDiscoveryRunner({
+  dirty = false,
+  local = true,
+  remoteCompletionHead = null,
+  pullRequests = [],
+} = {}) {
+  const calls = [];
+
+  const mainTask = [
+    "schema_version: 1",
+    `id: ${TASK_ID}`,
+    "title: Fixture task",
+    "status: ready_for_pr",
+    "allowed_files:",
+    `  - .forge/tasks/${TASK_ID}.yaml`,
+    "  - docs/TASKS.md",
+    "  - docs/DOGFOODING_BACKLOG.md",
+    "protected_files: []",
+    "",
+  ].join("\n");
+
+  const completedTask = mainTask.replace(
+    "status: ready_for_pr",
+    "status: completed",
+  );
+
+  function runner(command, args) {
+    calls.push({
+      command,
+      args: [...args],
+    });
+
+    const joined = `${command} ${args.join(" ")}`;
+
+    if (joined === "git branch --show-current") {
+      return {
+        status: 0,
+        stdout: "main\n",
+        stderr: "",
+      };
+    }
+
+    if (
+      joined
+      === "git status --porcelain=v1 --untracked-files=all"
+    ) {
+      return {
+        status: 0,
+        stdout: dirty
+          ? " M docs/TASKS.md\n"
+          : "",
+        stderr: "",
+      };
+    }
+
+    if (
+      joined
+      === "git rev-parse refs/heads/main"
+    ) {
+      return {
+        status: 0,
+        stdout: `${MAIN_HEAD}\n`,
+        stderr: "",
+      };
+    }
+
+    if (
+      joined
+      === "git ls-remote origin refs/heads/main"
+    ) {
+      return {
+        status: 0,
+        stdout: (
+          `${MAIN_HEAD}\trefs/heads/main\n`
+        ),
+        stderr: "",
+      };
+    }
+
+    if (
+      joined
+      === `git show refs/heads/main:.forge/tasks/${TASK_ID}.yaml`
+    ) {
+      return {
+        status: 0,
+        stdout: mainTask,
+        stderr: "",
+      };
+    }
+
+    if (
+      joined
+      === "git show refs/heads/main:.forge/project.yaml"
+    ) {
+      return {
+        status: 0,
+        stdout: [
+          "schema_version: 1",
+          "commands:",
+          "  verify: pnpm test",
+          "",
+        ].join("\n"),
+        stderr: "",
+      };
+    }
+
+    if (
+      command === "git"
+      && args[0] === "cat-file"
+      && args[1] === "-e"
+    ) {
+      return {
+        status: 0,
+        stdout: "",
+        stderr: "",
+      };
+    }
+
+    if (
+      joined
+      === `git show-ref --verify --quiet refs/heads/${BRANCH}`
+    ) {
+      return {
+        status: local ? 0 : 1,
+        stdout: "",
+        stderr: "",
+      };
+    }
+
+    if (
+      joined
+      === `git rev-parse refs/heads/${BRANCH}`
+    ) {
+      return {
+        status: 0,
+        stdout: `${LOCAL_HEAD}\n`,
+        stderr: "",
+      };
+    }
+
+    if (
+      joined
+      === `git show -s --format=%P ${LOCAL_HEAD}`
+    ) {
+      return {
+        status: 0,
+        stdout: `${MAIN_HEAD}\n`,
+        stderr: "",
+      };
+    }
+
+    if (
+      joined
+      === `git show refs/heads/${BRANCH}:.forge/tasks/${TASK_ID}.yaml`
+    ) {
+      return {
+        status: 0,
+        stdout: completedTask,
+        stderr: "",
+      };
+    }
+
+    if (
+      joined
+      === `git diff-tree --no-commit-id --name-only -r ${LOCAL_HEAD}`
+    ) {
+      return {
+        status: 0,
+        stdout: [
+          `.forge/tasks/${TASK_ID}.yaml`,
+          "docs/TASKS.md",
+          "",
+        ].join("\n"),
+        stderr: "",
+      };
+    }
+
+    if (
+      joined
+      === `git ls-remote --heads origin refs/heads/${BRANCH}`
+    ) {
+      return {
+        status: 0,
+        stdout: remoteCompletionHead
+          ? (
+              `${remoteCompletionHead}`
+              + `\trefs/heads/${BRANCH}\n`
+            )
+          : "",
+        stderr: "",
+      };
+    }
+
+    if (
+      command === "gh"
+      && args[0] === "pr"
+      && args[1] === "list"
+    ) {
+      return {
+        status: 0,
+        stdout: JSON.stringify(pullRequests),
+        stderr: "",
+      };
+    }
+
+    return {
+      status: 1,
+      stdout: "",
+      stderr: `Unexpected command: ${joined}`,
+    };
+  }
+
+  return {
+    calls,
+    runner,
+  };
+}
+
+test("discovery classifies a prepared local branch", () => {
+  const fixture = createDiscoveryRunner();
+
+  const result = discoverCompletionPrState({
+    repositoryRoot: "/repo",
+    taskId: TASK_ID,
+    branchName: BRANCH,
+    commandRunner: fixture.runner,
+  });
+
+  assert.equal(
+    result.classification.kind,
+    "PREPARED_LOCAL",
+  );
+
+  assert.equal(
+    result.verifyCommand,
+    "pnpm test",
+  );
+
+  assert.deepEqual(
+    result.allowedAdditionalFiles,
+    [
+      "docs/DOGFOODING_BACKLOG.md",
+    ],
+  );
+});
+
+test("discovery is read-only before classification failure", () => {
+  const fixture = createDiscoveryRunner({
+    dirty: true,
+  });
+
+  expectCode(
+    () =>
+      discoverCompletionPrState({
+        repositoryRoot: "/repo",
+        taskId: TASK_ID,
+        branchName: BRANCH,
+        commandRunner: fixture.runner,
+      }),
+    "DIRTY_WORKTREE",
+  );
+
+  const rendered = fixture.calls.map(
+    ({ command, args }) =>
+      `${command} ${args.join(" ")}`,
+  );
+
+  for (const forbidden of [
+    "git switch",
+    "git checkout",
+    "git commit",
+    "git push",
+    "git reset",
+    "git rebase",
+    "gh pr create",
+    "gh pr merge",
+  ]) {
+    assert.equal(
+      rendered.some(
+        (line) => line.startsWith(forbidden),
+      ),
+      false,
+      forbidden,
+    );
+  }
+});
+
+test("discovery fails when local and remote main differ", () => {
+  const fixture = createDiscoveryRunner();
+
+  const runner = (command, args, options) => {
+    if (
+      command === "git"
+      && args.join(" ")
+        === "ls-remote origin refs/heads/main"
+    ) {
+      return {
+        status: 0,
+        stdout: `${OTHER_HEAD}\trefs/heads/main\n`,
+        stderr: "",
+      };
+    }
+
+    return fixture.runner(
+      command,
+      args,
+      options,
+    );
+  };
+
+  expectCode(
+    () =>
+      discoverCompletionPrState({
+        repositoryRoot: "/repo",
+        taskId: TASK_ID,
+        branchName: BRANCH,
+        commandRunner: runner,
+      }),
+    "MAIN_REMOTE_HEAD_MISMATCH",
+  );
+});
+
+test("discovery reuses matching remote state after local validation", () => {
+  const fixture = createDiscoveryRunner({
+    remoteCompletionHead: LOCAL_HEAD,
+  });
+
+  const result = discoverCompletionPrState({
+    repositoryRoot: "/repo",
+    taskId: TASK_ID,
+    branchName: BRANCH,
+    commandRunner: fixture.runner,
+  });
+
+  assert.equal(
+    result.classification.kind,
+    "REMOTE_MATCH",
+  );
+
+  assert.equal(
+    result.classification.requiresPush,
+    false,
   );
 });

@@ -1,3 +1,6 @@
+import { spawnSync } from "node:child_process";
+import { parseDocument } from "yaml";
+
 const SHA_PATTERN = /^[0-9a-f]{40}$/;
 
 const REQUIRED_COMPLETION_FILES = Object.freeze([
@@ -115,6 +118,21 @@ export function validateCompletionInventory({
     allowedAdditionalFiles,
     "Allowed additional completion files",
   );
+
+  const unsafeAdditional = normalizedAdditional.filter(
+    (filePath) => (
+      !filePath.startsWith("docs/")
+      || filePath === "docs/TASKS.md"
+    ),
+  );
+
+  if (unsafeAdditional.length > 0) {
+    fail(
+      "UNSAFE_ADDITIONAL_COMPLETION_FILES",
+      `Additional completion files must be task-allowed documentation: ${unsafeAdditional.join(", ")}`,
+      { unsafeAdditional },
+    );
+  }
 
   const required = [
     `.forge/tasks/${taskId}.yaml`,
@@ -368,6 +386,13 @@ export function classifyCompletionPrState({
   }
 
   if (pullRequest?.state === "OPEN") {
+    if (!validatedLocalBranch) {
+      fail(
+        "OPEN_PR_REQUIRES_LOCAL_VALIDATION",
+        `Open completion PR #${pullRequest.number} requires a locally validated completion branch.`,
+      );
+    }
+
     if (!remoteHead) {
       fail(
         "OPEN_PR_WITHOUT_REMOTE_BRANCH",
@@ -469,5 +494,573 @@ export function classifyCompletionPrState({
     remoteHead,
     requiresPush: false,
     requiresPrCreation: true,
+  };
+}
+
+
+function commandFailureMessage(command, args, result) {
+  const detail = (
+    result.stderr
+    || result.stdout
+    || result.error?.message
+    || `exit status ${result.status}`
+  ).trim();
+
+  return `${command} ${args.join(" ")} failed: ${detail}`;
+}
+
+export function defaultCommandRunner(
+  command,
+  args,
+  options = {},
+) {
+  const result = spawnSync(command, args, {
+    cwd: options.cwd,
+    env: options.env,
+    encoding: "utf8",
+    shell: false,
+    maxBuffer: 64 * 1024 * 1024,
+  });
+
+  return {
+    status: result.status ?? 1,
+    stdout: result.stdout ?? "",
+    stderr: result.stderr ?? "",
+    error: result.error,
+  };
+}
+
+function runCheckedCommand({
+  commandRunner,
+  repositoryRoot,
+  command,
+  args,
+}) {
+  const result = commandRunner(command, args, {
+    cwd: repositoryRoot,
+  });
+
+  if (result.status !== 0) {
+    fail(
+      "DISCOVERY_COMMAND_FAILED",
+      commandFailureMessage(command, args, result),
+      {
+        command,
+        args,
+        status: result.status,
+      },
+    );
+  }
+
+  return result.stdout;
+}
+
+function parseYamlObject(source, label) {
+  const document = parseDocument(
+    source,
+    {
+      prettyErrors: false,
+    },
+  );
+
+  if (document.errors.length > 0) {
+    fail(
+      "INVALID_DISCOVERED_YAML",
+      `${label} is invalid YAML: ${document.errors[0].message}`,
+    );
+  }
+
+  const value = document.toJS();
+
+  if (
+    !value
+    || typeof value !== "object"
+    || Array.isArray(value)
+  ) {
+    fail(
+      "INVALID_DISCOVERED_YAML",
+      `${label} must contain a YAML mapping.`,
+    );
+  }
+
+  return value;
+}
+
+function parseGitStatusPaths(output) {
+  return output
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => line.slice(3))
+    .sort();
+}
+
+function parseOptionalRemoteHead(
+  output,
+  label,
+) {
+  const lines = output
+    .trim()
+    .split("\n")
+    .filter(Boolean);
+
+  if (lines.length === 0) {
+    return null;
+  }
+
+  if (lines.length !== 1) {
+    fail(
+      "AMBIGUOUS_REMOTE_REF",
+      `${label} returned multiple remote refs.`,
+    );
+  }
+
+  const [head] = lines[0].split(/\s+/);
+  return assertSha(head, label);
+}
+
+function readTaskAtRef({
+  commandRunner,
+  repositoryRoot,
+  refName,
+  taskId,
+}) {
+  const source = runCheckedCommand({
+    commandRunner,
+    repositoryRoot,
+    command: "git",
+    args: [
+      "show",
+      `${refName}:.forge/tasks/${taskId}.yaml`,
+    ],
+  });
+
+  const task = parseYamlObject(
+    source,
+    `${taskId} at ${refName}`,
+  );
+
+  if (task.id !== taskId) {
+    fail(
+      "DISCOVERED_TASK_ID_MISMATCH",
+      `Expected task ${taskId} at ${refName}, found '${task.id ?? ""}'.`,
+    );
+  }
+
+  return task;
+}
+
+export function deriveAllowedCompletionEvidence({
+  taskId,
+  allowedFiles,
+}) {
+  validateTaskId(taskId);
+
+  if (!Array.isArray(allowedFiles)) {
+    fail(
+      "INVALID_TASK_ALLOWED_FILES",
+      "Task allowed_files must be an array.",
+    );
+  }
+
+  return normalizePathList(
+    allowedFiles,
+    "Task allowed_files",
+  ).filter(
+    (filePath) => (
+      filePath.startsWith("docs/")
+      && filePath !== "docs/TASKS.md"
+    ),
+  );
+}
+
+function requireArtifactChainAtMain({
+  commandRunner,
+  repositoryRoot,
+  taskId,
+}) {
+  const artifactFiles = [
+    "plan-001.md",
+    "build-report-001.md",
+    "test-report-001.md",
+    "review-report-001.md",
+  ];
+
+  for (const artifactFile of artifactFiles) {
+    const artifactPath = (
+      `.forge/artifacts/${taskId}/${artifactFile}`
+    );
+
+    const result = commandRunner(
+      "git",
+      [
+        "cat-file",
+        "-e",
+        `refs/heads/main:${artifactPath}`,
+      ],
+      {
+        cwd: repositoryRoot,
+      },
+    );
+
+    if (result.status !== 0) {
+      fail(
+        "MISSING_COMPLETION_ARTIFACT_CHAIN",
+        `Main is missing required artifact: ${artifactPath}`,
+        { artifactPath },
+      );
+    }
+  }
+}
+
+function discoverLocalCompletionBranch({
+  commandRunner,
+  repositoryRoot,
+  taskId,
+  branchName,
+}) {
+  const refName = `refs/heads/${branchName}`;
+
+  const exists = commandRunner(
+    "git",
+    [
+      "show-ref",
+      "--verify",
+      "--quiet",
+      refName,
+    ],
+    {
+      cwd: repositoryRoot,
+    },
+  );
+
+  if (exists.status === 1) {
+    return null;
+  }
+
+  if (exists.status !== 0) {
+    fail(
+      "DISCOVERY_COMMAND_FAILED",
+      commandFailureMessage(
+        "git",
+        [
+          "show-ref",
+          "--verify",
+          "--quiet",
+          refName,
+        ],
+        exists,
+      ),
+    );
+  }
+
+  const head = runCheckedCommand({
+    commandRunner,
+    repositoryRoot,
+    command: "git",
+    args: [
+      "rev-parse",
+      refName,
+    ],
+  }).trim();
+
+  assertSha(
+    head,
+    "Local completion branch HEAD",
+  );
+
+  const parentHeads = runCheckedCommand({
+    commandRunner,
+    repositoryRoot,
+    command: "git",
+    args: [
+      "show",
+      "-s",
+      "--format=%P",
+      head,
+    ],
+  })
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  const task = readTaskAtRef({
+    commandRunner,
+    repositoryRoot,
+    refName,
+    taskId,
+  });
+
+  const changedFiles = runCheckedCommand({
+    commandRunner,
+    repositoryRoot,
+    command: "git",
+    args: [
+      "diff-tree",
+      "--no-commit-id",
+      "--name-only",
+      "-r",
+      head,
+    ],
+  })
+    .split("\n")
+    .filter(Boolean)
+    .sort();
+
+  return {
+    head,
+    parentHeads,
+    taskStatus: task.status,
+    changedFiles,
+  };
+}
+
+function discoverPullRequests({
+  commandRunner,
+  repositoryRoot,
+  branchName,
+}) {
+  const source = runCheckedCommand({
+    commandRunner,
+    repositoryRoot,
+    command: "gh",
+    args: [
+      "pr",
+      "list",
+      "--state",
+      "all",
+      "--head",
+      branchName,
+      "--json",
+      [
+        "number",
+        "state",
+        "isDraft",
+        "headRefName",
+        "headRefOid",
+        "baseRefName",
+        "url",
+        "mergedAt",
+      ].join(","),
+    ],
+  });
+
+  let pullRequests;
+
+  try {
+    pullRequests = JSON.parse(source);
+  } catch {
+    fail(
+      "INVALID_PULL_REQUEST_STATE",
+      "GitHub returned invalid pull-request JSON.",
+    );
+  }
+
+  if (!Array.isArray(pullRequests)) {
+    fail(
+      "INVALID_PULL_REQUEST_STATE",
+      "GitHub pull-request response must be an array.",
+    );
+  }
+
+  return pullRequests.map(
+    (pullRequest) => ({
+      ...pullRequest,
+      state: pullRequest.mergedAt
+        ? "MERGED"
+        : pullRequest.state,
+    }),
+  );
+}
+
+export function discoverCompletionPrState({
+  repositoryRoot,
+  taskId,
+  branchName = completionBranchForTask(taskId),
+  commandRunner = defaultCommandRunner,
+}) {
+  validateTaskId(taskId);
+  validateCompletionBranchName(
+    taskId,
+    branchName,
+  );
+
+  const currentBranch = runCheckedCommand({
+    commandRunner,
+    repositoryRoot,
+    command: "git",
+    args: [
+      "branch",
+      "--show-current",
+    ],
+  }).trim();
+
+  const statusOutput = runCheckedCommand({
+    commandRunner,
+    repositoryRoot,
+    command: "git",
+    args: [
+      "status",
+      "--porcelain=v1",
+      "--untracked-files=all",
+    ],
+  });
+
+  const dirtyPaths = parseGitStatusPaths(
+    statusOutput,
+  );
+
+  const mainHead = runCheckedCommand({
+    commandRunner,
+    repositoryRoot,
+    command: "git",
+    args: [
+      "rev-parse",
+      "refs/heads/main",
+    ],
+  }).trim();
+
+  assertSha(mainHead, "Main HEAD");
+
+  const remoteMainOutput = runCheckedCommand({
+    commandRunner,
+    repositoryRoot,
+    command: "git",
+    args: [
+      "ls-remote",
+      "origin",
+      "refs/heads/main",
+    ],
+  });
+
+  const remoteMainHead = parseOptionalRemoteHead(
+    remoteMainOutput,
+    "Remote main HEAD",
+  );
+
+  if (!remoteMainHead) {
+    fail(
+      "MISSING_REMOTE_MAIN",
+      "Remote main branch does not exist.",
+    );
+  }
+
+  if (remoteMainHead !== mainHead) {
+    fail(
+      "MAIN_REMOTE_HEAD_MISMATCH",
+      "Local main and remote main HEADs differ.",
+      {
+        localMainHead: mainHead,
+        remoteMainHead,
+      },
+    );
+  }
+
+  const mainTask = readTaskAtRef({
+    commandRunner,
+    repositoryRoot,
+    refName: "refs/heads/main",
+    taskId,
+  });
+
+  const projectSource = runCheckedCommand({
+    commandRunner,
+    repositoryRoot,
+    command: "git",
+    args: [
+      "show",
+      "refs/heads/main:.forge/project.yaml",
+    ],
+  });
+
+  const project = parseYamlObject(
+    projectSource,
+    ".forge/project.yaml at main",
+  );
+
+  const verifyCommand = project.commands?.verify;
+
+  if (
+    typeof verifyCommand !== "string"
+    || verifyCommand.trim() === ""
+  ) {
+    fail(
+      "MISSING_PROJECT_VERIFY_COMMAND",
+      ".forge/project.yaml must define commands.verify.",
+    );
+  }
+
+  requireArtifactChainAtMain({
+    commandRunner,
+    repositoryRoot,
+    taskId,
+  });
+
+  const allowedAdditionalFiles = (
+    deriveAllowedCompletionEvidence({
+      taskId,
+      allowedFiles: mainTask.allowed_files,
+    })
+  );
+
+  const localBranch = (
+    discoverLocalCompletionBranch({
+      commandRunner,
+      repositoryRoot,
+      taskId,
+      branchName,
+    })
+  );
+
+  const remoteBranchOutput = runCheckedCommand({
+    commandRunner,
+    repositoryRoot,
+    command: "git",
+    args: [
+      "ls-remote",
+      "--heads",
+      "origin",
+      `refs/heads/${branchName}`,
+    ],
+  });
+
+  const remoteHead = parseOptionalRemoteHead(
+    remoteBranchOutput,
+    "Remote completion branch HEAD",
+  );
+
+  const pullRequests = discoverPullRequests({
+    commandRunner,
+    repositoryRoot,
+    branchName,
+  });
+
+  const classification = classifyCompletionPrState({
+    taskId,
+    branchName,
+    currentBranch,
+    clean: dirtyPaths.length === 0,
+    dirtyPaths,
+    mainHead,
+    mainTaskStatus: mainTask.status,
+    localBranch,
+    remoteHead,
+    pullRequests,
+    allowedAdditionalFiles,
+  });
+
+  return {
+    repositoryRoot,
+    taskId,
+    branchName,
+    currentBranch,
+    mainHead,
+    remoteMainHead,
+    mainTaskStatus: mainTask.status,
+    allowedAdditionalFiles,
+    localBranch,
+    remoteHead,
+    pullRequests,
+    verifyCommand: verifyCommand.trim(),
+    classification,
   };
 }
