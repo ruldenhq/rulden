@@ -7,6 +7,7 @@ import {
   completionBranchForTask,
   deriveAllowedCompletionEvidence,
   discoverCompletionPrState,
+  executeCompletionPr,
   parseCompletionPrArgs,
   resolveCompletionRepositoryRoot,
   validateCompletionInventory,
@@ -881,4 +882,257 @@ test("verification runs project command from repository root", async () => {
     result.validationPassed,
     true,
   );
+});
+
+
+test("executeCompletionPr reuses an open PR without mutation", async () => {
+  const commands = [];
+
+  const result = await executeCompletionPr({
+    repositoryRoot: "/repo",
+    taskId: TASK_ID,
+    branchName: BRANCH,
+    commandRunner(command, args) {
+      commands.push([
+        command,
+        ...args,
+      ]);
+
+      return {
+        status: 0,
+        stdout: "",
+        stderr: "",
+      };
+    },
+    discoverStateFn() {
+      return {
+        repositoryRoot: "/repo",
+        taskId: TASK_ID,
+        branchName: BRANCH,
+        classification: {
+          kind: "OPEN_PR",
+          pullRequest: {
+            number: 125,
+            url: "https://example.test/pr/125",
+          },
+        },
+      };
+    },
+  });
+
+  assert.equal(result.prNumber, 125);
+  assert.equal(
+    result.prUrl,
+    "https://example.test/pr/125",
+  );
+  assert.deepEqual(commands, []);
+});
+
+test("executeCompletionPr completes the fresh lifecycle", async () => {
+  const states = [
+    {
+      repositoryRoot: "/repo",
+      taskId: TASK_ID,
+      branchName: BRANCH,
+      currentBranch: "main",
+      verifyCommand: "pnpm test",
+      allowedAdditionalFiles: [],
+      classification: {
+        kind: "FRESH",
+      },
+    },
+    {
+      repositoryRoot: "/repo",
+      taskId: TASK_ID,
+      branchName: BRANCH,
+      currentBranch: BRANCH,
+      verifyCommand: "pnpm test",
+      allowedAdditionalFiles: [],
+      classification: {
+        kind: "PREPARED_LOCAL",
+      },
+    },
+    {
+      repositoryRoot: "/repo",
+      taskId: TASK_ID,
+      branchName: BRANCH,
+      currentBranch: BRANCH,
+      verifyCommand: "pnpm test",
+      allowedAdditionalFiles: [],
+      classification: {
+        kind: "REMOTE_MATCH",
+      },
+    },
+    {
+      repositoryRoot: "/repo",
+      taskId: TASK_ID,
+      branchName: BRANCH,
+      currentBranch: BRANCH,
+      verifyCommand: "pnpm test",
+      allowedAdditionalFiles: [],
+      classification: {
+        kind: "OPEN_PR",
+        pullRequest: {
+          number: 126,
+          url: "https://example.test/pr/126",
+        },
+      },
+    },
+  ];
+
+  const commands = [];
+  const completions = [];
+  const verifications = [];
+  let statusCalls = 0;
+
+  const result = await executeCompletionPr({
+    repositoryRoot: "/repo",
+    taskId: TASK_ID,
+    branchName: BRANCH,
+    discoverStateFn() {
+      const state = states.shift();
+
+      assert.ok(
+        state,
+        "Unexpected discovery call",
+      );
+
+      return state;
+    },
+    async completeTaskFn(options) {
+      completions.push(options);
+    },
+    async verifyRepositoryFn(options) {
+      verifications.push({
+        repositoryRoot:
+          options.repositoryRoot,
+        verifyCommand:
+          options.verifyCommand,
+      });
+    },
+    commandRunner(command, args) {
+      commands.push([
+        command,
+        ...args,
+      ]);
+
+      if (
+        command === "git"
+        && args.join(" ")
+          === "status --porcelain=v1 --untracked-files=all"
+      ) {
+        statusCalls += 1;
+
+        return {
+          status: 0,
+          stdout: statusCalls === 1
+            ? ""
+            : [
+                ` M .forge/tasks/${TASK_ID}.yaml`,
+                " M docs/TASKS.md",
+                "",
+              ].join("\n"),
+          stderr: "",
+        };
+      }
+
+      return {
+        status: 0,
+        stdout: "",
+        stderr: "",
+      };
+    },
+  });
+
+  assert.equal(result.prNumber, 126);
+
+  assert.deepEqual(
+    completions,
+    [
+      {
+        repositoryRoot: "/repo",
+        taskId: TASK_ID,
+      },
+    ],
+  );
+
+  assert.equal(verifications.length, 2);
+
+  const rendered = commands.map(
+    ([command, ...args]) =>
+      `${command} ${args.join(" ")}`,
+  );
+
+  assert.ok(
+    rendered.includes(
+      `git switch -c ${BRANCH} refs/heads/main`,
+    ),
+  );
+
+  assert.ok(
+    rendered.includes(
+      `git push --set-upstream origin ${BRANCH}`,
+    ),
+  );
+
+  assert.ok(
+    rendered.some(
+      (line) =>
+        line.startsWith(
+          `gh pr create --base main --head ${BRANCH}`,
+        ),
+    ),
+  );
+
+  assert.deepEqual(states, []);
+});
+
+test("fresh executor does not mutate when verification fails", async () => {
+  const commands = [];
+
+  await assert.rejects(
+    () =>
+      executeCompletionPr({
+        repositoryRoot: "/repo",
+        taskId: TASK_ID,
+        branchName: BRANCH,
+        discoverStateFn() {
+          return {
+            repositoryRoot: "/repo",
+            taskId: TASK_ID,
+            branchName: BRANCH,
+            currentBranch: "main",
+            verifyCommand: "pnpm test",
+            allowedAdditionalFiles: [],
+            classification: {
+              kind: "FRESH",
+            },
+          };
+        },
+        async verifyRepositoryFn() {
+          throw new CompletionPrStateError(
+            "PROJECT_VERIFY_FAILED",
+            "Fixture failure",
+          );
+        },
+        commandRunner(command, args) {
+          commands.push([
+            command,
+            ...args,
+          ]);
+
+          return {
+            status: 0,
+            stdout: "",
+            stderr: "",
+          };
+        },
+      }),
+    (error) => (
+      error instanceof CompletionPrStateError
+      && error.code === "PROJECT_VERIFY_FAILED"
+    ),
+  );
+
+  assert.deepEqual(commands, []);
 });

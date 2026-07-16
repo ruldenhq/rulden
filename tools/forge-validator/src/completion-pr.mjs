@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { parseDocument } from "yaml";
 import path from "node:path";
 
+import { completeTask } from "./complete-task.mjs";
 import { validateRepository } from "./validate.mjs";
 
 const SHA_PATTERN = /^[0-9a-f]{40}$/;
@@ -1310,4 +1311,349 @@ export async function verifyCompletionRepository({
     validationPassed: true,
     verifyCommand,
   };
+}
+
+
+function completionWorkingTreePaths({
+  repositoryRoot,
+  commandRunner,
+}) {
+  const output = runCheckedCommand({
+    commandRunner,
+    repositoryRoot,
+    command: "git",
+    args: [
+      "status",
+      "--porcelain=v1",
+      "--untracked-files=all",
+    ],
+  });
+
+  return parseGitStatusPaths(output);
+}
+
+function requireCleanCompletionTree({
+  repositoryRoot,
+  commandRunner,
+  context,
+}) {
+  const dirtyPaths = completionWorkingTreePaths({
+    repositoryRoot,
+    commandRunner,
+  });
+
+  if (dirtyPaths.length > 0) {
+    fail(
+      "COMMAND_MUTATED_WORKTREE",
+      `${context} changed the working tree: ${dirtyPaths.join(", ")}`,
+      {
+        context,
+        dirtyPaths,
+      },
+    );
+  }
+}
+
+function switchCompletionBranch({
+  repositoryRoot,
+  currentBranch,
+  branchName,
+  commandRunner,
+}) {
+  if (currentBranch === branchName) {
+    return;
+  }
+
+  runCheckedCommand({
+    commandRunner,
+    repositoryRoot,
+    command: "git",
+    args: [
+      "switch",
+      branchName,
+    ],
+  });
+}
+
+function completionExecutionResult(state) {
+  const pullRequest =
+    state.classification.pullRequest;
+
+  return {
+    ...state,
+    prNumber:
+      pullRequest?.number ?? null,
+    prUrl:
+      pullRequest?.url ?? null,
+  };
+}
+
+function isTerminalCompletionState(state) {
+  return (
+    state.classification.kind === "OPEN_PR"
+    || state.classification.kind === "MERGED"
+  );
+}
+
+function renderCompletionPrBody({
+  taskId,
+  verifyCommand,
+}) {
+  return [
+    "## Summary",
+    "",
+    `Completes ${taskId} after the implementation PR was merged.`,
+    "",
+    "This updates the Forge task contract and task board from ready_for_pr to completed.",
+    "",
+    "## Verification",
+    "",
+    "- Packaged Forge contract validation passed.",
+    `- Project verification passed: \`${verifyCommand}\``,
+  ].join("\n");
+}
+
+export async function executeCompletionPr({
+  repositoryRoot,
+  taskId,
+  branchName = completionBranchForTask(taskId),
+  commandRunner = defaultCommandRunner,
+  discoverStateFn = discoverCompletionPrState,
+  completeTaskFn = completeTask,
+  verifyRepositoryFn = verifyCompletionRepository,
+} = {}) {
+  validateTaskId(taskId);
+  validateCompletionBranchName(
+    taskId,
+    branchName,
+  );
+
+  let state = discoverStateFn({
+    repositoryRoot,
+    taskId,
+    branchName,
+    commandRunner,
+  });
+
+  if (isTerminalCompletionState(state)) {
+    return completionExecutionResult(state);
+  }
+
+  let localVerificationPassed = false;
+
+  if (state.classification.kind === "FRESH") {
+    if (state.currentBranch !== "main") {
+      fail(
+        "FRESH_COMPLETION_REQUIRES_MAIN",
+        "A fresh completion flow must start on main.",
+      );
+    }
+
+    await verifyRepositoryFn({
+      repositoryRoot,
+      verifyCommand: state.verifyCommand,
+      commandRunner,
+    });
+
+    requireCleanCompletionTree({
+      repositoryRoot,
+      commandRunner,
+      context: "Main verification",
+    });
+
+    runCheckedCommand({
+      commandRunner,
+      repositoryRoot,
+      command: "git",
+      args: [
+        "switch",
+        "-c",
+        branchName,
+        "refs/heads/main",
+      ],
+    });
+
+    await completeTaskFn({
+      repositoryRoot,
+      taskId,
+    });
+
+    await verifyRepositoryFn({
+      repositoryRoot,
+      verifyCommand: state.verifyCommand,
+      commandRunner,
+    });
+
+    const changedFiles =
+      completionWorkingTreePaths({
+        repositoryRoot,
+        commandRunner,
+      });
+
+    validateCompletionInventory({
+      taskId,
+      changedFiles,
+      allowedAdditionalFiles:
+        state.allowedAdditionalFiles,
+    });
+
+    runCheckedCommand({
+      commandRunner,
+      repositoryRoot,
+      command: "git",
+      args: [
+        "add",
+        "--",
+        ...changedFiles,
+      ],
+    });
+
+    runCheckedCommand({
+      commandRunner,
+      repositoryRoot,
+      command: "git",
+      args: [
+        "diff",
+        "--cached",
+        "--check",
+      ],
+    });
+
+    runCheckedCommand({
+      commandRunner,
+      repositoryRoot,
+      command: "git",
+      args: [
+        "commit",
+        "-m",
+        `chore: complete ${taskId}`,
+      ],
+    });
+
+    localVerificationPassed = true;
+
+    state = discoverStateFn({
+      repositoryRoot,
+      taskId,
+      branchName,
+      commandRunner,
+    });
+  }
+
+  if (isTerminalCompletionState(state)) {
+    return completionExecutionResult(state);
+  }
+
+  if (
+    state.classification.kind === "PREPARED_LOCAL"
+    || state.classification.kind === "REMOTE_MATCH"
+  ) {
+    if (!localVerificationPassed) {
+      switchCompletionBranch({
+        repositoryRoot,
+        currentBranch: state.currentBranch,
+        branchName,
+        commandRunner,
+      });
+
+      await verifyRepositoryFn({
+        repositoryRoot,
+        verifyCommand: state.verifyCommand,
+        commandRunner,
+      });
+
+      requireCleanCompletionTree({
+        repositoryRoot,
+        commandRunner,
+        context: "Completion branch verification",
+      });
+
+      localVerificationPassed = true;
+    }
+  }
+
+  if (state.classification.kind === "PREPARED_LOCAL") {
+    runCheckedCommand({
+      commandRunner,
+      repositoryRoot,
+      command: "git",
+      args: [
+        "push",
+        "--set-upstream",
+        "origin",
+        branchName,
+      ],
+    });
+
+    state = discoverStateFn({
+      repositoryRoot,
+      taskId,
+      branchName,
+      commandRunner,
+    });
+  }
+
+  if (isTerminalCompletionState(state)) {
+    return completionExecutionResult(state);
+  }
+
+  if (state.classification.kind !== "REMOTE_MATCH") {
+    fail(
+      "UNEXPECTED_COMPLETION_EXECUTION_STATE",
+      `Cannot create a completion PR from state '${state.classification.kind}'.`,
+    );
+  }
+
+  const createArgs = [
+    "pr",
+    "create",
+    "--base",
+    "main",
+    "--head",
+    branchName,
+    "--title",
+    `Complete ${taskId}`,
+    "--body",
+    renderCompletionPrBody({
+      taskId,
+      verifyCommand: state.verifyCommand,
+    }),
+  ];
+
+  const createResult = commandRunner(
+    "gh",
+    createArgs,
+    {
+      cwd: repositoryRoot,
+    },
+  );
+
+  const recoveredState = discoverStateFn({
+    repositoryRoot,
+    taskId,
+    branchName,
+    commandRunner,
+  });
+
+  if (isTerminalCompletionState(recoveredState)) {
+    return completionExecutionResult(
+      recoveredState,
+    );
+  }
+
+  if (createResult.status !== 0) {
+    fail(
+      "PULL_REQUEST_CREATE_FAILED",
+      commandFailureMessage(
+        "gh",
+        createArgs,
+        createResult,
+      ),
+    );
+  }
+
+  fail(
+    "PULL_REQUEST_NOT_DISCOVERABLE",
+    "GitHub reported PR creation success, but the completion PR could not be rediscovered.",
+  );
 }
