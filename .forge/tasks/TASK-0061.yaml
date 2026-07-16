@@ -41,6 +41,7 @@ allowed_files:
   - scripts/operator/lib.sh
   - tools/forge-validator/src/completion-pr.mjs
   - tools/forge-validator/test/create-completion-pr.test.mjs
+  - tools/forge-validator/test/helpers/distribution-fixture.mjs
   - tools/forge-validator/test/operator-help.test.mjs
   - tools/forge-validator/test/operator-compact-output.test.mjs
 
