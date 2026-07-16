@@ -9,6 +9,7 @@ goal: "Make forge pr create-completion safely validate and resume fresh or parti
 
 in_scope:
   - Preserve the compatible fresh completion workflow from synchronized main.
+  - Route forge pr create-completion directly through the packaged Node runtime so installed consumers do not depend on source-checkout operator scripts.
   - Discover local branch, remote branch, and pull request state before unsafe mutation.
   - Reuse a valid prepared local completion branch.
   - Validate completion branch base, topology, lifecycle state, cleanliness, and file inventory.
@@ -25,6 +26,7 @@ out_of_scope:
   - Publishing Forge v0.6.1 or changing the package version.
   - Modifying the immutable v0.6.0 release.
   - Changing merge-completion behavior without a separate confirmed defect.
+  - Repairing package-safe routing for create-implementation, merge-implementation, merge-completion, or prompt; those remaining routes are tracked separately as DF-C006.
   - Automatic rebase, reset, branch deletion, or force push.
   - Correcting unrelated historical backlog entries.
   - Rewriting the complete operator architecture.
@@ -40,7 +42,10 @@ allowed_files:
   - scripts/operator/create-completion-pr.sh
   - scripts/operator/lib.sh
   - tools/forge-validator/src/completion-pr.mjs
+  - tools/forge-validator/src/cli.mjs
   - tools/forge-validator/test/create-completion-pr.test.mjs
+  - tools/forge-validator/test/cli.test.mjs
+  - tools/forge-validator/test/distribution-contract.test.mjs
   - tools/forge-validator/test/helpers/distribution-fixture.mjs
   - tools/forge-validator/test/operator-help.test.mjs
   - tools/forge-validator/test/operator-compact-output.test.mjs

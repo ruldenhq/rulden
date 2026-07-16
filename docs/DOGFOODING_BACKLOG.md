@@ -161,6 +161,22 @@ Each entry must retain its stable identifier. Resolution commit and containing r
 - Resolution commits: pending
 - Containing release: pending
 
+## DF-C006 — Installed consumer operator routing resolves repository scripts under node_modules
+
+- Classification: confirmed distribution and canonical PR workflow defect
+- Severity: high
+- Confirmation: deterministically confirmed during TASK-0061 Builder reconnaissance from the installed package path calculation, CLI operator resolver, and published package inventory
+- Source: Project Forge TASK-0061 Builder reconnaissance
+- Observed behavior: the CLI derives the repository root as two directories above the validator package. This resolves correctly in the Project Forge source checkout, but a project-local tarball installation resolves it to the consumer's node_modules directory. Shell-routed PR and prompt commands then look for scripts under node_modules/scripts/operator even though the package publishes only src and README.md.
+- Reproduction: install the Forge tarball as a project-local dependency and invoke a shell-routed PR operator. The resolver targets a scripts/operator path beneath node_modules instead of a valid consumer repository or packaged runtime entrypoint.
+- Impact: the installed release consumer cannot execute the advertised full PR lifecycle independently of the Project Forge source checkout. This blocks real ForgePilot release-consumer dogfooding.
+- Consumer workaround: use the Project Forge source checkout or invoke suitable repository scripts manually. This workaround violates the intended source-checkout-independent consumer contract.
+- Upstream status: confirmed
+- Target task: TASK-0061 resolves the create-completion route required by DF-C005; a separate corrective task must address the remaining affected operator routes before the next release
+- Regression evidence: pending project-local installed-consumer coverage for PR operator resolution
+- Resolution commits: pending
+- Containing release: pending
+
 ---
 
 ## Investigated Non-Finding
