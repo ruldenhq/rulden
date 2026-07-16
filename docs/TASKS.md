@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0061` — Make completion PR creation safely reusable and idempotent (`approved`).
+- [ ] `TASK-0061` — Make completion PR creation safely reusable and idempotent (`in_progress`).
 
 ## Next
 
-- [ ] Run Builder for `TASK-0061`.
+- [ ] Run Tester for `TASK-0061`.
 
 ## Later
 
