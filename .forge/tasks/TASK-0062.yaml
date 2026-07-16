@@ -1,0 +1,104 @@
+schema_version: 1
+
+id: TASK-0062
+title: "Make remaining operator routes package-safe"
+status: proposed
+workflow: .forge/workflows/feature.yaml
+
+goal: "Make the remaining advertised PR and prompt operator commands run from an installed Forge package without depending on Project Forge source-checkout scripts."
+
+in_scope:
+  - Route forge pr create-implementation through packaged Node.js runtime code.
+  - Route forge pr merge-implementation through packaged Node.js runtime code.
+  - Route forge pr merge-completion through packaged Node.js runtime code.
+  - Route forge prompt through packaged Node.js runtime code.
+  - Preserve the existing source-checkout compatibility shell entrypoints as thin adapters.
+  - Preserve current command-line flags, help output, preflight validation, verification, CI-check, merge, and fail-closed behavior.
+  - Resolve the consumer repository root explicitly instead of deriving it from the installed package location.
+  - Share bounded runtime helpers where this avoids duplicated Git and GitHub state logic.
+  - Add deterministic tests for argument parsing, repository-root resolution, command dispatch, preflight failure, and safe recovery behavior.
+  - Add independently installed tarball regressions for all corrected routes.
+  - Confirm that installed routes do not resolve or execute node_modules/scripts/operator paths.
+  - Update DF-C006 with implementation status, regression evidence, and exact resolution commits.
+
+out_of_scope:
+  - Changing forge pr create-completion behavior already delivered by TASK-0061.
+  - Publishing a patch release or changing the package version.
+  - Modifying the immutable v0.6.0 release.
+  - Redesigning task lifecycle semantics.
+  - Changing GitHub merge policy or CI workflow configuration.
+  - Adding force push, reset, automatic rebase, branch deletion, or history rewriting.
+  - Performing real GitHub mutations from automated tests.
+  - Correcting unrelated operator or historical backlog findings.
+  - Removing compatibility shell entrypoints.
+  - Rewriting the entire Forge CLI architecture.
+
+allowed_files:
+  - .forge/tasks/TASK-0062.yaml
+  - docs/TASKS.md
+  - .forge/artifacts/TASK-0062/plan-001.md
+  - .forge/artifacts/TASK-0062/build-report-001.md
+  - .forge/artifacts/TASK-0062/test-report-001.md
+  - .forge/artifacts/TASK-0062/review-report-001.md
+  - docs/DOGFOODING_BACKLOG.md
+  - scripts/operator/create-implementation-pr.sh
+  - scripts/operator/merge-implementation-pr.sh
+  - scripts/operator/merge-completion-pr.sh
+  - scripts/operator/prompt.sh
+  - scripts/operator/lib.sh
+  - tools/forge-validator/src/cli.mjs
+  - tools/forge-validator/src/operator-command.mjs
+  - tools/forge-validator/src/implementation-pr.mjs
+  - tools/forge-validator/src/merge-pr.mjs
+  - tools/forge-validator/src/prompt.mjs
+  - tools/forge-validator/test/cli.test.mjs
+  - tools/forge-validator/test/operator-command.test.mjs
+  - tools/forge-validator/test/implementation-pr.test.mjs
+  - tools/forge-validator/test/merge-pr.test.mjs
+  - tools/forge-validator/test/prompt.test.mjs
+  - tools/forge-validator/test/distribution-contract.test.mjs
+  - tools/forge-validator/test/helpers/distribution-fixture.mjs
+  - tools/forge-validator/test/operator-help.test.mjs
+  - tools/forge-validator/test/operator-compact-output.test.mjs
+
+protected_files:
+  - .github/workflows/forge-contracts.yml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - tools/forge-validator/package.json
+  - docs/releases/v0.6.0.md
+  - completed TASK-0001..TASK-0061 contracts and artifacts
+
+acceptance_criteria:
+  - id: AC-01
+    description: "Installed forge pr create-implementation no longer depends on source-checkout scripts."
+  - id: AC-02
+    description: "Installed forge pr merge-implementation no longer depends on source-checkout scripts."
+  - id: AC-03
+    description: "Installed forge pr merge-completion no longer depends on source-checkout scripts."
+  - id: AC-04
+    description: "Installed forge prompt no longer depends on source-checkout scripts."
+  - id: AC-05
+    description: "Existing command-line flags and documented help remain compatible."
+  - id: AC-06
+    description: "The consumer repository root is resolved explicitly and independently of node_modules."
+  - id: AC-07
+    description: "Preflight and verification failures occur before branch, push, pull-request, or merge mutation."
+  - id: AC-08
+    description: "Compatibility shell entrypoints are thin adapters without duplicated operator logic."
+  - id: AC-09
+    description: "Installed-consumer regressions cover every corrected route."
+  - id: AC-10
+    description: "Tests do not perform real GitHub mutations."
+  - id: AC-11
+    description: "DF-C006 records implemented-unreleased evidence and exact resolution commits."
+  - id: AC-12
+    description: "Canonical Forge verification and contract validation pass."
+  - id: AC-13
+    description: "Canonical lifecycle artifacts are created and linked."
+
+required_checks:
+  - verify

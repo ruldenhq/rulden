@@ -172,7 +172,7 @@ Each entry must retain its stable identifier. Resolution commit and containing r
 - Impact: the installed release consumer cannot execute the advertised full PR lifecycle independently of the Project Forge source checkout. This blocks real ForgePilot release-consumer dogfooding.
 - Consumer workaround: use the Project Forge source checkout or invoke suitable repository scripts manually. This workaround violates the intended source-checkout-independent consumer contract.
 - Upstream status: confirmed
-- Target task: TASK-0061 resolves the create-completion route required by DF-C005; a separate corrective task must address the remaining affected operator routes before the next release
+- Target task: TASK-0062; TASK-0061 already resolved only the create-completion route required by DF-C005
 - Regression evidence: pending project-local installed-consumer coverage for PR operator resolution
 - Resolution commits: pending
 - Containing release: pending
