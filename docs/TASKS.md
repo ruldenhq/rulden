@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0062` — Make remaining operator routes package-safe (`proposed`).
+- [ ] `TASK-0062` — Make remaining operator routes package-safe (`approved`).
 
 ## Next
 
-- [ ] Run Planner for `TASK-0062`.
+- [ ] Run Builder for `TASK-0062`.
 
 ## Later
 
