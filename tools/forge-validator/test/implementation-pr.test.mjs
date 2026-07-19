@@ -617,3 +617,42 @@ test(
     );
   },
 );
+
+test(
+  "implementation PR discovery omits unsupported mergeCommitOid field",
+  async () => {
+    const {
+      readFile,
+    } = await import(
+      "node:fs/promises"
+    );
+
+    const source = await readFile(
+      new URL(
+        "../src/implementation-pr.mjs",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+
+    assert.doesNotMatch(
+      source,
+      /"mergeCommitOid"/,
+    );
+
+    assert.match(
+      source,
+      /"headRefOid"/,
+    );
+
+    assert.match(
+      source,
+      /"mergeable"/,
+    );
+
+    assert.match(
+      source,
+      /"mergeStateStatus"/,
+    );
+  },
+);

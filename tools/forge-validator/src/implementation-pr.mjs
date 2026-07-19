@@ -34,7 +34,6 @@ const IMPLEMENTATION_PR_FIELDS = [
   "url",
   "mergeable",
   "mergeStateStatus",
-  "mergeCommitOid",
   "mergedAt",
 ].join(",");
 
