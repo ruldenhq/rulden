@@ -377,3 +377,89 @@ test("missing consumer prompt template fails deterministically", async (context)
     /PROMPT|prompt|Could not read/,
   );
 });
+
+test(
+  "prompt branch resolution uses GITHUB_HEAD_REF for detached CI checkout",
+  async () => {
+    const {
+      resolvePromptBranchName,
+    } = await import(
+      "../src/prompt.mjs"
+    );
+
+    const branch =
+      resolvePromptBranchName({
+        repositoryRoot: "/consumer",
+        commandRunner: () => ({
+          status: 0,
+          stdout: "\n",
+          stderr: "",
+        }),
+        environment: {
+          GITHUB_HEAD_REF:
+            "task/TASK-0062-example",
+          GITHUB_REF_NAME:
+            "127/merge",
+        },
+      });
+
+    assert.equal(
+      branch,
+      "task/TASK-0062-example",
+    );
+  },
+);
+
+test(
+  "prompt branch resolution falls back to GITHUB_REF_NAME",
+  async () => {
+    const {
+      resolvePromptBranchName,
+    } = await import(
+      "../src/prompt.mjs"
+    );
+
+    const branch =
+      resolvePromptBranchName({
+        repositoryRoot: "/consumer",
+        commandRunner: () => ({
+          status: 0,
+          stdout: "",
+          stderr: "",
+        }),
+        environment: {
+          GITHUB_HEAD_REF: "",
+          GITHUB_REF_NAME: "main",
+        },
+      });
+
+    assert.equal(
+      branch,
+      "main",
+    );
+  },
+);
+
+test(
+  "prompt branch resolution remains fail-closed outside GitHub",
+  async () => {
+    const {
+      resolvePromptBranchName,
+    } = await import(
+      "../src/prompt.mjs"
+    );
+
+    assert.throws(
+      () => resolvePromptBranchName({
+        repositoryRoot: "/consumer",
+        commandRunner: () => ({
+          status: 0,
+          stdout: "",
+          stderr: "",
+        }),
+        environment: {},
+      }),
+      /require an attached Git branch/,
+    );
+  },
+);

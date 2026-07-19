@@ -326,6 +326,65 @@ export function renderPromptTemplate({
   return rendered;
 }
 
+function readGitHubPromptBranch(
+  environment,
+) {
+  for (
+    const value
+    of [
+      environment?.GITHUB_HEAD_REF,
+      environment?.GITHUB_REF_NAME,
+    ]
+  ) {
+    if (
+      typeof value === "string"
+      && value.trim().length > 0
+    ) {
+      return value.trim();
+    }
+  }
+
+  return "";
+}
+
+export function resolvePromptBranchName({
+  repositoryRoot,
+  commandRunner,
+  environment = process.env,
+}) {
+  try {
+    return readCurrentBranch({
+      repositoryRoot,
+      commandRunner,
+    });
+  } catch (error) {
+    const message = String(
+      error?.message ?? "",
+    );
+
+    const detachedBranchFailure =
+      message.includes(
+        "require an attached Git branch",
+      );
+
+    if (!detachedBranchFailure) {
+      throw error;
+    }
+
+    const githubBranch =
+      readGitHubPromptBranch(
+        environment,
+      );
+
+    if (githubBranch.length === 0) {
+      throw error;
+    }
+
+    return githubBranch;
+  }
+}
+
+
 export function buildPrompt({
   repositoryRoot,
   role,
@@ -341,7 +400,7 @@ export function buildPrompt({
     resolvedTaskId,
   );
 
-  const branchName = readCurrentBranch({
+  const branchName = resolvePromptBranchName({
     repositoryRoot,
     commandRunner,
   });
