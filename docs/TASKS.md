@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0062` — Make remaining operator routes package-safe (`in_progress`).
+- [ ] `TASK-0062` — Make remaining operator routes package-safe (`ready_for_pr`).
 
 ## Next
 
-- [ ] Run Reviewer for `TASK-0062`.
+- [ ] Prepare PR for `TASK-0062`.
 
 ## Later
 
