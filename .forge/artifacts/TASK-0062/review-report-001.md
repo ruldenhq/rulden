@@ -203,6 +203,23 @@ The final review confirms:
 
 The task remains accepted for implementation pull-request creation.
 
+## Post-review detached-CI recovery
+
+The Reviewer accepted corrective commit `99f885a94ba88f6d04ed326307b52b4f2ba92ace` after reproducing the
+GitHub Actions detachehange affects prompt rendering only. Mutation commands retain strict Git
+state validation.
+
+Final evidence:
+
+- focused verification: 147/147;
+- installed-consumer verification: 1/1;
+- attached canonical verification: 549/549;
+- detached canonical verification: 549/549;
+- protected and release files unchanged;
+- task remains `ready_for_pr`;
+- DF-C006 remains `implemented_unreleased`;
+- containing release remains `pending`.
+
 ## Outcome
 
 ACCEPT

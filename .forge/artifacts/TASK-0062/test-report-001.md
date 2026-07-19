@@ -244,6 +244,22 @@ The Tester reran:
 The failing workflow stopped before push or pull-request creation, so no remote
 cleanup was required.
 
+## Detached GitHub checkout verification
+
+Corrective commit `99f885a94ba88f6d04ed326307b52b4f2ba92ace` was tested in both attached and exact
+detached repositories.
+
+Results:
+
+- prompt tests: 11/11;
+- focused tests: 147/147;
+- installed-consumer tests: 1/1;
+- attached canonical tests: 549/549;
+- detached canonical tests: 549/549;
+- `GITHUB_HEAD_REF` precedence confirmed;
+- `GITHUB_REF_NAME` fallback confirmed;
+- detached non-GitHub execution remained fail closed.
+
 ## Outcome
 
 PASS

@@ -234,6 +234,29 @@ Post-correction evidence:
 
 No remote branch or pull request existed when the defect was diagnosed.
 
+## Pull-request CI detached-HEAD recovery
+
+PR #127 exposed a detached-checkout compatibility regression in packaged
+prompt rendering.
+
+Commit `99f885a94ba88f6d04ed326307b52b4f2ba92ace` restores the legacy branch-resolution order:
+
+- attached Git branch;
+- `GITHUB_HEAD_REF`;
+- `GITHUB_REF_NAME`;
+- fail closed when no branch context exists.
+
+Verification passed:
+
+- prompt tests: 11/11;
+- focused tests: 147/147;
+- installed-consumer tests: 1/1;
+- attached canonical tests: 549/549;
+- detached GitHub canonical tests: 549/549;
+- detached non-GitHub prompt rejected as expected.
+
+No merge or history rewrite occurred.
+
 ## Outcome
 
 READY_FOR_TEST
