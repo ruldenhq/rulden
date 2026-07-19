@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0062` — Make remaining operator routes package-safe (`approved`).
+- [ ] `TASK-0062` — Make remaining operator routes package-safe (`in_progress`).
 
 ## Next
 
-- [ ] Run Builder for `TASK-0062`.
+- [ ] Run Tester for `TASK-0062`.
 
 ## Later
 
