@@ -31,6 +31,7 @@ export const expectedTarballEntries = Object.freeze([
   'package/src/completion-pr.mjs',
   'package/src/finalize-artifact.mjs',
   'package/src/implementation-pr.mjs',
+  'package/src/merge-pr.mjs',
   'package/src/next.mjs',
   'package/src/operator-command.mjs',
   'package/src/operator-runner.mjs',
