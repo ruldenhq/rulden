@@ -278,6 +278,191 @@ test(
         sourceGitStatus(),
         sourceStatusBefore,
       );
+      // corrected operator routes execute from installed package runtime
+      const correctedRoutes = [
+        {
+          label:
+            'installed implementation PR help',
+          args: [
+            'pr',
+            'create-implementation',
+            '--help',
+          ],
+          expected:
+            /Forge Implementation PR/,
+        },
+        {
+          label:
+            'installed implementation merge help',
+          args: [
+            'pr',
+            'merge-implementation',
+            '--help',
+          ],
+          expected:
+            /Forge PR Merge/,
+        },
+        {
+          label:
+            'installed completion merge help',
+          args: [
+            'pr',
+            'merge-completion',
+            '--help',
+          ],
+          expected:
+            /Forge PR Merge/,
+        },
+        {
+          label:
+            'installed prompt help',
+          args: [
+            'prompt',
+            '--help',
+          ],
+          expected:
+            /Forge prompt generator/,
+        },
+      ];
+
+      for (
+        const route
+        of correctedRoutes
+      ) {
+        const result =
+          requireSuccessfulCommand(
+            route.label,
+            runInstalledForge(
+              consumer,
+              route.args,
+            ),
+          );
+
+        assert.match(
+          result.stdout,
+          route.expected,
+        );
+
+        assert.doesNotMatch(
+          `${result.stdout}${result.stderr}`,
+          /node_modules[\\/]scripts[\\/]operator/,
+        );
+
+        assert.doesNotMatch(
+          `${result.stdout}${result.stderr}`,
+          /Project Forge source checkout/,
+        );
+      }
+
+      // initialize the temporary installed consumer as its own Git repository
+      const consumerGitInit = spawnSync(
+        'git',
+        [
+          'init',
+          '-b',
+          'task/TASK-0001-installed-consumer',
+        ],
+        {
+          cwd: consumer.consumerRoot,
+          encoding: 'utf8',
+        },
+      );
+
+      assert.equal(
+        consumerGitInit.status,
+        0,
+        [
+          consumerGitInit.stdout,
+          consumerGitInit.stderr,
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      );
+
+      const consumerGitRoot = spawnSync(
+        'git',
+        [
+          'rev-parse',
+          '--show-toplevel',
+        ],
+        {
+          cwd: consumer.consumerRoot,
+          encoding: 'utf8',
+        },
+      );
+
+      assert.equal(
+        consumerGitRoot.status,
+        0,
+        consumerGitRoot.stderr,
+      );
+
+      assert.equal(
+        consumerGitRoot.stdout.trim(),
+        consumer.consumerRoot,
+      );
+
+      const consumerGitBranch = spawnSync(
+        'git',
+        [
+          'branch',
+          '--show-current',
+        ],
+        {
+          cwd: consumer.consumerRoot,
+          encoding: 'utf8',
+        },
+      );
+
+      assert.equal(
+        consumerGitBranch.status,
+        0,
+        consumerGitBranch.stderr,
+      );
+
+      assert.equal(
+        consumerGitBranch.stdout.trim(),
+        'task/TASK-0001-installed-consumer',
+      );
+
+      const installedPrompt =
+        requireSuccessfulCommand(
+          'installed consumer prompt rendering',
+          runInstalledForge(
+            consumer,
+            [
+              'prompt',
+              'builder',
+              'TASK-0001',
+            ],
+          ),
+        );
+
+      assert.match(
+        installedPrompt.stdout,
+        /TASK-0001/,
+      );
+
+      assert.equal(
+        installedPrompt.stdout.includes(
+          consumer.consumerRoot,
+        ),
+        true,
+      );
+
+      assert.equal(
+        installedPrompt.stdout.includes(
+          consumer.installedPackageRoot,
+        ),
+        false,
+      );
+
+      assert.doesNotMatch(
+        `${installedPrompt.stdout}${installedPrompt.stderr}`,
+        /node_modules[\\/]scripts[\\/]operator/,
+      );
+
+
     } finally {
       await cleanupDistributionFixture({
         fixture,

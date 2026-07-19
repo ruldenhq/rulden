@@ -171,10 +171,10 @@ Each entry must retain its stable identifier. Resolution commit and containing r
 - Reproduction: install the Forge tarball as a project-local dependency and invoke a shell-routed PR operator. The resolver targets a scripts/operator path beneath node_modules instead of a valid consumer repository or packaged runtime entrypoint.
 - Impact: the installed release consumer cannot execute the advertised full PR lifecycle independently of the Project Forge source checkout. This blocks real ForgePilot release-consumer dogfooding.
 - Consumer workaround: use the Project Forge source checkout or invoke suitable repository scripts manually. This workaround violates the intended source-checkout-independent consumer contract.
-- Upstream status: confirmed
-- Target task: TASK-0061 resolves the create-completion route required by DF-C005; a separate corrective task must address the remaining affected operator routes before the next release
-- Regression evidence: pending project-local installed-consumer coverage for PR operator resolution
-- Resolution commits: pending
+- Upstream status: implemented_unreleased
+- Target task: TASK-0062
+- Regression evidence: deterministic node:test coverage validates shared repository-root and command primitives, packaged prompt rendering, implementation-PR creation, implementation and completion merge flows, strict argument parsing, fail-closed preflight behavior, safe recovery states, thin compatibility adapters, and caller-root preservation. An independently installed tarball executes help for `forge pr create-implementation`, `forge pr merge-implementation`, `forge pr merge-completion`, and `forge prompt`, and renders a real prompt from the isolated consumer repository without resolving `node_modules/scripts/operator`. Final Builder verification passed 545/545 tests with no real GitHub mutation.
+- Resolution commits: `2d54f3cea38f6620b065d2d7b5b5f4e6b62c5784`, `7687ac44a743235562adb8b66c0e3940c36c300a`, `3b62c33a9af22ca232a052f7e83fe868a6c2044f`, `11e2de6bdb189e444fca4eb7948bb5cbbaf194c0`, `7a1aa6f2cf570b6b72200cb0ae75382edf3f2a47`, `bf2b47328bcbc7f793241a3bb9417a6bde8c6872`, `5cad4b6d9f1ae231d3afe813f7396e87d3eae6c5`, `62e6ebc74cb505f3f122403ebebc701d259b5b35`, and `99f885a94ba88f6d04ed326307b52b4f2ba92ace`.
 - Containing release: pending
 
 ---

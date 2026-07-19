@@ -30,11 +30,15 @@ export const expectedTarballEntries = Object.freeze([
   'package/src/complete-task.mjs',
   'package/src/completion-pr.mjs',
   'package/src/finalize-artifact.mjs',
+  'package/src/implementation-pr.mjs',
+  'package/src/merge-pr.mjs',
   'package/src/next.mjs',
+  'package/src/operator-command.mjs',
   'package/src/operator-runner.mjs',
   'package/src/post-task-check.mjs',
   'package/src/pr-status.mjs',
   'package/src/pr-watch.mjs',
+  'package/src/prompt.mjs',
   'package/src/release-status.mjs',
   'package/src/scaffold-artifact.mjs',
   'package/src/scaffold-task.mjs',
@@ -415,6 +419,71 @@ function pathIsInside(
   );
 }
 
+const CONSUMER_PROMPT_TEMPLATES = [
+  [
+    'planner',
+    '# Planner {{TASK_ID}}\n{{TASK_TITLE}}\n{{REPO_PATH}}\n{{BRANCH_NAME}}\n{{PR_NUMBER}}\n',
+  ],
+  [
+    'builder',
+    '# Builder {{TASK_ID}}\n{{TASK_TITLE}}\n{{REPO_PATH}}\n{{BRANCH_NAME}}\n{{PR_NUMBER}}\n',
+  ],
+  [
+    'tester',
+    '# Tester {{TASK_ID}}\n{{TASK_TITLE}}\n{{REPO_PATH}}\n{{BRANCH_NAME}}\n{{PR_NUMBER}}\n',
+  ],
+  [
+    'reviewer',
+    '# Reviewer {{TASK_ID}}\n{{TASK_TITLE}}\n{{REPO_PATH}}\n{{BRANCH_NAME}}\n{{PR_NUMBER}}\n',
+  ],
+  [
+    'recovery',
+    '# Recovery {{TASK_ID}}\n{{TASK_TITLE}}\n{{REPO_PATH}}\n{{BRANCH_NAME}}\n{{PR_NUMBER}}\n',
+  ],
+  [
+    'implementation-pr',
+    '# Implementation PR {{TASK_ID}}\n{{TASK_TITLE}}\n{{REPO_PATH}}\n{{BRANCH_NAME}}\n{{PR_NUMBER}}\n',
+  ],
+  [
+    'completion-pr',
+    '# Completion PR {{TASK_ID}}\n{{TASK_TITLE}}\n{{REPO_PATH}}\n{{BRANCH_NAME}}\n{{PR_NUMBER}}\n',
+  ],
+];
+
+async function writeConsumerPromptFixtures(
+  consumerRoot,
+) {
+  const promptRoot = path.join(
+    consumerRoot,
+    '.forge',
+    'prompts',
+  );
+
+  await fs.mkdir(
+    promptRoot,
+    {
+      recursive: true,
+    },
+  );
+
+  await Promise.all(
+    CONSUMER_PROMPT_TEMPLATES.map(
+      ([
+        role,
+        content,
+      ]) => fs.writeFile(
+        path.join(
+          promptRoot,
+          `${role}.md`,
+        ),
+        content,
+        'utf8',
+      ),
+    ),
+  );
+}
+
+
 export async function installConsumer({
   forgeTarball,
   yamlTarball,
@@ -422,6 +491,9 @@ export async function installConsumer({
   const consumerRoot = await createValidatorFixture();
 
   try {
+    await writeConsumerPromptFixtures(
+      consumerRoot,
+    );
     const vendorDirectory = path.join(
       consumerRoot,
       'vendor',
