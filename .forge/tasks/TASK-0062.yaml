@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0062
 title: "Make remaining operator routes package-safe"
-status: ready_for_pr
+status: completed
 workflow: .forge/workflows/feature.yaml
 
 goal: "Make the remaining advertised PR and prompt operator commands run from an installed Forge package without depending on Project Forge source-checkout scripts."

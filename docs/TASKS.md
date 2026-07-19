@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0062` — Make remaining operator routes package-safe (`ready_for_pr`).
+- [ ] No active task.
 
 ## Next
 
-- [ ] Prepare PR for `TASK-0062`.
+- [ ] Define the next task.
 
 ## Later
 
@@ -14,6 +14,7 @@
 
 ## Completed
 
+- [x] `TASK-0062` — Make remaining operator routes package-safe (`completed`, 2026-07-20).
 - [x] `TASK-0061` — Make completion PR creation safely reusable and idempotent (`completed`, 2026-07-17).
 - [x] `TASK-0060` — Release Forge v0.6.0 (`completed`, 2026-07-15).
 - [x] `TASK-0059` — Define and enforce the supported Forge distribution contract (`completed`, 2026-07-15).
