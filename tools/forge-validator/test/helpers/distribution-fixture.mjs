@@ -419,6 +419,71 @@ function pathIsInside(
   );
 }
 
+const CONSUMER_PROMPT_TEMPLATES = [
+  [
+    'planner',
+    '# Planner {{TASK_ID}}\n{{TASK_TITLE}}\n{{REPO_PATH}}\n{{BRANCH_NAME}}\n{{PR_NUMBER}}\n',
+  ],
+  [
+    'builder',
+    '# Builder {{TASK_ID}}\n{{TASK_TITLE}}\n{{REPO_PATH}}\n{{BRANCH_NAME}}\n{{PR_NUMBER}}\n',
+  ],
+  [
+    'tester',
+    '# Tester {{TASK_ID}}\n{{TASK_TITLE}}\n{{REPO_PATH}}\n{{BRANCH_NAME}}\n{{PR_NUMBER}}\n',
+  ],
+  [
+    'reviewer',
+    '# Reviewer {{TASK_ID}}\n{{TASK_TITLE}}\n{{REPO_PATH}}\n{{BRANCH_NAME}}\n{{PR_NUMBER}}\n',
+  ],
+  [
+    'recovery',
+    '# Recovery {{TASK_ID}}\n{{TASK_TITLE}}\n{{REPO_PATH}}\n{{BRANCH_NAME}}\n{{PR_NUMBER}}\n',
+  ],
+  [
+    'implementation-pr',
+    '# Implementation PR {{TASK_ID}}\n{{TASK_TITLE}}\n{{REPO_PATH}}\n{{BRANCH_NAME}}\n{{PR_NUMBER}}\n',
+  ],
+  [
+    'completion-pr',
+    '# Completion PR {{TASK_ID}}\n{{TASK_TITLE}}\n{{REPO_PATH}}\n{{BRANCH_NAME}}\n{{PR_NUMBER}}\n',
+  ],
+];
+
+async function writeConsumerPromptFixtures(
+  consumerRoot,
+) {
+  const promptRoot = path.join(
+    consumerRoot,
+    '.forge',
+    'prompts',
+  );
+
+  await fs.mkdir(
+    promptRoot,
+    {
+      recursive: true,
+    },
+  );
+
+  await Promise.all(
+    CONSUMER_PROMPT_TEMPLATES.map(
+      ([
+        role,
+        content,
+      ]) => fs.writeFile(
+        path.join(
+          promptRoot,
+          `${role}.md`,
+        ),
+        content,
+        'utf8',
+      ),
+    ),
+  );
+}
+
+
 export async function installConsumer({
   forgeTarball,
   yamlTarball,
@@ -426,6 +491,9 @@ export async function installConsumer({
   const consumerRoot = await createValidatorFixture();
 
   try {
+    await writeConsumerPromptFixtures(
+      consumerRoot,
+    );
     const vendorDirectory = path.join(
       consumerRoot,
       'vendor',
