@@ -36,6 +36,7 @@ export const expectedTarballEntries = Object.freeze([
   'package/src/post-task-check.mjs',
   'package/src/pr-status.mjs',
   'package/src/pr-watch.mjs',
+  'package/src/prompt.mjs',
   'package/src/release-status.mjs',
   'package/src/scaffold-artifact.mjs',
   'package/src/scaffold-task.mjs',

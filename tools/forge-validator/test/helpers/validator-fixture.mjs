@@ -385,6 +385,34 @@ export async function createValidatorFixture() {
     ['.forge/roles/builder.md', ROLE_CONTRACTS.builder],
     ['.forge/roles/tester.md', ROLE_CONTRACTS.tester],
     ['.forge/roles/reviewer.md', ROLE_CONTRACTS.reviewer],
+    [
+      '.forge/prompts/planner.md',
+      '# Planner {{TASK_ID}}\n{{TASK_TITLE}}\n{{REPO_PATH}}\n{{BRANCH_NAME}}\n{{PR_NUMBER}}\n',
+    ],
+    [
+      '.forge/prompts/builder.md',
+      '# Builder {{TASK_ID}}\n{{TASK_TITLE}}\n{{REPO_PATH}}\n{{BRANCH_NAME}}\n{{PR_NUMBER}}\n',
+    ],
+    [
+      '.forge/prompts/tester.md',
+      '# Tester {{TASK_ID}}\n{{TASK_TITLE}}\n{{REPO_PATH}}\n{{BRANCH_NAME}}\n{{PR_NUMBER}}\n',
+    ],
+    [
+      '.forge/prompts/reviewer.md',
+      '# Reviewer {{TASK_ID}}\n{{TASK_TITLE}}\n{{REPO_PATH}}\n{{BRANCH_NAME}}\n{{PR_NUMBER}}\n',
+    ],
+    [
+      '.forge/prompts/recovery.md',
+      '# Recovery {{TASK_ID}}\n{{TASK_TITLE}}\n{{REPO_PATH}}\n{{BRANCH_NAME}}\n{{PR_NUMBER}}\n',
+    ],
+    [
+      '.forge/prompts/implementation-pr.md',
+      '# Implementation PR {{TASK_ID}}\n{{TASK_TITLE}}\n{{REPO_PATH}}\n{{BRANCH_NAME}}\n{{PR_NUMBER}}\n',
+    ],
+    [
+      '.forge/prompts/completion-pr.md',
+      '# Completion PR {{TASK_ID}}\n{{TASK_TITLE}}\n{{REPO_PATH}}\n{{BRANCH_NAME}}\n{{PR_NUMBER}}\n',
+    ],
     ['docs/PRODUCT_SPEC.md', PRODUCT_SPEC],
     ['docs/TASKS.md', TASK_BOARD],
     ['docs/DECISIONS.md', DECISIONS],
