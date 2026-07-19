@@ -34,9 +34,9 @@ stage.
 
 ## Implementation source
 
-Final implementation HEAD before Builder evidence:
+Final implementation HEAD after Reviewer scope recovery:
 
-- `bf2b47328bcbc7f793241a3bb9417a6bde8c6872`
+- `5cad4b6d9f1ae231d3afe813f7396e87d3eae6c5`
 
 Resolution commits:
 
@@ -81,6 +81,31 @@ The installed tarball regression verifies:
 The regression confirms that output does not contain a
 `node_modules/scripts/operator` route or depend on the Project Forge source
 checkout.
+
+## Scope recovery
+
+Reviewer scope audit identified that seven installed-consumer prompt templates
+had been added to the generic
+`tools/forge-validator/test/helpers/validator-fixture.mjs`, which is outside
+TASK-0062 `allowed_files`.
+
+Commit `5cad4b6d9f1ae231d3afe813f7396e87d3eae6c5` restores that generic validator fixture exactly to the
+TASK-0062 base and writes the prompt templates from the allowed
+`tools/forge-validator/test/helpers/distribution-fixture.mjs` consumer helper.
+
+The effective branch diff is now fully contained in `allowed_files`.
+
+Post-recovery verification:
+
+- focused tests: 143;
+- focused pass: 143;
+- focused fail: 0;
+- installed-consumer tests: 1;
+- installed-consumer pass: 1;
+- canonical tests: 545;
+- canonical pass: 545;
+- canonical fail: 0;
+- Forge contract validation passed.
 
 ## Verification evidence
 

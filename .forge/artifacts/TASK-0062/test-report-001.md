@@ -20,7 +20,7 @@ The packaged operator implementation, repository-root behavior, compatibility
 adapters, installed-consumer contract, mutation boundaries, and canonical Forge
 contracts were tested from the clean implementation branch at:
 
-- `f8507931945108511a41ae269ed68b7884eb12ee`
+- `5cad4b6d9f1ae231d3afe813f7396e87d3eae6c5`
 
 No blocking defect was found.
 
@@ -34,6 +34,29 @@ No blocking defect was found.
 - CLI routing;
 - compatibility shell adapters;
 - focused and distribution regression suites.
+
+## Post-Tester scope recovery
+
+The original Tester result was followed by a Reviewer scope audit.
+
+The audit found a 28-line consumer-fixture addition outside `allowed_files`.
+Commit `5cad4b6d9f1ae231d3afe813f7396e87d3eae6c5` moved that data into the allowed distribution fixture
+and restored the generic validator fixture exactly to the task base.
+
+The corrected tree was independently retested:
+
+- focused tests: 143;
+- focused pass: 143;
+- focused fail: 0;
+- installed-consumer tests: 1;
+- installed-consumer pass: 1;
+- installed-consumer fail: 0;
+- canonical tests: 545;
+- canonical pass: 545;
+- canonical fail: 0;
+- Forge contract validation passed.
+
+No real GitHub mutation occurred.
 
 ## Focused test coverage
 
