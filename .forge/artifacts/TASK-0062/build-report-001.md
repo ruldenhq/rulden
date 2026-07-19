@@ -206,6 +206,34 @@ The Tester should independently verify:
 - Immutable v0.6.0 release materials remain unchanged.
 - Release-level verification is deferred to a later patch-release task.
 
+## Implementation PR discovery recovery
+
+The first real packaged
+`forge pr create execution exposed a GitHub CLI compatibility
+defect after local review.
+
+The runtime requested the unsupported `gh pr list --json` field
+`mergeCommitOid`. GitHub CLI 2.94.0 rejected that discovery command before any
+remote mutation.
+
+Commit `62e6ebc74cb505f3f122403ebebc701d259b5b35` removes the unsupported field and adds a deterministic
+regression test.
+
+Post-correction evidence:
+
+- the exact production JSON field list is accepted by GitHub CLI;
+- focused tests: 144;
+- focused pass: 144;
+- focused fail: 0;
+- installed-consumer tests: 1;
+- installed-consumer pass: 1;
+- canonical tests: 546;
+- canonical pass: 546;
+- canonical fail: 0;
+- Forge contract validation passed.
+
+No remote branch or pull request existed when the defect was diagnosed.
+
 ## Outcome
 
 READY_FOR_TEST

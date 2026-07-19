@@ -179,6 +179,30 @@ No regression to TASK-0061 completion recovery was found.
 5. include DF-C006 in a future patch release;
 6. verify that patch release from its immutable downloaded asset.
 
+## Post-review execution recovery
+
+The Reviewer re-evaluated corrective commit `62e6ebc74cb505f3f122403ebebc701d259b5b35` after the first
+real packaged implementation-PR attempt exposed an unsupported GitHub CLI JSON
+field.
+
+The correction is minimal and remains inside TASK-0062 `allowed_files`:
+
+- `tools/forge-validator/src/implementation-pr.mjs`;
+- `tools/forge-validator/test/implementation-pr.test.mjs`.
+
+The final review confirms:
+
+- the runtime no longer requests `mergeCommitOid`;
+- all remaining requested fields are accepted by GitHub CLI 2.94.0;
+- focused verification passes 144/144;
+- installed-consumer verification passes 1/1;
+- canonical verification passes 546/546;
+- protected and release files remain unchanged;
+- task status remains `ready_for_pr`;
+- no real remote mutation occurred during the failed attempt.
+
+The task remains accepted for implementation pull-request creation.
+
 ## Outcome
 
 ACCEPT

@@ -225,6 +225,25 @@ The Reviewer should confirm:
 9. the lifecycle evidence chain is complete;
 10. the implementation branch is ready for an implementation PR.
 
+## Post-review GitHub CLI compatibility test
+
+A real packaged operator execution revealed that `mergeCommitOid` is not a
+supported `gh pr list --json` field in GitHub CLI 2.94.0.
+
+Commit `62e6ebc74cb505f3f122403ebebc701d259b5b35` removes the invalid field.
+
+The Tester reran:
+
+- implementation runtime tests: all passed;
+- focused tests: 144/144;
+- installed-consumer tests: 1/1;
+- canonical tests: 546/546;
+- GitHub CLI production-field probe: passed;
+- Forge contract validation: passed.
+
+The failing workflow stopped before push or pull-request creation, so no remote
+cleanup was required.
+
 ## Outcome
 
 PASS
