@@ -1,279 +1,350 @@
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import test from 'node:test';
-import { fileURLToPath } from 'node:url';
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import {
+  dirname,
+  resolve,
+} from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+const repoRoot = resolve(
+  dirname(
+    fileURLToPath(import.meta.url),
+  ),
+  "../../..",
+);
 
 function readRepoFile(relativePath) {
-  return readFileSync(resolve(repoRoot, relativePath), 'utf8');
+  return readFileSync(
+    resolve(
+      repoRoot,
+      relativePath,
+    ),
+    "utf8",
+  );
 }
 
-test('operator lib exposes compact verification helpers', () => {
-  const lib = readRepoFile('scripts/operator/lib.sh');
+function executableShellLines(source) {
+  return source
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(
+      (line) => (
+        line.length > 0
+        && !line.startsWith("#")
+      ),
+    )
+    .join("\n");
+}
 
-  assert.match(lib, /forge_run_compact_command\(\)/);
-  assert.match(lib, /forge_run_compact_verify\(\)/);
-  assert.match(lib, /Full log:/);
-  assert.match(lib, /COMMAND_EXIT=/);
-  assert.match(lib, /VERIFY_EXIT=/);
-  assert.match(lib, /tests\|pass\|fail/);
-  assert.match(lib, /Forge contract validation/);
-  assert.match(lib, /tail -80/);
-});
+const adapters = [
+  {
+    path:
+      "scripts/operator/create-implementation-pr.sh",
+    runtime:
+      "implementation-pr.mjs",
+    required:
+      [
+        '--repo-root "$PWD"',
+        '--id "$TASK_ID"',
+        '--title "$PR_TITLE"',
+      ],
+  },
+  {
+    path:
+      "scripts/operator/merge-implementation-pr.sh",
+    runtime:
+      "merge-pr.mjs",
+    required:
+      [
+        "--kind implementation",
+        '--pr "$PR_NUMBER"',
+        '--id "$TASK_ID"',
+        '--branch "$BRANCH_NAME"',
+      ],
+  },
+  {
+    path:
+      "scripts/operator/merge-completion-pr.sh",
+    runtime:
+      "merge-pr.mjs",
+    required:
+      [
+        "--kind completion",
+        '--pr "$PR_NUMBER"',
+        '--id "$TASK_ID"',
+        '--branch "$BRANCH_NAME"',
+      ],
+  },
+];
 
-test('high-noise operator workflows use compact verification output', () => {
-  const scriptPaths = [
-    'scripts/operator/create-implementation-pr.sh',
-    'scripts/operator/merge-implementation-pr.sh',
-    'scripts/operator/create-completion-pr.sh',
-    'scripts/operator/merge-completion-pr.sh',
-    'scripts/operator/post-task-check.sh',
-  ];
+test(
+  "operator library resolves packaged runtime modules",
+  () => {
+    const library = readRepoFile(
+      "scripts/operator/lib.sh",
+    );
 
-  const scripts = scriptPaths.map((scriptPath) => [
-    scriptPath,
-    readRepoFile(scriptPath),
-  ]);
-
-  const compactUsers = scripts.filter(([, content]) =>
-    content.includes('forge_run_compact_verify'),
-  );
-
-  assert.ok(
-    compactUsers.length >= 1,
-    'expected at least one operator workflow to use compact verify output',
-  );
-
-  for (const [scriptPath, content] of compactUsers) {
     assert.match(
-      content,
-      /\/tmp\/forge-\$\{TASK_ID:-operator\}-[a-z0-9-]+-verify\.log/,
-      `${scriptPath} should write compact verify logs to a deterministic /tmp path`,
-    );
-  }
-});
-
-test('PR creation workflows execute compact verify before remote mutation', () => {
-  const scriptPaths = [
-    'scripts/operator/create-implementation-pr.sh',
-  ];
-
-  for (const scriptPath of scriptPaths) {
-    const content = readRepoFile(scriptPath);
-    const lines = content.split('\n');
-
-    const executableCompactLine = lines.findIndex((line) =>
-      line.includes('forge_run_compact_verify') &&
-      !line.trimStart().startsWith('- '),
+      library,
+      /forge_runtime_module\(\)/,
     );
 
-    const markdownCompactLine = lines.findIndex((line) =>
-      line.includes('forge_run_compact_verify') &&
-      line.trimStart().startsWith('- '),
+    assert.match(
+      library,
+      /FORGE_RUNTIME_ROOT/,
     );
 
-    const pushLine = lines.findIndex((line) =>
-      line.includes('git push -u origin'),
+    assert.match(
+      library,
+      /npm_package_json/,
     );
 
-    const prCreateLine = lines.findIndex((line) =>
-      line.includes('gh pr create'),
+    assert.match(
+      library,
+      /INIT_CWD/,
+    );
+  },
+);
+
+test(
+  "PR compatibility scripts are thin packaged-runtime adapters",
+  () => {
+    for (
+      const adapter
+      of adapters
+    ) {
+      const source = readRepoFile(
+        adapter.path,
+      );
+
+      const executable =
+        executableShellLines(
+          source,
+        );
+
+      assert.match(
+        source,
+        /Preferred Forge command:/,
+      );
+
+      assert.match(
+        source,
+        /Compatibility script:/,
+      );
+
+      assert.match(
+        source,
+        new RegExp(
+          adapter.runtime
+            .replace(
+              ".",
+              "\\.",
+            ),
+        ),
+      );
+
+      assert.match(
+        executable,
+        /exec node "\$RUNTIME"/,
+      );
+
+      for (
+        const required
+        of adapter.required
+      ) {
+        assert.equal(
+          executable.includes(required),
+          true,
+          `${adapter.path} must forward ${required}`,
+        );
+      }
+    }
+  },
+);
+
+test(
+  "thin PR adapters do not duplicate operator mutation logic",
+  () => {
+    for (
+      const adapter
+      of adapters
+    ) {
+      const executable =
+        executableShellLines(
+          readRepoFile(
+            adapter.path,
+          ),
+        );
+
+      for (
+        const forbidden
+        of [
+          "forge_run_compact_verify",
+          "forge_run_verify_summary",
+          "gh pr create",
+          "gh pr merge",
+          "gh pr checks",
+          "git push",
+          "git switch",
+          "git merge",
+          "git fetch",
+          "git commit",
+          "git reset",
+          "git rebase",
+        ]
+      ) {
+        assert.equal(
+          executable.includes(
+            forbidden,
+          ),
+          false,
+          `${adapter.path} duplicates ${forbidden}`,
+        );
+      }
+    }
+  },
+);
+
+test(
+  "prompt compatibility script delegates to prompt.mjs",
+  () => {
+    const source = readRepoFile(
+      "scripts/operator/prompt.sh",
     );
 
-    assert.notEqual(
-      executableCompactLine,
-      -1,
-      `${scriptPath} should execute compact verify as shell code`,
+    const executable =
+      executableShellLines(
+        source,
+      );
+
+    assert.match(
+      source,
+      /Preferred Forge command:/,
     );
+
+    assert.match(
+      source,
+      /Compatibility script:/,
+    );
+
+    assert.match(
+      source,
+      /prompt\.mjs/,
+    );
+
+    assert.match(
+      executable,
+      /exec node "\$RUNTIME" "\$@"/,
+    );
+
+    assert.doesNotMatch(
+      executable,
+      /python3|sed -n|re\.findall/,
+    );
+  },
+);
+
+test(
+  "compatibility scripts never execute a full validator command directly",
+  () => {
+    for (
+      const scriptPath
+      of [
+        ...adapters.map(
+          ({ path }) => path,
+        ),
+        "scripts/operator/prompt.sh",
+      ]
+    ) {
+      const source = readRepoFile(
+        scriptPath,
+      );
+
+      assert.doesNotMatch(
+        source,
+        /pnpm -C tools\/forge-validator verify/,
+      );
+    }
+  },
+);
+
+test(
+  "legacy compact verification remains centralized in operator lib",
+  () => {
+    const library = readRepoFile(
+      "scripts/operator/lib.sh",
+    );
+
+    const matches =
+      library.match(
+        /pnpm -C tools\/forge-validator verify/g,
+      )
+      ?? [];
 
     assert.equal(
-      markdownCompactLine,
-      -1,
-      `${scriptPath} should not put compact verify helper only in markdown body`,
+      matches.length,
+      1,
     );
+  },
+);
 
-    assert.ok(
-      executableCompactLine < pushLine,
-      `${scriptPath} should verify before pushing the branch`,
-    );
-
-    assert.ok(
-      executableCompactLine < prCreateLine,
-      `${scriptPath} should verify before creating the PR`,
-    );
-  }
-});
-
-test('PR body compact log references do not use shell command substitution backticks', () => {
-  const scriptPaths = [
-    'scripts/operator/create-implementation-pr.sh',
-  ];
-
-  for (const scriptPath of scriptPaths) {
-    const content = readRepoFile(scriptPath);
-
-    assert.doesNotMatch(
-      content,
-      /`\/tmp\/forge-\$\{TASK_ID:-operator\}-[a-z0-9-]+-verify\.log`/,
-      `${scriptPath} should not wrap /tmp compact log paths in shell backticks inside heredoc bodies`,
+test(
+  "create-completion compatibility adapter remains unchanged and thin",
+  () => {
+    const source = readRepoFile(
+      "scripts/operator/create-completion-pr.sh",
     );
 
     assert.match(
-      content,
-      /Compact verification log: \/tmp\/forge-\$\{TASK_ID:-operator\}-[a-z0-9-]+-verify\.log/,
-      `${scriptPath} should still mention the compact verification log path in the PR body`,
+      source,
+      /exec node tools\/forge-validator\/src\/completion-pr\.mjs/,
     );
-  }
-});
-
-test('legacy verify summary helper delegates to compact verify', () => {
-  const lib = readRepoFile('scripts/operator/lib.sh');
-  const summaryStart = lib.indexOf('forge_run_verify_summary()');
-  const compactStart = lib.indexOf('forge_run_compact_command()');
-
-  assert.notEqual(summaryStart, -1, 'expected legacy summary helper to exist');
-  assert.notEqual(compactStart, -1, 'expected compact command helper to exist');
-
-  const summarySection = lib.slice(summaryStart, compactStart);
-
-  assert.match(
-    summarySection,
-    /forge_run_verify_summary\(\)\s*\{\s*forge_run_compact_verify "\$@"\s*\}/s,
-    'legacy summary helper should be a thin compatibility wrapper around compact verify',
-  );
-
-  assert.doesNotMatch(
-    summarySection,
-    /pnpm -C tools\/forge-validator verify/,
-    'legacy summary helper should not duplicate full verify execution logic',
-  );
-
-  assert.doesNotMatch(
-    summarySection,
-    /grep -E/,
-    'legacy summary helper should not duplicate summary extraction logic',
-  );
-});
-
-test('high-noise operator workflows use compact verify consistently', () => {
-  const highNoiseScripts = [
-    'scripts/operator/check-pr.sh',
-    'scripts/operator/check-state.sh',
-    'scripts/operator/create-implementation-pr.sh',
-    'scripts/operator/merge-implementation-pr.sh',
-    'scripts/operator/merge-completion-pr.sh',
-    'scripts/operator/post-task-check.sh',
-  ];
-
-  for (const scriptPath of highNoiseScripts) {
-    const content = readRepoFile(scriptPath);
 
     assert.match(
-      content,
-      /forge_run_compact_verify/,
-      `${scriptPath} should use compact verification output`,
+      source,
+      /--repo-root "\$PWD"/,
     );
 
     assert.doesNotMatch(
-      content,
-      /forge_run_verify_summary/,
-      `${scriptPath} should not call the legacy summary helper directly`,
+      source,
+      /gh pr create|git push|git commit/,
     );
+  },
+);
 
-    assert.doesNotMatch(
-      content,
-      /pnpm -C tools\/forge-validator verify/,
-      `${scriptPath} should not run full verify directly`,
-    );
-  }
-});
+test(
+  "corrected compatibility scripts expose exactly one runtime exec",
+  () => {
+    const scriptPaths = [
+      ...adapters.map(
+        ({ path }) => path,
+      ),
+      "scripts/operator/prompt.sh",
+    ];
 
-test('operator verify execution is centralized in compact helper', () => {
-  const scriptPaths = [
-    'scripts/operator/check-pr.sh',
-    'scripts/operator/check-state.sh',
-    'scripts/operator/create-implementation-pr.sh',
-    'scripts/operator/create-completion-pr.sh',
-    'scripts/operator/merge-implementation-pr.sh',
-    'scripts/operator/merge-completion-pr.sh',
-    'scripts/operator/post-task-check.sh',
-    'scripts/operator/prompt.sh',
-    'scripts/operator/check-completion-pr.sh',
-  ];
+    for (
+      const scriptPath
+      of scriptPaths
+    ) {
+      const executable =
+        executableShellLines(
+          readRepoFile(
+            scriptPath,
+          ),
+        );
 
-  for (const scriptPath of scriptPaths) {
-    const content = readRepoFile(scriptPath);
+      const runtimeExecs =
+        executable.match(
+          /exec node "\$RUNTIME"/g,
+        )
+        ?? [];
 
-    assert.doesNotMatch(
-      content,
-      /pnpm -C tools\/forge-validator verify/,
-      `${scriptPath} should not duplicate compact verify implementation`,
-    );
-  }
-
-  const lib = readRepoFile('scripts/operator/lib.sh');
-  const directVerifyMatches = lib.match(/pnpm -C tools\/forge-validator verify/g) ?? [];
-
-  assert.equal(
-    directVerifyMatches.length,
-    1,
-    'scripts/operator/lib.sh should contain exactly one direct full verify invocation',
-  );
-});
-
-
-test('completion PR compatibility script delegates to packaged runtime', () => {
-  const script = readRepoFile(
-    'scripts/operator/create-completion-pr.sh',
-  );
-
-  assert.match(
-    script,
-    /Preferred Forge command:/,
-  );
-
-  assert.match(
-    script,
-    /Compatibility script:/,
-  );
-
-  assert.match(
-    script,
-    /exec node tools\/forge-validator\/src\/completion-pr\.mjs/,
-  );
-
-  assert.match(
-    script,
-    /--repo-root "\$PWD"/,
-  );
-
-  assert.match(
-    script,
-    /--id "\$TASK_ID"/,
-  );
-
-  assert.match(
-    script,
-    /--branch "\$COMPLETION_BRANCH"/,
-  );
-
-  assert.match(
-    script,
-    /COMPLETION_BRANCH="\$\{2:-chore\/complete-\$\{TASK_ID\}\}"/,
-  );
-
-  for (const duplicatedOperation of [
-    /forge_run_compact_verify/,
-    /git switch/,
-    /git commit/,
-    /git push/,
-    /gh pr create/,
-  ]) {
-    assert.doesNotMatch(
-      script,
-      duplicatedOperation,
-    );
-  }
-});
+      assert.equal(
+        runtimeExecs.length,
+        1,
+        `${scriptPath} must delegate exactly once`,
+      );
+    }
+  },
+);

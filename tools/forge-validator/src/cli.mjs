@@ -354,7 +354,7 @@ export function resolveCommand(rawArgs) {
     }
 
     return {
-      kind: "node-script",
+      kind: "repository-node-script",
       script: "prompt.mjs",
       args: promptArgs,
     };

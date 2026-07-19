@@ -357,14 +357,73 @@ export function buildPrompt({
 }
 
 function renderPromptError(error) {
+  const originalMessage =
+    error?.message
+    ?? String(error);
+
+  const compatibilityRules = [
+    {
+      pattern:
+        /^No active task was found in docs\/TASKS\.md\.$/,
+      prefix:
+        "No active task found.",
+    },
+    {
+      pattern:
+        /^docs\/TASKS\.md does not contain a ## Now section\.$/,
+      prefix:
+        "Could not parse active task.",
+    },
+    {
+      pattern:
+        /^Multiple active tasks were found:/,
+      prefix:
+        "Ambiguous active task board.",
+    },
+    {
+      pattern:
+        /^Invalid task id '.+'\. Expected TASK-XXXX\.$/,
+      prefix:
+        "Task ID must match TASK-0000 format.",
+    },
+    {
+      pattern:
+        /^Could not read \.forge\/tasks\/TASK-\d{4}\.yaml:/,
+      prefix:
+        "Task contract not found.",
+    },
+    {
+      pattern:
+        /^Could not read \.forge\/prompts\/[a-z-]+\.md:/,
+      prefix:
+        "Prompt template not found.",
+    },
+  ];
+
+  for (
+    const {
+      pattern,
+      prefix,
+    }
+    of compatibilityRules
+  ) {
+    if (pattern.test(originalMessage)) {
+      return [
+        "ERROR:",
+        prefix,
+        originalMessage,
+      ].join(" ");
+    }
+  }
+
   if (
     error instanceof PromptCommandError
     || error instanceof OperatorCommandError
   ) {
-    return `ERROR: ${error.message}`;
+    return `ERROR: ${originalMessage}`;
   }
 
-  return `ERROR: ${error?.message ?? String(error)}`;
+  return `ERROR: ${originalMessage}`;
 }
 
 export function runPromptCli(

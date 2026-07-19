@@ -1,7 +1,12 @@
+import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import {
-  spawnSync } from "node:child_process"; import { readFileSync,
-  writeFileSync } from "node:fs"; import path from "node:path"; import test from "node:test"; import { fileURLToPath } from "node:url";  import { renderHelp,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"; import { tmpdir } from "node:os";
+import path from "node:path"; import test from "node:test"; import { fileURLToPath } from "node:url";  import { renderHelp,
   resolveCommand,
   resolvePrOperatorCommand,
   runPrOperatorCommand,
@@ -12,11 +17,23 @@ const packageRoot = path.resolve(testDir, "..");
 const cliPath = path.join(packageRoot, "src", "cli.mjs");
 const repoRoot = path.resolve(packageRoot, "../..");
 
-function runCli(args) {
-  return spawnSync(process.execPath, [cliPath, ...args], {
-    cwd: packageRoot,
-    encoding: "utf8",
-  });
+function runCli(
+  args,
+  {
+    cwd = packageRoot,
+  } = {},
+) {
+  return spawnSync(
+    process.execPath,
+    [
+      cliPath,
+      ...args,
+    ],
+    {
+      cwd,
+      encoding: "utf8",
+    },
+  );
 }
 
 function gitStatus(cwd = repoRoot) {
@@ -31,38 +48,150 @@ function gitStatus(cwd = repoRoot) {
 }
 
 function withActiveTaskBoard(fn) {
-  const boardPath = path.join(repoRoot, "docs", "TASKS.md");
-  const original = readFileSync(boardPath, "utf8");
+  const fixtureRoot = mkdtempSync(
+    path.join(
+      tmpdir(),
+      "forge-cli-active-task-",
+    ),
+  );
 
-  const marker = "## Completed";
-  assert.ok(original.includes(marker), "docs/TASKS.md must include Completed section");
+  const taskId = "TASK-0033";
+  const taskTitle =
+    "Add Forge prompt CLI command";
 
-  const completed = original.slice(original.indexOf(marker));
+  mkdirSync(
+    path.join(
+      fixtureRoot,
+      ".forge",
+      "tasks",
+    ),
+    {
+      recursive: true,
+    },
+  );
 
-  const activeBoard = [
-    "# Tasks",
-    "",
-    "## Now",
-    "",
-    "- [ ] `TASK-0033` — Add Forge prompt CLI command (`ready_for_pr`).",
-    "",
-    "## Next",
-    "",
-    "- [ ] Prepare PR for `TASK-0033`.",
-    "",
-    "## Later",
-    "",
-    "- [ ] No later tasks.",
-    "",
-    completed,
-  ].join("\n");
+  mkdirSync(
+    path.join(
+      fixtureRoot,
+      ".forge",
+      "prompts",
+    ),
+    {
+      recursive: true,
+    },
+  );
 
-  writeFileSync(boardPath, activeBoard);
+  mkdirSync(
+    path.join(
+      fixtureRoot,
+      "docs",
+    ),
+    {
+      recursive: true,
+    },
+  );
+
+  writeFileSync(
+    path.join(
+      fixtureRoot,
+      ".forge",
+      "tasks",
+      `${taskId}.yaml`,
+    ),
+    [
+      "schema_version: 1",
+      "",
+      `id: ${taskId}`,
+      `title: "${taskTitle}"`,
+      "status: ready_for_pr",
+      "workflow: .forge/workflows/feature.yaml",
+      "",
+    ].join("\n"),
+  );
+
+  for (
+    const role
+    of [
+      "builder",
+      "implementation-pr",
+    ]
+  ) {
+    writeFileSync(
+      path.join(
+        fixtureRoot,
+        ".forge",
+        "prompts",
+        `${role}.md`,
+      ),
+      [
+        `Role: ${role}`,
+        "Task: {{TASK_ID}}",
+        "Title: {{TASK_TITLE}}",
+        "Repository: {{REPO_PATH}}",
+        "Branch: {{BRANCH_NAME}}",
+        "PR: {{PR_NUMBER}}",
+        "",
+      ].join("\n"),
+    );
+  }
+
+  writeFileSync(
+    path.join(
+      fixtureRoot,
+      "docs",
+      "TASKS.md",
+    ),
+    [
+      "# Tasks",
+      "",
+      "## Now",
+      "",
+      `- [ ] \`${taskId}\` — ${taskTitle} (\`ready_for_pr\`).`,
+      "",
+      "## Next",
+      "",
+      `- [ ] Prepare PR for \`${taskId}\`.`,
+      "",
+      "## Later",
+      "",
+      "- [ ] No later tasks.",
+      "",
+      "## Completed",
+      "",
+    ].join("\n"),
+  );
+
+  const init = spawnSync(
+    "git",
+    [
+      "init",
+      "-b",
+      "task/TASK-0033-active-prompt",
+    ],
+    {
+      cwd: fixtureRoot,
+      encoding: "utf8",
+    },
+  );
+
+  assert.equal(
+    init.status,
+    0,
+    init.stderr,
+  );
 
   try {
-    return fn();
+    return fn(
+      fixtureRoot,
+    );
   } finally {
-    writeFileSync(boardPath, original);
+    rmSync(
+      fixtureRoot,
+      {
+        recursive: true,
+        force: true,
+      },
+    );
   }
 }
 
@@ -201,7 +330,7 @@ test("forge status dispatches successfully", () => {
 
 test("resolveCommand maps prompt to the existing prompt generator", () => {
   assert.deepEqual(resolveCommand(["prompt", "builder", "TASK-0032"]), {
-    kind: "node-script",
+    kind: "repository-node-script",
     script: "prompt.mjs",
     args: ["builder", "TASK-0032"],
   });
@@ -209,7 +338,7 @@ test("resolveCommand maps prompt to the existing prompt generator", () => {
 
 test("resolveCommand maps prompt and strips the optional separator", () => {
   assert.deepEqual(resolveCommand(["prompt", "--", "reviewer", "TASK-0032"]), {
-    kind: "node-script",
+    kind: "repository-node-script",
     script: "prompt.mjs",
     args: ["reviewer", "TASK-0032"],
   });
@@ -217,7 +346,7 @@ test("resolveCommand maps prompt and strips the optional separator", () => {
 
 test("resolveCommand maps prompt help alias", () => {
   assert.deepEqual(resolveCommand(["prompt", "help"]), {
-    kind: "node-script",
+    kind: "repository-node-script",
     script: "prompt.mjs",
     args: ["--help"],
   });
@@ -225,7 +354,7 @@ test("resolveCommand maps prompt help alias", () => {
 
 test("resolveCommand keeps prompt PR shorthand arguments", () => {
   assert.deepEqual(resolveCommand(["prompt", "implementation-pr", "68"]), {
-    kind: "node-script",
+    kind: "repository-node-script",
     script: "prompt.mjs",
     args: ["implementation-pr", "68"],
   });
@@ -280,31 +409,147 @@ test("forge prompt reports delegated failures", () => {
 });
 
 
-test("forge prompt resolves active task shorthand without mutating the working tree", () => {
-  withActiveTaskBoard(() => {
-    const before = gitStatus();
+test(
+  "forge prompt resolves active task shorthand without mutating the working tree",
+  () => {
+    withActiveTaskBoard(
+      (fixtureRoot) => {
+        const before =
+          gitStatus(
+            fixtureRoot,
+          );
 
-    const result = runCli(["prompt", "builder"]);
+        const result =
+          runCli(
+            [
+              "prompt",
+              "builder",
+            ],
+            {
+              cwd:
+                fixtureRoot,
+            },
+          );
 
-    const after = gitStatus();
+        const after =
+          gitStatus(
+            fixtureRoot,
+          );
 
-    assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, /TASK-0033/);
-    assert.equal(result.stderr, "");
-    assert.equal(after, before, "forge prompt active-task shorthand must not modify repository state");
-  });
-});
+        assert.equal(
+          result.status,
+          0,
+          result.stderr,
+        );
 
-test("forge prompt forwards active-task PR shorthand arguments", () => {
-  withActiveTaskBoard(() => {
-    const result = runCli(["prompt", "implementation-pr", "68"]);
+        assert.match(
+          result.stdout,
+          /TASK-0033/,
+        );
 
-    assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, /TASK-0033/);
-    assert.match(result.stdout, /68/);
-    assert.equal(result.stderr, "");
-  });
-});
+        assert.match(
+          result.stdout,
+          new RegExp(
+            fixtureRoot.replace(
+              /[.*+?^${}()|[\]\\]/g,
+              "\\$&",
+            ),
+          ),
+        );
+
+        assert.doesNotMatch(
+          result.stdout,
+          /TASK-0062/,
+        );
+
+        assert.equal(
+          result.stderr,
+          "",
+        );
+
+        assert.equal(
+          after,
+          before,
+          "forge prompt must not modify isolated fixture state",
+        );
+      },
+    );
+  },
+);
+
+test(
+  "forge prompt forwards active-task PR shorthand arguments",
+  () => {
+    withActiveTaskBoard(
+      (fixtureRoot) => {
+        const before =
+          gitStatus(
+            fixtureRoot,
+          );
+
+        const result =
+          runCli(
+            [
+              "prompt",
+              "implementation-pr",
+              "68",
+            ],
+            {
+              cwd:
+                fixtureRoot,
+            },
+          );
+
+        const after =
+          gitStatus(
+            fixtureRoot,
+          );
+
+        assert.equal(
+          result.status,
+          0,
+          result.stderr,
+        );
+
+        assert.match(
+          result.stdout,
+          /TASK-0033/,
+        );
+
+        assert.match(
+          result.stdout,
+          /68/,
+        );
+
+        assert.match(
+          result.stdout,
+          new RegExp(
+            fixtureRoot.replace(
+              /[.*+?^${}()|[\]\\]/g,
+              "\\$&",
+            ),
+          ),
+        );
+
+        assert.doesNotMatch(
+          result.stdout,
+          /TASK-0062/,
+        );
+
+        assert.equal(
+          result.stderr,
+          "",
+        );
+
+        assert.equal(
+          after,
+          before,
+          "PR shorthand must not modify isolated fixture state",
+        );
+      },
+    );
+  },
+);
 
 test("renderHelp includes forge next", () => {
   const help = renderHelp();

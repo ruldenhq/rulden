@@ -249,3 +249,71 @@ forge_run_compact_verify() {
 
     return "$verify_exit"
 }
+
+# Resolve a packaged Forge runtime module for source-checkout compatibility
+# adapters. The consumer repository remains the current working directory;
+# this function only locates executable package code.
+forge_runtime_module() {
+  local caller_script="$1"
+  local module_name="$2"
+
+  local caller_dir
+  local source_root
+  local candidate
+  local package_dir
+
+  caller_dir="$(
+    cd "$(dirname "$caller_script")" &&
+      pwd
+  )"
+
+  source_root="$(
+    cd "${caller_dir}/../.." &&
+      pwd
+  )"
+
+  candidate="${source_root}/tools/forge-validator/src/${module_name}"
+
+  if [ -f "$candidate" ]; then
+    printf '%s\n' "$candidate"
+    return 0
+  fi
+
+  if [ -n "${FORGE_RUNTIME_ROOT:-}" ]; then
+    candidate="${FORGE_RUNTIME_ROOT}/${module_name}"
+
+    if [ -f "$candidate" ]; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  fi
+
+  if [ -n "${npm_package_json:-}" ]; then
+    package_dir="$(dirname "$npm_package_json")"
+
+    for candidate in \
+      "${package_dir}/src/${module_name}" \
+      "${package_dir}/tools/forge-validator/src/${module_name}"
+    do
+      if [ -f "$candidate" ]; then
+        printf '%s\n' "$candidate"
+        return 0
+      fi
+    done
+  fi
+
+  if [ -n "${INIT_CWD:-}" ]; then
+    for candidate in \
+      "${INIT_CWD}/src/${module_name}" \
+      "${INIT_CWD}/tools/forge-validator/src/${module_name}"
+    do
+      if [ -f "$candidate" ]; then
+        printf '%s\n' "$candidate"
+        return 0
+      fi
+    done
+  fi
+
+  forge_die \
+    "Packaged Forge runtime module not found: ${module_name}"
+}
