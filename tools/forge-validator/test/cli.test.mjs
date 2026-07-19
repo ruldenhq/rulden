@@ -201,28 +201,32 @@ test("forge status dispatches successfully", () => {
 
 test("resolveCommand maps prompt to the existing prompt generator", () => {
   assert.deepEqual(resolveCommand(["prompt", "builder", "TASK-0032"]), {
-    kind: "prompt-script",
+    kind: "node-script",
+    script: "prompt.mjs",
     args: ["builder", "TASK-0032"],
   });
 });
 
 test("resolveCommand maps prompt and strips the optional separator", () => {
   assert.deepEqual(resolveCommand(["prompt", "--", "reviewer", "TASK-0032"]), {
-    kind: "prompt-script",
+    kind: "node-script",
+    script: "prompt.mjs",
     args: ["reviewer", "TASK-0032"],
   });
 });
 
 test("resolveCommand maps prompt help alias", () => {
   assert.deepEqual(resolveCommand(["prompt", "help"]), {
-    kind: "prompt-script",
+    kind: "node-script",
+    script: "prompt.mjs",
     args: ["--help"],
   });
 });
 
 test("resolveCommand keeps prompt PR shorthand arguments", () => {
   assert.deepEqual(resolveCommand(["prompt", "implementation-pr", "68"]), {
-    kind: "prompt-script",
+    kind: "node-script",
+    script: "prompt.mjs",
     args: ["implementation-pr", "68"],
   });
 });
@@ -361,7 +365,7 @@ test("renderHelp includes Forge PR operator commands", () => {
   assert.match(help, /forge pr merge-completion -- --pr 124/);
 });
 
-test("resolvePrOperatorCommand maps create-implementation and forwards script arguments", () => {
+test("resolvePrOperatorCommand maps create-implementation to packaged Node", () => {
   const resolved = resolvePrOperatorCommand([
     "pr",
     "create-implementation",
@@ -372,15 +376,33 @@ test("resolvePrOperatorCommand maps create-implementation and forwards script ar
     "TASK-0045: Implementation",
   ]);
 
-  assert.equal(resolved.command, "bash");
-  assert.match(resolved.args[0], /scripts\/operator\/create-implementation-pr\.sh$/);
-  assert.deepEqual(resolved.args.slice(1), [
-    "TASK-0045",
-    "TASK-0045: Implementation",
-  ]);
+  assert.equal(
+    resolved.command,
+    process.execPath,
+  );
+
+  assert.match(
+    resolved.args[0],
+    /src\/implementation-pr\.mjs$/,
+  );
+
+  assert.deepEqual(
+    resolved.args.slice(1),
+    [
+      "--id",
+      "TASK-0045",
+      "--title",
+      "TASK-0045: Implementation",
+    ],
+  );
+
+  assert.doesNotMatch(
+    resolved.args.join(" "),
+    /scripts\/operator/,
+  );
 });
 
-test("resolvePrOperatorCommand maps merge-implementation and forwards script arguments", () => {
+test("resolvePrOperatorCommand maps merge-implementation to packaged Node", () => {
   const resolved = resolvePrOperatorCommand([
     "pr",
     "merge-implementation",
@@ -393,13 +415,34 @@ test("resolvePrOperatorCommand maps merge-implementation and forwards script arg
     "task/TASK-0045-pr-operator-commands",
   ]);
 
-  assert.equal(resolved.command, "bash");
-  assert.match(resolved.args[0], /scripts\/operator\/merge-implementation-pr\.sh$/);
-  assert.deepEqual(resolved.args.slice(1), [
-    "94",
-    "TASK-0045",
-    "task/TASK-0045-pr-operator-commands",
-  ]);
+  assert.equal(
+    resolved.command,
+    process.execPath,
+  );
+
+  assert.match(
+    resolved.args[0],
+    /src\/merge-pr\.mjs$/,
+  );
+
+  assert.deepEqual(
+    resolved.args.slice(1),
+    [
+      "--kind",
+      "implementation",
+      "--pr",
+      "94",
+      "--id",
+      "TASK-0045",
+      "--branch",
+      "task/TASK-0045-pr-operator-commands",
+    ],
+  );
+
+  assert.doesNotMatch(
+    resolved.args.join(" "),
+    /scripts\/operator/,
+  );
 });
 
 test("resolveCommand maps create-completion to the packaged runtime", () => {
@@ -436,7 +479,7 @@ test("forge pr create-completion help uses the packaged runtime", () => {
   assert.match(result.stdout, /Forge Completion PR/);
 });
 
-test("resolvePrOperatorCommand maps merge-completion and forwards script arguments", () => {
+test("resolvePrOperatorCommand maps merge-completion to packaged Node", () => {
   const resolved = resolvePrOperatorCommand([
     "pr",
     "merge-completion",
@@ -449,13 +492,92 @@ test("resolvePrOperatorCommand maps merge-completion and forwards script argumen
     "chore/complete-TASK-0045",
   ]);
 
-  assert.equal(resolved.command, "bash");
-  assert.match(resolved.args[0], /scripts\/operator\/merge-completion-pr\.sh$/);
-  assert.deepEqual(resolved.args.slice(1), [
-    "95",
-    "TASK-0045",
-    "chore/complete-TASK-0045",
-  ]);
+  assert.equal(
+    resolved.command,
+    process.execPath,
+  );
+
+  assert.match(
+    resolved.args[0],
+    /src\/merge-pr\.mjs$/,
+  );
+
+  assert.deepEqual(
+    resolved.args.slice(1),
+    [
+      "--kind",
+      "completion",
+      "--pr",
+      "95",
+      "--id",
+      "TASK-0045",
+      "--branch",
+      "chore/complete-TASK-0045",
+    ],
+  );
+
+  assert.doesNotMatch(
+    resolved.args.join(" "),
+    /scripts\/operator/,
+  );
+});
+
+test("corrected PR route help executes packaged modules", () => {
+  const cases = [
+    {
+      args: [
+        "pr",
+        "create-implementation",
+        "--help",
+      ],
+      expected:
+        /Forge Implementation PR/,
+    },
+    {
+      args: [
+        "pr",
+        "merge-implementation",
+        "--help",
+      ],
+      expected:
+        /Forge PR Merge/,
+    },
+    {
+      args: [
+        "pr",
+        "merge-completion",
+        "--help",
+      ],
+      expected:
+        /Forge PR Merge/,
+    },
+  ];
+
+  for (
+    const {
+      args,
+      expected,
+    }
+    of cases
+  ) {
+    const result = runCli(args);
+
+    assert.equal(
+      result.status,
+      0,
+      result.stderr,
+    );
+
+    assert.match(
+      result.stdout,
+      expected,
+    );
+
+    assert.doesNotMatch(
+      `${result.stdout}${result.stderr}`,
+      /scripts[\\/]operator/,
+    );
+  }
 });
 
 test("resolvePrOperatorCommand returns null for non-operator PR commands", () => {

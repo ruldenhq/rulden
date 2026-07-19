@@ -10,7 +10,6 @@ import { readPackageVersion } from "./version.mjs";
 const currentFile = fileURLToPath(import.meta.url);
 const srcDir = path.dirname(currentFile);
 const packageRoot = path.resolve(srcDir, "..");
-const repoRoot = path.resolve(packageRoot, "../..");
 
 const scriptByCommand = {
   next: "next.mjs",
@@ -41,11 +40,26 @@ function stripSeparator(args) {
 }
 
 
-const prOperatorScriptByCommand = {
-  "create-implementation": "create-implementation-pr.sh",
-  "merge-implementation": "merge-implementation-pr.sh",
-  "merge-completion": "merge-completion-pr.sh",
-};
+const prOperatorRuntimeByCommand = Object.freeze({
+  "create-implementation": {
+    script: "implementation-pr.mjs",
+    prefixArgs: [],
+  },
+  "merge-implementation": {
+    script: "merge-pr.mjs",
+    prefixArgs: [
+      "--kind",
+      "implementation",
+    ],
+  },
+  "merge-completion": {
+    script: "merge-pr.mjs",
+    prefixArgs: [
+      "--kind",
+      "completion",
+    ],
+  },
+});
 
 function stripOptionalPrOperatorSeparator(args) {
   return args[0] === "--" ? args.slice(1) : args;
@@ -87,64 +101,109 @@ function cliRepositoryRoot() {
   return path.resolve(packageRoot, "../..");
 }
 
-function buildPrOperatorScriptPath(scriptName) {
-  return path.join(cliRepositoryRoot(), "scripts/operator", scriptName);
-}
 
 export function resolvePrOperatorCommand(argv) {
-  const [group, command, ...rawArgs] = argv;
+  const [
+    group,
+    command,
+    ...rawArgs
+  ] = argv;
 
-  if (group !== "pr" || !prOperatorScriptByCommand[command]) {
+  const runtime =
+    prOperatorRuntimeByCommand[command];
+
+  if (
+    group !== "pr"
+    || !runtime
+  ) {
     return null;
   }
 
-  const args = stripOptionalPrOperatorSeparator(rawArgs);
-  const scriptPath = buildPrOperatorScriptPath(prOperatorScriptByCommand[command]);
+  const args =
+    stripOptionalPrOperatorSeparator(
+      rawArgs,
+    );
 
-  if (command === "create-implementation") {
-    rejectUnknownPrOperatorArgs(args, ["--id", "--title"]);
+  const helpOnly = (
+    args.length === 1
+    && [
+      "--help",
+      "-h",
+    ].includes(args[0])
+  );
 
+  if (helpOnly) {
     return {
-      command: "bash",
+      command: process.execPath,
       args: [
-        scriptPath,
-        readRequiredFlag(args, "--id"),
-        readRequiredFlag(args, "--title"),
+        path.join(
+          srcDir,
+          runtime.script,
+        ),
+        args[0],
       ],
     };
   }
 
-  if (command === "merge-implementation") {
-    rejectUnknownPrOperatorArgs(args, ["--pr", "--id", "--branch"]);
-
-    return {
-      command: "bash",
-      args: [
-        scriptPath,
-        readRequiredFlag(args, "--pr"),
-        readRequiredFlag(args, "--id"),
-        readRequiredFlag(args, "--branch"),
+  if (
+    command
+    === "create-implementation"
+  ) {
+    rejectUnknownPrOperatorArgs(
+      args,
+      [
+        "--id",
+        "--title",
       ],
-    };
+    );
+
+    readRequiredFlag(
+      args,
+      "--id",
+    );
+
+    readRequiredFlag(
+      args,
+      "--title",
+    );
+  } else {
+    rejectUnknownPrOperatorArgs(
+      args,
+      [
+        "--pr",
+        "--id",
+        "--branch",
+      ],
+    );
+
+    readRequiredFlag(
+      args,
+      "--pr",
+    );
+
+    readRequiredFlag(
+      args,
+      "--id",
+    );
+
+    readRequiredFlag(
+      args,
+      "--branch",
+    );
   }
 
-  if (command === "merge-completion") {
-    rejectUnknownPrOperatorArgs(args, ["--pr", "--id", "--branch"]);
-
-    return {
-      command: "bash",
-      args: [
-        scriptPath,
-        readRequiredFlag(args, "--pr"),
-        readRequiredFlag(args, "--id"),
-        readRequiredFlag(args, "--branch"),
-      ],
-    };
-  }
-
-  return null;
+  return {
+    command: process.execPath,
+    args: [
+      path.join(
+        srcDir,
+        runtime.script,
+      ),
+      ...runtime.prefixArgs,
+      ...args,
+    ],
+  };
 }
-
 export function runPrOperatorCommand(resolved) {
   const result = spawnSync(resolved.command, resolved.args, {
     cwd: cliRepositoryRoot(),
@@ -295,7 +354,8 @@ export function resolveCommand(rawArgs) {
     }
 
     return {
-      kind: "prompt-script",
+      kind: "node-script",
+      script: "prompt.mjs",
       args: promptArgs,
     };
   }
@@ -406,13 +466,6 @@ export async function runResolvedCommand(resolved) {
     return spawnCommand(process.execPath, [scriptPath, ...resolved.args]);
   }
 
-  if (resolved.kind === "prompt-script") {
-    const scriptPath = path.join(repoRoot, "scripts", "operator", "prompt.sh");
-
-    return spawnCommand("bash", [scriptPath, ...resolved.args], {
-      cwd: repoRoot,
-    });
-  }
 
   if (resolved.kind === "package-script") {
     return spawnCommand(resolved.command, resolved.args);
