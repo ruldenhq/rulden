@@ -22,11 +22,11 @@ const cliPath = path.join(
   'cli.mjs',
 );
 
-test('package metadata defines the 0.6.0 candidate contract', () => {
+test('package metadata defines the 0.6.1 candidate contract', () => {
   const metadata = readPackageMetadata();
 
   assert.equal(metadata.name, '@local/forge-validator');
-  assert.equal(metadata.version, '0.6.0');
+  assert.equal(metadata.version, '0.6.1');
   assert.equal(metadata.private, true);
   assert.equal(metadata.engines.node, '>=24');
   assert.deepEqual(metadata.files, [
@@ -41,7 +41,7 @@ test('package metadata defines the 0.6.0 candidate contract', () => {
 
 test('readPackageVersion returns the authoritative package version', () => {
   assert.equal(packageJsonPath.endsWith('package.json'), true);
-  assert.equal(readPackageVersion(), '0.6.0');
+  assert.equal(readPackageVersion(), '0.6.1');
 });
 
 test('readPackageVersion rejects invalid package metadata versions', async () => {
@@ -81,7 +81,7 @@ test('forge --version and -v print only the package version', () => {
     );
 
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.stdout, '0.6.0\n');
+    assert.equal(result.stdout, '0.6.1\n');
     assert.equal(result.stderr, '');
   }
 });

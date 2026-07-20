@@ -979,7 +979,7 @@ test("forge version flags exit successfully", () => {
     const result = runCli([flag]);
 
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.stdout, "0.6.0\n");
+    assert.equal(result.stdout, "0.6.1\n");
     assert.equal(result.stderr, "");
   }
 });

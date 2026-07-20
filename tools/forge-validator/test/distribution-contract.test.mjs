@@ -54,12 +54,12 @@ test(
 
       assert.equal(
         path.basename(fixture.npmPack.tarball),
-        'local-forge-validator-0.6.0.tgz',
+        'local-forge-validator-0.6.1.tgz',
       );
 
       assert.equal(
         path.basename(fixture.pnpmPack.tarball),
-        'local-forge-validator-0.6.0.tgz',
+        'local-forge-validator-0.6.1.tgz',
       );
 
       const npmInventory = listTarballEntries(
@@ -109,7 +109,7 @@ test(
 
       assert.equal(
         consumer.installedMetadata.version,
-        '0.6.0',
+        '0.6.1',
       );
 
       assert.equal(
@@ -186,7 +186,7 @@ test(
 
       assert.equal(
         version.stdout,
-        '0.6.0\n',
+        '0.6.1\n',
       );
 
       assert.equal(
