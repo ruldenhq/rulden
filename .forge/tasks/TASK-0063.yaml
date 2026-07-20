@@ -47,6 +47,11 @@ in_scope:
   - "Prepare and merge a separate completion PR only after separate explicit confirmation."
   - "Run final task check, canonical verification, synchronized-main audit, and final main CI."
 
+  - Fix installed `forge status`, `forge next`, and `forge pr status` repository-root propagation so the caller repository is used instead of node_modules.
+  - Preserve the caller repository working directory for installed implementation and merge PR operator execution.
+  - Add source and independently installed tarball regressions for DF-C007 without real GitHub mutation.
+  - Record DF-C007 implementation evidence while keeping the finding release-gated until v0.6.1 is published and independently verified.
+
 out_of_scope:
   - "Adding new Forge commands, aliases, GUI, TUI, dashboard, or convenience features."
   - "Publishing @local/forge-validator to a public or private npm registry."
@@ -62,6 +67,8 @@ out_of_scope:
   - "Using force push, reset, destructive cleanup, history rewriting, or published-history rebase."
   - "Starting ForgePilot release-consumer adoption before v0.6.1 publication and downloaded-asset verification are complete."
   - "Mixing ForgePilot product work into this release task."
+
+  - Redesigning repository-root semantics for commands not implicated by DF-C007.
 
 allowed_files:
   - .forge/tasks/TASK-0063.yaml
@@ -80,6 +87,8 @@ allowed_files:
   - docs/DOGFOODING_BACKLOG.md
   - docs/releases/v0.6.1.md
 
+  - tools/forge-validator/src/cli.mjs
+
 protected_files:
   - .github/workflows/forge-contracts.yml
   - .forge/project.yaml
@@ -90,7 +99,6 @@ protected_files:
   - .forge/roles/reviewer.md
   - docs/releases/v0.6.0.md
   - tools/forge-validator/pnpm-lock.yaml
-  - tools/forge-validator/src
   - scripts/operator
   - completed TASK-0001..TASK-0062 contracts and artifacts
 
@@ -143,6 +151,13 @@ acceptance_criteria:
     description: "Final task check, canonical verification, synchronized-main audit, and final main CI all pass."
   - id: AC-24
     description: "The immutable v0.6.0 release remains unchanged and the published v0.6.1 release is not replaced after publication."
+
+  - id: AC-25
+    description: "Installed plain status, next, and PR status commands operate on the caller repository rather than node_modules."
+  - id: AC-26
+    description: "Installed implementation and merge PR operator runtimes preserve the caller repository working directory."
+  - id: AC-27
+    description: "DF-C007 regressions pass without real GitHub mutation and the finding remains unreleased until independently verified publication."
 
 required_checks:
   - verify

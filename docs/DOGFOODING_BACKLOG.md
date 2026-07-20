@@ -184,6 +184,23 @@ Each entry must retain its stable identifier. Resolution commit and containing r
 - Resolution commits: `2d54f3cea38f6620b065d2d7b5b5f4e6b62c5784`, `7687ac44a743235562adb8b66c0e3940c36c300a`, `3b62c33a9af22ca232a052f7e83fe868a6c2044f`, `11e2de6bdb189e444fca4eb7948bb5cbbaf194c0`, `7a1aa6f2cf570b6b72200cb0ae75382edf3f2a47`, `bf2b47328bcbc7f793241a3bb9417a6bde8c6872`, `5cad4b6d9f1ae231d3afe813f7396e87d3eae6c5`, `62e6ebc74cb505f3f122403ebebc701d259b5b35`, and `99f885a94ba88f6d04ed326307b52b4f2ba92ace`.
 - Containing release: pending
 
+
+## DF-C007 — Installed repository-aware commands resolve the consumer repository under node_modules
+
+- Classification: confirmed installed-distribution repository-root defect
+- Severity: high
+- Confirmation: deterministically reproduced during TASK-0063 Builder clean-consumer verification on 2026-07-20
+- Source: Project Forge TASK-0063 Builder package verification
+- Observed behavior: an independently installed `forge status` process starts in the consumer repository but resolves `docs/TASKS.md` beneath the consumer `node_modules` directory and exits with ENOENT. The same package-relative dispatch model affects `forge next`, `forge pr status`, and the working directory used by direct implementation and merge PR operator runtimes.
+- Reproduction: install the v0.6.1 candidate tarball as a project-local dependency in an isolated Forge consumer, initialize Git in that consumer, and run plain `forge status`.
+- Impact: installed consumers cannot reliably use lifecycle inspection and affected PR routes independently of the Project Forge source checkout. This blocks v0.6.1 publication.
+- Consumer workaround: use the Project Forge source checkout or pass an explicit repository root where a command supports it. This is not acceptable for the advertised plain installed CLI workflow.
+- Upstream status: confirmed_pending_fix
+- Target task: TASK-0063
+- Regression evidence: pending scoped implementation and clean installed-consumer rerun.
+- Resolution commits: pending.
+- Containing release: pending
+
 ---
 
 ## Investigated Non-Finding
