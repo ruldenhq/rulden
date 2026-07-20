@@ -425,6 +425,103 @@ test(
         'task/TASK-0001-installed-consumer',
       );
 
+      const installedLifecycleRoutes = [
+        {
+          label:
+            'installed lifecycle status',
+          args: [
+            'status',
+          ],
+          expected:
+            /Forge Lifecycle Status/,
+          requiresRepositoryLine: true,
+        },
+        {
+          label:
+            'installed lifecycle next',
+          args: [
+            'next',
+          ],
+          expected:
+            /Forge Next/,
+          requiresRepositoryLine: false,
+        },
+        {
+          label:
+            'installed PR status',
+          args: [
+            'pr',
+            'status',
+          ],
+          expected:
+            /Forge PR Status/,
+          requiresRepositoryLine: false,
+        },
+      ];
+
+      for (
+        const route
+        of installedLifecycleRoutes
+      ) {
+        const result =
+          requireSuccessfulCommand(
+            route.label,
+            runInstalledForge(
+              consumer,
+              route.args,
+            ),
+          );
+
+        assert.match(
+          result.stdout,
+          route.expected,
+        );
+
+        assert.match(
+          result.stdout,
+          /task\/TASK-0001-installed-consumer/,
+        );
+
+        if (
+          route.requiresRepositoryLine
+        ) {
+          assert.equal(
+            result.stdout.includes(
+              `Repository: ${consumer.consumerRoot}`,
+            ),
+            true,
+          );
+        }
+
+        assert.equal(
+          result.stdout.includes(
+            consumer.installedPackageRoot,
+          ),
+          false,
+        );
+
+        assert.equal(
+          result.stderr.includes(
+            consumer.installedPackageRoot,
+          ),
+          false,
+        );
+
+        assert.equal(
+          result.stdout.includes(
+            sourceRepositoryRoot,
+          ),
+          false,
+        );
+
+        assert.equal(
+          result.stderr.includes(
+            sourceRepositoryRoot,
+          ),
+          false,
+        );
+      }
+
       const installedPrompt =
         requireSuccessfulCommand(
           'installed consumer prompt rendering',

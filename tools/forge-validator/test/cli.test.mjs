@@ -224,17 +224,17 @@ test("unknown command exits non-zero", () => {
 });
 
 
-test("resolveCommand maps pr status to the Forge PR status script", () => {
+test("resolveCommand maps pr status to the caller-repository script", () => {
   assert.deepEqual(resolveCommand(["pr", "status"]), {
-    kind: "node-script",
+    kind: "repository-root-node-script",
     script: "pr-status.mjs",
     args: [],
   });
 });
 
-test("resolveCommand maps pr alias to the Forge PR status script", () => {
+test("resolveCommand maps pr alias to the caller-repository script", () => {
   assert.deepEqual(resolveCommand(["pr"]), {
-    kind: "node-script",
+    kind: "repository-root-node-script",
     script: "pr-status.mjs",
     args: [],
   });
@@ -264,9 +264,9 @@ test("forge release status help dispatches successfully", () => {
   assert.equal(result.stderr, "");
 });
 
-test("resolveCommand maps status to the existing status script", () => {
+test("resolveCommand maps status to the caller-repository script", () => {
   assert.deepEqual(resolveCommand(["status"]), {
-    kind: "node-script",
+    kind: "repository-root-node-script",
     script: "status.mjs",
     args: [],
   });
@@ -320,11 +320,26 @@ test("resolveCommand maps artifact new", () => {
   });
 });
 
-test("forge status dispatches successfully", () => {
+test("forge status dispatches against the caller Git repository", () => {
   const result = runCli(["status"]);
 
-  assert.equal(result.status, 0);
-  assert.match(result.stdout, /Forge Lifecycle Status/);
+  assert.equal(
+    result.status,
+    0,
+    result.stderr,
+  );
+
+  assert.match(
+    result.stdout,
+    /Forge Lifecycle Status/,
+  );
+
+  assert.equal(
+    result.stdout.includes(
+      `Repository: ${repoRoot}`,
+    ),
+    true,
+  );
 });
 
 
@@ -557,9 +572,9 @@ test("renderHelp includes forge next", () => {
   assert.match(help, /forge next/);
 });
 
-test("resolveCommand maps next to the Forge next script", () => {
+test("resolveCommand maps next to the caller-repository script", () => {
   assert.deepEqual(resolveCommand(["next"]), {
-    kind: "node-script",
+    kind: "repository-root-node-script",
     script: "next.mjs",
     args: [],
   });
@@ -869,13 +884,54 @@ test("packaged create-completion rejects unknown flags", () => {
   );
 });
 
-test("runPrOperatorCommand executes a safe local command", () => {
-  const exitCode = runPrOperatorCommand({
-    command: process.execPath,
-    args: ["-e", "process.exit(0)"],
-  });
+test("runPrOperatorCommand preserves the caller working directory", () => {
+  let observed = null;
+
+  const exitCode = runPrOperatorCommand(
+    {
+      command: process.execPath,
+      args: [
+        "-e",
+        "process.exit(0)",
+      ],
+    },
+    {
+      spawnSync(
+        command,
+        args,
+        options,
+      ) {
+        observed = {
+          command,
+          args,
+          options,
+        };
+
+        return {
+          status: 0,
+        };
+      },
+    },
+  );
 
   assert.equal(exitCode, 0);
+  assert.equal(
+    observed.command,
+    process.execPath,
+  );
+
+  assert.deepEqual(
+    observed.args,
+    [
+      "-e",
+      "process.exit(0)",
+    ],
+  );
+
+  assert.equal(
+    observed.options.cwd,
+    process.cwd(),
+  );
 });
 
 test("renderHelp includes Forge run operator commands", () => {
