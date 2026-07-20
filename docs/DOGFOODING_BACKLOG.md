@@ -195,10 +195,10 @@ Each entry must retain its stable identifier. Resolution commit and containing r
 - Reproduction: install the v0.6.1 candidate tarball as a project-local dependency in an isolated Forge consumer, initialize Git in that consumer, and run plain `forge status`.
 - Impact: installed consumers cannot reliably use lifecycle inspection and affected PR routes independently of the Project Forge source checkout. This blocks v0.6.1 publication.
 - Consumer workaround: use the Project Forge source checkout or pass an explicit repository root where a command supports it. This is not acceptable for the advertised plain installed CLI workflow.
-- Upstream status: confirmed_pending_fix
+- Upstream status: implemented_unreleased
 - Target task: TASK-0063
-- Regression evidence: pending scoped implementation and clean installed-consumer rerun.
-- Resolution commits: pending.
+- Regression evidence: canonical verification passes 549/549; the independently installed candidate executes plain `forge status`, `forge next`, and `forge pr status` against its isolated consumer Git repository; PR operator cwd propagation is covered without real GitHub mutation.
+- Resolution commits: `269be569c3890d66b0dba5195f4ed6e51ce96fd7`.
 - Containing release: pending
 
 ---
