@@ -162,11 +162,11 @@ Each entry must retain its stable identifier. Resolution commit and containing r
 - Reproduction: prepare and commit the valid completion mutation on `chore/complete-TASK-XXXX`, leave the branch local-only, then run `forge pr create-completion -- --id TASK-XXXX --branch chore/complete-TASK-XXXX`.
 - Impact: a safe retry cannot continue from valid prepared state. The operator changes the checked-out branch before reporting the conflict and requires manual restoration, revalidation, push, and pull-request creation.
 - Consumer workaround: verify the existing branch base, exact HEAD, clean tree, completion-only inventory, lifecycle state, and canonical checks; then push the existing branch and create or reuse the completion pull request without creating another completion commit.
-- Upstream status: implemented_unreleased
+- Upstream status: released
 - Target task: TASK-0061
 - Regression evidence: deterministic node:test coverage now validates fresh, prepared-local, matching-remote, open-PR, merged-PR, dirty, divergent, ambiguous, invalid-topology, invalid-inventory, and fail-closed states. Discovery is read-only before classification failure; executor verification occurs before mutation; the packaged CLI route and thin compatibility adapter are covered; and an independently installed tarball successfully runs `forge pr create-completion --help`. Final Builder canonical verification passed 489/489 tests.
 - Resolution commits: `ccb2f60d207246d9ba649f6cad523b5b6654c0aa`, `8a9b25b5bcbfc86f235a717ba4555b19a21839ca`, `d0e265cc4834567163e9a1496ebe445525807e9c`, `c782e932fa4cf8c55ee234edad56a2bfc3183d82`, `765b7ec1af807c5a5f7a0a679daaf8421828b26a`, and `6c37766bae70f1315a5b123092a7860a898d6d57`.
-- Containing release: pending
+- Containing release: v0.6.1
 
 ## DF-C006 — Installed consumer operator routing resolves repository scripts under node_modules
 
@@ -178,11 +178,11 @@ Each entry must retain its stable identifier. Resolution commit and containing r
 - Reproduction: install the Forge tarball as a project-local dependency and invoke a shell-routed PR operator. The resolver targets a scripts/operator path beneath node_modules instead of a valid consumer repository or packaged runtime entrypoint.
 - Impact: the installed release consumer cannot execute the advertised full PR lifecycle independently of the Project Forge source checkout. This blocks real ForgePilot release-consumer dogfooding.
 - Consumer workaround: use the Project Forge source checkout or invoke suitable repository scripts manually. This workaround violates the intended source-checkout-independent consumer contract.
-- Upstream status: implemented_unreleased
+- Upstream status: released
 - Target task: TASK-0062
 - Regression evidence: deterministic node:test coverage validates shared repository-root and command primitives, packaged prompt rendering, implementation-PR creation, implementation and completion merge flows, strict argument parsing, fail-closed preflight behavior, safe recovery states, thin compatibility adapters, and caller-root preservation. An independently installed tarball executes help for `forge pr create-implementation`, `forge pr merge-implementation`, `forge pr merge-completion`, and `forge prompt`, and renders a real prompt from the isolated consumer repository without resolving `node_modules/scripts/operator`. Final Builder verification passed 545/545 tests with no real GitHub mutation.
 - Resolution commits: `2d54f3cea38f6620b065d2d7b5b5f4e6b62c5784`, `7687ac44a743235562adb8b66c0e3940c36c300a`, `3b62c33a9af22ca232a052f7e83fe868a6c2044f`, `11e2de6bdb189e444fca4eb7948bb5cbbaf194c0`, `7a1aa6f2cf570b6b72200cb0ae75382edf3f2a47`, `bf2b47328bcbc7f793241a3bb9417a6bde8c6872`, `5cad4b6d9f1ae231d3afe813f7396e87d3eae6c5`, `62e6ebc74cb505f3f122403ebebc701d259b5b35`, and `99f885a94ba88f6d04ed326307b52b4f2ba92ace`.
-- Containing release: pending
+- Containing release: v0.6.1
 
 
 ## DF-C007 — Installed repository-aware commands resolve the consumer repository under node_modules
@@ -195,11 +195,11 @@ Each entry must retain its stable identifier. Resolution commit and containing r
 - Reproduction: install the v0.6.1 candidate tarball as a project-local dependency in an isolated Forge consumer, initialize Git in that consumer, and run plain `forge status`.
 - Impact: installed consumers cannot reliably use lifecycle inspection and affected PR routes independently of the Project Forge source checkout. This blocks v0.6.1 publication.
 - Consumer workaround: use the Project Forge source checkout or pass an explicit repository root where a command supports it. This is not acceptable for the advertised plain installed CLI workflow.
-- Upstream status: implemented_unreleased
+- Upstream status: released
 - Target task: TASK-0063
 - Regression evidence: canonical verification passes 549/549; the independently installed candidate executes plain `forge status`, `forge next`, and `forge pr status` against its isolated consumer Git repository; PR operator cwd propagation is covered without real GitHub mutation.
 - Resolution commits: `269be569c3890d66b0dba5195f4ed6e51ce96fd7`.
-- Containing release: pending
+- Containing release: v0.6.1
 
 ---
 
