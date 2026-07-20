@@ -207,17 +207,17 @@ The supported consumer package is a verified versioned tarball installed as a pr
 
 With npm:
 
-    npm install --save-exact ./local-forge-validator-0.6.0.tgz
+    npm install --save-exact ./local-forge-validator-0.6.1.tgz
     npm exec -- forge --version
     npm exec -- forge --help
 
 With pnpm:
 
-    pnpm add --save-exact ./local-forge-validator-0.6.0.tgz
+    pnpm add --save-exact ./local-forge-validator-0.6.1.tgz
     pnpm exec forge --version
     pnpm exec forge --help
 
-Forge Validator 0.6.0 requires Node.js 24 or newer. Public npm publication and guaranteed global installation are not part of the contract.
+Forge Validator 0.6.1 requires Node.js 24 or newer. Public npm publication and guaranteed global installation are not part of the contract.
 
 ## Scaffold an artifact report
 
@@ -254,7 +254,7 @@ Validate an already edited artifact without writing:
 
     node tools/forge-validator/src/cli.mjs artifact finalize -- --id TASK-0015 --type build-report --attempt 1
 
-Forge Validator is not published to the public npm registry and global installation is not guaranteed. Released consumers install a verified tarball as a project-local dependency and invoke `forge` through npm or pnpm. Until TASK-0060 publishes and verifies v0.6.0, the documented tarball remains a release candidate rather than a downloadable release asset. The source repository documents the complete contract in `docs/DISTRIBUTION.md` and the prepared scope in `docs/releases/v0.6.0.md`.
+Forge Validator is not published to the public npm registry and global installation is not guaranteed. Released consumers install a verified tarball as a project-local dependency and invoke `forge` through npm or pnpm. Version 0.6.0 is published and independently verified. Version 0.6.1 remains a release candidate until TASK-0063 publishes and independently verifies the GitHub Release asset.
 
 ~~~
 

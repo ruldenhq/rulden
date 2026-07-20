@@ -54,12 +54,12 @@ test(
 
       assert.equal(
         path.basename(fixture.npmPack.tarball),
-        'local-forge-validator-0.6.0.tgz',
+        'local-forge-validator-0.6.1.tgz',
       );
 
       assert.equal(
         path.basename(fixture.pnpmPack.tarball),
-        'local-forge-validator-0.6.0.tgz',
+        'local-forge-validator-0.6.1.tgz',
       );
 
       const npmInventory = listTarballEntries(
@@ -109,7 +109,7 @@ test(
 
       assert.equal(
         consumer.installedMetadata.version,
-        '0.6.0',
+        '0.6.1',
       );
 
       assert.equal(
@@ -186,7 +186,7 @@ test(
 
       assert.equal(
         version.stdout,
-        '0.6.0\n',
+        '0.6.1\n',
       );
 
       assert.equal(
@@ -424,6 +424,103 @@ test(
         consumerGitBranch.stdout.trim(),
         'task/TASK-0001-installed-consumer',
       );
+
+      const installedLifecycleRoutes = [
+        {
+          label:
+            'installed lifecycle status',
+          args: [
+            'status',
+          ],
+          expected:
+            /Forge Lifecycle Status/,
+          requiresRepositoryLine: true,
+        },
+        {
+          label:
+            'installed lifecycle next',
+          args: [
+            'next',
+          ],
+          expected:
+            /Forge Next/,
+          requiresRepositoryLine: false,
+        },
+        {
+          label:
+            'installed PR status',
+          args: [
+            'pr',
+            'status',
+          ],
+          expected:
+            /Forge PR Status/,
+          requiresRepositoryLine: false,
+        },
+      ];
+
+      for (
+        const route
+        of installedLifecycleRoutes
+      ) {
+        const result =
+          requireSuccessfulCommand(
+            route.label,
+            runInstalledForge(
+              consumer,
+              route.args,
+            ),
+          );
+
+        assert.match(
+          result.stdout,
+          route.expected,
+        );
+
+        assert.match(
+          result.stdout,
+          /task\/TASK-0001-installed-consumer/,
+        );
+
+        if (
+          route.requiresRepositoryLine
+        ) {
+          assert.equal(
+            result.stdout.includes(
+              `Repository: ${consumer.consumerRoot}`,
+            ),
+            true,
+          );
+        }
+
+        assert.equal(
+          result.stdout.includes(
+            consumer.installedPackageRoot,
+          ),
+          false,
+        );
+
+        assert.equal(
+          result.stderr.includes(
+            consumer.installedPackageRoot,
+          ),
+          false,
+        );
+
+        assert.equal(
+          result.stdout.includes(
+            sourceRepositoryRoot,
+          ),
+          false,
+        );
+
+        assert.equal(
+          result.stderr.includes(
+            sourceRepositoryRoot,
+          ),
+          false,
+        );
+      }
 
       const installedPrompt =
         requireSuccessfulCommand(

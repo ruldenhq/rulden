@@ -1,0 +1,163 @@
+schema_version: 1
+
+id: TASK-0063
+title: "Release Forge v0.6.1"
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+
+goal: "Publish Forge Validator v0.6.1 as a backward-compatible patch release containing the TASK-0061 completion-recovery correction and TASK-0062 package-safe operator runtime, independently verify the downloaded GitHub Release asset, reconcile release evidence, and preserve the immutable v0.6.0 release."
+
+in_scope:
+  - "Perform a release-readiness audit from one exact synchronized reviewed main commit before any irreversible action."
+  - "Audit dogfooding finding resolution commits against the immutable v0.6.0 release commit using ancestry, regression, package-content, and published-asset evidence."
+  - "Correct stale current distribution wording that incorrectly describes the already published v0.6.0 release as unreleased."
+  - "Change the Forge Validator package and CLI version from 0.6.0 to 0.6.1."
+  - "Preserve the supported Node.js runtime requirement as >=24."
+  - "Update exact package-version expectations in relevant automated tests."
+  - "Prepare docs/releases/v0.6.1.md as patch-release notes."
+  - "Document DF-C005 completion-branch recovery."
+  - "Document DF-C006 package-safe installed-consumer operator routing."
+  - "Document detached GitHub Actions prompt recovery and supported GitHub PR discovery compatibility."
+  - "Document regression-suite growth and the absence of breaking changes."
+  - "Run canonical Forge verification with zero failures."
+  - "Produce independent candidate archives with npm pack and pnpm pack."
+  - "Require the exact tarball filename local-forge-validator-0.6.1.tgz."
+  - "Record candidate archive size, SHA-256, package metadata, and complete sorted inventory."
+  - "Prove npm and pnpm package inventories are equivalent."
+  - "Reject tests, fixtures, lifecycle evidence, dependencies, secrets, temporary files, links, source-checkout paths, and repository-specific absolute paths from the archive."
+  - "Install a locally built candidate tarball into a clean temporary consumer."
+  - "Verify the candidate without NODE_PATH, package links, global Forge, Project Forge in PATH, or access to the Project Forge checkout."
+  - "Verify installed version, help, validate, status, next, smoke, prompt help, create-implementation help, merge-implementation help, create-completion help, and merge-completion help."
+  - "Exercise installed-consumer package-safe route regressions without real GitHub mutation."
+  - "Prepare Planner, Builder, Tester, and Reviewer artifacts."
+  - "Deliver release preparation through an implementation PR and successful CI."
+  - "Merge the implementation PR only after separate explicit human confirmation."
+  - "After implementation merge, select the exact synchronized clean main release commit."
+  - "Run a separate release preflight proving that v0.6.1 local tag, remote tag, GitHub Release, and conflicting assets do not exist."
+  - "Require explicit human confirmation immediately before the irreversible release boundary."
+  - "Create one annotated v0.6.1 tag at the approved release commit and push it without force."
+  - "Create a published non-draft non-prerelease GitHub Release for the exact v0.6.1 tag."
+  - "Upload local-forge-validator-0.6.1.tgz and local-forge-validator-0.6.1.tgz.sha256."
+  - "Download both published assets into new clean storage rather than reusing local pre-publication files."
+  - "Verify the downloaded checksum, digest, inventory, metadata, names, sizes, and release target."
+  - "Install the downloaded GitHub asset into another completely clean consumer and rerun all supported installed CLI probes."
+  - "Change DF-C005 and DF-C006 to released with containing release v0.6.1 only after downloaded-asset verification succeeds."
+  - "Change older finding statuses only when exact ancestry and published-release evidence prove the containing release."
+  - "Record immutable post-release evidence in tracked documentation and task artifacts."
+  - "Prepare and merge a separate completion PR only after separate explicit confirmation."
+  - "Run final task check, canonical verification, synchronized-main audit, and final main CI."
+
+  - Fix installed `forge status`, `forge next`, and `forge pr status` repository-root propagation so the caller repository is used instead of node_modules.
+  - Preserve the caller repository working directory for installed implementation and merge PR operator execution.
+  - Add source and independently installed tarball regressions for DF-C007 without real GitHub mutation.
+  - Record DF-C007 implementation evidence while keeping the finding release-gated until v0.6.1 is published and independently verified.
+
+out_of_scope:
+  - "Adding new Forge commands, aliases, GUI, TUI, dashboard, or convenience features."
+  - "Publishing @local/forge-validator to a public or private npm registry."
+  - "Adding a guaranteed global installation flow."
+  - "Changing runtime source code unless a separately proven release-blocking defect requires an approved scope amendment."
+  - "Redesigning lifecycle schemas, operator architecture, GitHub Actions, or release orchestration."
+  - "Removing compatibility shell adapters."
+  - "Changing, moving, deleting, recreating, or replacing v0.6.0 tags, release metadata, notes, or assets."
+  - "Using a locally built archive as proof that a published GitHub asset is correct."
+  - "Marking findings released without exact implementation, regression, ancestry, and containing-release evidence."
+  - "Correcting unconfirmed candidates or unrelated defects."
+  - "Performing real GitHub mutation from automated tests."
+  - "Using force push, reset, destructive cleanup, history rewriting, or published-history rebase."
+  - "Starting ForgePilot release-consumer adoption before v0.6.1 publication and downloaded-asset verification are complete."
+  - "Mixing ForgePilot product work into this release task."
+
+  - Redesigning repository-root semantics for commands not implicated by DF-C007.
+
+allowed_files:
+  - .forge/tasks/TASK-0063.yaml
+  - docs/TASKS.md
+  - .forge/artifacts/TASK-0063/plan-001.md
+  - .forge/artifacts/TASK-0063/build-report-001.md
+  - .forge/artifacts/TASK-0063/test-report-001.md
+  - .forge/artifacts/TASK-0063/review-report-001.md
+  - tools/forge-validator/package.json
+  - tools/forge-validator/test/cli.test.mjs
+  - tools/forge-validator/test/version.test.mjs
+  - tools/forge-validator/test/distribution-contract.test.mjs
+  - README.md
+  - tools/forge-validator/README.md
+  - docs/DISTRIBUTION.md
+  - docs/DOGFOODING_BACKLOG.md
+  - docs/releases/v0.6.1.md
+
+  - tools/forge-validator/src/cli.mjs
+
+protected_files:
+  - .github/workflows/forge-contracts.yml
+  - .forge/project.yaml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - docs/releases/v0.6.0.md
+  - tools/forge-validator/pnpm-lock.yaml
+  - scripts/operator
+  - completed TASK-0001..TASK-0062 contracts and artifacts
+
+acceptance_criteria:
+  - id: AC-01
+    description: "The release is prepared from an exact synchronized reviewed main history without unrelated implementation changes."
+  - id: AC-02
+    description: "Package metadata and supported version probes report exactly 0.6.1 while the Node.js requirement remains >=24."
+  - id: AC-03
+    description: "Release notes accurately describe patch scope, DF-C005, DF-C006, detached-CI recovery, GitHub PR discovery compatibility, installation, compatibility, regression evidence, and no breaking changes."
+  - id: AC-04
+    description: "Current distribution guidance no longer falsely describes the published v0.6.0 release as an unpublished candidate."
+  - id: AC-05
+    description: "Every older pending finding is audited using exact resolution ancestry and published v0.6.0 release evidence without unsupported status changes."
+  - id: AC-06
+    description: "Canonical Forge verification passes with zero failures before implementation delivery and again from the selected release commit."
+  - id: AC-07
+    description: "npm pack and pnpm pack each produce exactly one expected v0.6.1 archive with approved equivalent inventories."
+  - id: AC-08
+    description: "Archive inspection records filename, size, SHA-256, package metadata, and complete inventory and proves forbidden content and source-checkout leaks are absent."
+  - id: AC-09
+    description: "A candidate archive installs into a clean consumer without NODE_PATH, links, global Forge, repository-local executable paths, or Project Forge checkout access."
+  - id: AC-10
+    description: "The clean candidate consumer passes version, help, validate, status, next, smoke, prompt help, and all four PR operator help probes."
+  - id: AC-11
+    description: "Installed-consumer regressions prove package-safe operator routing without real GitHub mutation."
+  - id: AC-12
+    description: "The implementation PR contains only approved release-preparation changes, passes CI, and is merged only after explicit confirmation."
+  - id: AC-13
+    description: "A separate post-merge preflight records the exact clean synchronized release commit and proves that v0.6.1 does not already exist."
+  - id: AC-14
+    description: "The irreversible release boundary is crossed only after explicit human confirmation."
+  - id: AC-15
+    description: "An annotated local and remote v0.6.1 tag is created exactly once at the approved release commit without force, replacement, deletion, or retagging."
+  - id: AC-16
+    description: "GitHub Release v0.6.1 is published, non-draft, non-prerelease, targets the exact tag, and contains exactly the approved tarball and checksum assets."
+  - id: AC-17
+    description: "Assets downloaded from GitHub match the approved checksum, digest, metadata, inventory, names, sizes, and release target."
+  - id: AC-18
+    description: "A new clean consumer installed specifically from the downloaded GitHub asset passes the complete supported runtime and operator-help verification."
+  - id: AC-19
+    description: "DF-C005 and DF-C006 become released with containing release v0.6.1 only after downloaded-asset verification succeeds."
+  - id: AC-20
+    description: "Other findings receive containing-release updates only when exact ancestry and published-release evidence prove the result."
+  - id: AC-21
+    description: "Tracked evidence records the immutable tag object, release commit, GitHub Release metadata, asset sizes, tarball SHA-256, inventory digest, checksum result, and downloaded-consumer results."
+  - id: AC-22
+    description: "The completion PR contains only approved completion and release-evidence changes, passes CI, and is merged only after separate explicit confirmation."
+  - id: AC-23
+    description: "Final task check, canonical verification, synchronized-main audit, and final main CI all pass."
+  - id: AC-24
+    description: "The immutable v0.6.0 release remains unchanged and the published v0.6.1 release is not replaced after publication."
+
+  - id: AC-25
+    description: "Installed plain status, next, and PR status commands operate on the caller repository rather than node_modules."
+  - id: AC-26
+    description: "Installed implementation and merge PR operator runtimes preserve the caller repository working directory."
+  - id: AC-27
+    description: "DF-C007 regressions pass without real GitHub mutation and the finding remains unreleased until independently verified publication."
+
+required_checks:
+  - verify

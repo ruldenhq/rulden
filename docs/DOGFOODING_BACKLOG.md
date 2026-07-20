@@ -29,11 +29,12 @@ Each entry must retain its stable identifier. Resolution commit and containing r
 - Observed behavior: the package test script manually listed every `.test.mjs` path, allowing malformed concatenated paths and newly added tests to be silently omitted.
 - Impact: canonical verification could report success without executing the complete intended test suite.
 - Consumer workaround: ForgePilot corrected its local malformed path and used explicit verification.
-- Upstream status: implemented_unreleased
+- Upstream status: released
 - Target task: TASK-0055
 - Regression evidence: deterministic discovery, normalization, duplicate detection, malformed-path rejection, empty-inventory rejection, completeness comparison, exact-once execution, and automatic new-test discovery in `test/test-runner.test.mjs`; canonical suite reports 19 discovered files and 387 passing tests.
+- Release evidence: resolution ancestry and TASK-0055 evidence are included in immutable release commit `8992605a6036011d4e77fe9157bc54b0d18fef58`; `docs/releases/v0.6.0.md` records the correction, and TASK-0060 independently verified the published release assets.
 - Resolution commit: `a2e4b170bce2a2c27bca4d5118a71a41806b2f85`
-- Containing release: pending
+- Containing release: v0.6.0
 
 ## DF-002 — Validator tests depended on caller working directory
 
@@ -44,11 +45,12 @@ Each entry must retain its stable identifier. Resolution commit and containing r
 - Observed behavior: the CLI help regression test launched `./src/cli.mjs` relative to `process.cwd()`, passing from the validator package directory and failing from the repository root.
 - Impact: the same test suite produced different results depending on invocation location.
 - Consumer workaround: invoke affected tests from `tools/forge-validator`.
-- Upstream status: implemented_unreleased
+- Upstream status: released
 - Target task: TASK-0055
 - Regression evidence: post-task-check test passes 18 of 18 from both repository-root and package-directory cwd, including checkout `forge-validator-portable-checkout-1097`.
+- Release evidence: resolution ancestry and TASK-0055 evidence are included in immutable release commit `8992605a6036011d4e77fe9157bc54b0d18fef58`; `docs/releases/v0.6.0.md` records the correction, and TASK-0060 independently verified the published release assets.
 - Resolution commit: `a2e4b170bce2a2c27bca4d5118a71a41806b2f85`
-- Containing release: pending
+- Containing release: v0.6.0
 
 ## DF-003 — Validator fixtures copied live repository contracts and history
 
@@ -59,11 +61,12 @@ Each entry must retain its stable identifier. Resolution commit and containing r
 - Observed behavior: every temporary validator fixture copied the current checkout's `.forge`, `docs`, and `AGENTS.md` trees.
 - Impact: historical repository changes could alter unrelated test fixtures, create nondeterministic failures, or mask missing fixture inputs.
 - Consumer workaround: none; tests depended on the current upstream checkout.
-- Upstream status: implemented_unreleased
+- Upstream status: released
 - Target task: TASK-0055
 - Regression evidence: self-contained fixture creates all required project documents, workflow and role contracts, task contracts, valid artifact chains, and the intentional TASK-0004 retry gap; focused validator suite passes 132 of 132 and full verify passes 387 of 387.
+- Release evidence: resolution ancestry and TASK-0055 evidence are included in immutable release commit `8992605a6036011d4e77fe9157bc54b0d18fef58`; `docs/releases/v0.6.0.md` records the correction, and TASK-0060 independently verified the published release assets.
 - Resolution commit: `5c0ae0f267275a798e3534b11aa294bc17d3f755`
-- Containing release: pending
+- Containing release: v0.6.0
 
 ## DF-004 — Test suite assumed checkout basename `ai-project-template`
 
@@ -74,11 +77,12 @@ Each entry must retain its stable identifier. Resolution commit and containing r
 - Observed behavior: a test required the repository directory name to equal `ai-project-template`.
 - Impact: valid clones, worktrees, forks, and renamed local checkouts could fail despite identical repository contents.
 - Consumer workaround: preserve the original checkout directory name.
-- Upstream status: implemented_unreleased
+- Upstream status: released
 - Target task: TASK-0055
 - Regression evidence: root-cwd test, package-cwd test, and canonical verify pass from detached checkout `forge-validator-portable-checkout-1097`; canonical verify reports 387 passing tests and Forge contract validation passes.
+- Release evidence: resolution ancestry and TASK-0055 evidence are included in immutable release commit `8992605a6036011d4e77fe9157bc54b0d18fef58`; `docs/releases/v0.6.0.md` records the correction, and TASK-0060 independently verified the published release assets.
 - Resolution commit: `a2e4b170bce2a2c27bca4d5118a71a41806b2f85`
-- Containing release: pending
+- Containing release: v0.6.0
 
 ---
 
@@ -91,11 +95,12 @@ Each entry must retain its stable identifier. Resolution commit and containing r
 - Observed behavior: immediately watching a newly created PR can temporarily report no registered checks even though checks appear shortly afterward.
 - Impact: operators may treat normal GitHub registration delay as a missing-check failure or continue without trustworthy merge-safety evidence.
 - Consumer workaround: use the hardened watcher with bounded registration polling and fail-closed result classification.
-- Upstream status: implemented; awaiting containing release
+- Upstream status: released
 - Target task: TASK-0056
 - Regression evidence: `pr-watch.test.mjs` covers immediate registration, delayed registration, registration exhaustion, malformed or unavailable GitHub responses, pending checks, failed checks, cancelled checks, bounded watch timeout, and PR head changes before and after watch.
+- Release evidence: resolution ancestry and TASK-0056 evidence are included in immutable release commit `8992605a6036011d4e77fe9157bc54b0d18fef58`; `docs/releases/v0.6.0.md` records the correction, and TASK-0060 independently verified the published release assets.
 - Resolution commits: `2a47fb6b5b28579c30ef5cd52f11c13f594e71f9`, `d9ba86e32e991bdc1385d487f26f74c36dba122a`
-- Containing release: pending
+- Containing release: v0.6.0
 
 ## DF-C002 — Lifecycle transition atomicity and recovery
 
@@ -106,11 +111,12 @@ Each entry must retain its stable identifier. Resolution commit and containing r
 - Observed behavior: the Reviewer stage command changed TASK-0055 and the task board to `ready_for_pr` before a required `review_report` artifact existed. Canonical verification then failed because the new lifecycle status required that artifact.
 - Impact: a successful mutating stage command could leave the repository in an invalid intermediate state and require manual diagnosis after interruption.
 - Consumer workaround: use the hardened lifecycle transition command, preserve append-only artifacts, follow partial-state recovery diagnostics, and rerun canonical verification before remote actions.
-- Upstream status: implemented; awaiting containing release
+- Upstream status: released
 - Target task: TASK-0056
 - Regression evidence: `stage-task.test.mjs` reproduces missing Reviewer evidence, verifies zero mutation on validation failure, verifies rollback after a later write failure, verifies successful retry, verifies safe idempotent no-op behavior, and verifies explicit recovery diagnostics for historical partial states. `workflow-smoke.test.mjs` verifies the complete compatible lifecycle.
+- Release evidence: resolution ancestry and TASK-0056 evidence are included in immutable release commit `8992605a6036011d4e77fe9157bc54b0d18fef58`; `docs/releases/v0.6.0.md` records the correction, and TASK-0060 independently verified the published release assets.
 - Resolution commits: `9b28a5fa7730a05287e061220b07713611801c55`, `9287e6b1b4dfb15ccf2050d3feaadcfb826ab369`, `41328cdbfdc3dadd81b18e4d586fd209846670a4`
-- Containing release: pending
+- Containing release: v0.6.0
 
 ## DF-C003 — Artifact body editing and finalization UX
 
@@ -121,11 +127,12 @@ Each entry must retain its stable identifier. Resolution commit and containing r
 - Observed behavior: artifact scaffolding created valid metadata but offered no bounded command for replacing scaffold text, validating final body content, or restoring the artifact after a failed edit.
 - Impact: operators relied on external editing commands and had to manually guard against front matter damage, wrong-attempt edits, paste corruption, scaffold residue, invalid repository state, and incomplete rollback.
 - Consumer workaround: use `forge artifact finalize` through the repository-local CLI with an explicit task ID, artifact type, attempt, and optional body file.
-- Upstream status: implemented; awaiting containing release
+- Upstream status: released
 - Target task: TASK-0057
 - Regression evidence: `finalize-artifact.test.mjs` covers explicit selectors, body replacement, exact front matter preservation including CRLF, validation-only operation, absolute and repository-relative body paths, identical-content no-op behavior, invalid arguments, unsafe body input, scaffold residue, canonical validation failure, partial write recovery, exact rollback, rollback failure reporting, and unrelated-file preservation. CLI and scaffold regressions verify routing, help output, and the shared canonical placeholder. Canonical verification reports 438 passing tests.
+- Release evidence: resolution ancestry and TASK-0057 evidence are included in immutable release commit `8992605a6036011d4e77fe9157bc54b0d18fef58`; `docs/releases/v0.6.0.md` records the correction, and TASK-0060 independently verified the published release assets.
 - Resolution commits: `dccaf8eb819e40f4838e2d278c8dec682a84639e`, `d1be7727ffdd107e5f2018b3583a86852bbc2502`
-- Containing release: pending
+- Containing release: v0.6.0
 
 ## DF-C004 — Local CLI discoverability without a global binary
 
@@ -175,6 +182,23 @@ Each entry must retain its stable identifier. Resolution commit and containing r
 - Target task: TASK-0062
 - Regression evidence: deterministic node:test coverage validates shared repository-root and command primitives, packaged prompt rendering, implementation-PR creation, implementation and completion merge flows, strict argument parsing, fail-closed preflight behavior, safe recovery states, thin compatibility adapters, and caller-root preservation. An independently installed tarball executes help for `forge pr create-implementation`, `forge pr merge-implementation`, `forge pr merge-completion`, and `forge prompt`, and renders a real prompt from the isolated consumer repository without resolving `node_modules/scripts/operator`. Final Builder verification passed 545/545 tests with no real GitHub mutation.
 - Resolution commits: `2d54f3cea38f6620b065d2d7b5b5f4e6b62c5784`, `7687ac44a743235562adb8b66c0e3940c36c300a`, `3b62c33a9af22ca232a052f7e83fe868a6c2044f`, `11e2de6bdb189e444fca4eb7948bb5cbbaf194c0`, `7a1aa6f2cf570b6b72200cb0ae75382edf3f2a47`, `bf2b47328bcbc7f793241a3bb9417a6bde8c6872`, `5cad4b6d9f1ae231d3afe813f7396e87d3eae6c5`, `62e6ebc74cb505f3f122403ebebc701d259b5b35`, and `99f885a94ba88f6d04ed326307b52b4f2ba92ace`.
+- Containing release: pending
+
+
+## DF-C007 — Installed repository-aware commands resolve the consumer repository under node_modules
+
+- Classification: confirmed installed-distribution repository-root defect
+- Severity: high
+- Confirmation: deterministically reproduced during TASK-0063 Builder clean-consumer verification on 2026-07-20
+- Source: Project Forge TASK-0063 Builder package verification
+- Observed behavior: an independently installed `forge status` process starts in the consumer repository but resolves `docs/TASKS.md` beneath the consumer `node_modules` directory and exits with ENOENT. The same package-relative dispatch model affects `forge next`, `forge pr status`, and the working directory used by direct implementation and merge PR operator runtimes.
+- Reproduction: install the v0.6.1 candidate tarball as a project-local dependency in an isolated Forge consumer, initialize Git in that consumer, and run plain `forge status`.
+- Impact: installed consumers cannot reliably use lifecycle inspection and affected PR routes independently of the Project Forge source checkout. This blocks v0.6.1 publication.
+- Consumer workaround: use the Project Forge source checkout or pass an explicit repository root where a command supports it. This is not acceptable for the advertised plain installed CLI workflow.
+- Upstream status: implemented_unreleased
+- Target task: TASK-0063
+- Regression evidence: canonical verification passes 549/549; the independently installed candidate executes plain `forge status`, `forge next`, and `forge pr status` against its isolated consumer Git repository; PR operator cwd propagation is covered without real GitHub mutation.
+- Resolution commits: `269be569c3890d66b0dba5195f4ed6e51ce96fd7`.
 - Containing release: pending
 
 ---

@@ -19,6 +19,11 @@ const scriptByCommand = {
   run: "operator-runner.mjs",
 };
 
+const repositoryRootCommands = new Set([
+  "next",
+  "status",
+]);
+
 const taskScriptByCommand = {
   new: "scaffold-task.mjs",
   stage: "stage-task.mjs",
@@ -93,12 +98,36 @@ function rejectUnknownPrOperatorArgs(args, allowedFlags) {
   }
 }
 
-function cliRepositoryRoot() {
-  const currentFile = fileURLToPath(import.meta.url);
-  const srcDir = path.dirname(currentFile);
-  const packageRoot = path.resolve(srcDir, "..");
+export function resolveCallerRepositoryRoot(
+  cwd = process.cwd(),
+  run = spawnSync,
+) {
+  const result = run(
+    "git",
+    [
+      "rev-parse",
+      "--show-toplevel",
+    ],
+    {
+      cwd,
+      encoding: "utf8",
+      shell: false,
+    },
+  );
 
-  return path.resolve(packageRoot, "../..");
+  if (
+    result.error
+    || result.status !== 0
+  ) {
+    return path.resolve(cwd);
+  }
+
+  const repositoryRoot =
+    String(result.stdout ?? "").trim();
+
+  return repositoryRoot
+    ? path.resolve(repositoryRoot)
+    : path.resolve(cwd);
 }
 
 
@@ -204,11 +233,24 @@ export function resolvePrOperatorCommand(argv) {
     ],
   };
 }
-export function runPrOperatorCommand(resolved) {
-  const result = spawnSync(resolved.command, resolved.args, {
-    cwd: cliRepositoryRoot(),
-    stdio: "inherit",
-  });
+export function runPrOperatorCommand(
+  resolved,
+  options = {},
+) {
+  const run =
+    options.spawnSync
+    ?? spawnSync;
+
+  const result = run(
+    resolved.command,
+    resolved.args,
+    {
+      cwd:
+        options.cwd
+        ?? process.cwd(),
+      stdio: "inherit",
+    },
+  );
 
   return result.status ?? 1;
 }
@@ -266,7 +308,9 @@ export function resolveCommand(rawArgs) {
 
   if (command in scriptByCommand) {
     return {
-      kind: "node-script",
+      kind: repositoryRootCommands.has(command)
+        ? "repository-root-node-script"
+        : "node-script",
       script: scriptByCommand[command],
       args: stripSeparator([subcommand, ...rest].filter((value) => value !== undefined)),
     };
@@ -279,7 +323,7 @@ export function resolveCommand(rawArgs) {
 
     if (!prSubcommand || prSubcommand === "status") {
       return {
-        kind: "node-script",
+        kind: "repository-root-node-script",
         script: "pr-status.mjs",
         args: prSubcommand === "status" ? stripSeparator(prRest) : prArgs,
       };
@@ -446,6 +490,37 @@ export async function runResolvedCommand(resolved) {
     console.error("");
     console.error(renderHelp());
     return 1;
+  }
+
+  if (resolved.kind === "repository-root-node-script") {
+    const scriptPath = path.join(
+      srcDir,
+      resolved.script,
+    );
+
+    const repositoryRoot =
+      resolveCallerRepositoryRoot();
+
+    const args = resolved.args.includes(
+      "--repo-root",
+    )
+      ? resolved.args
+      : [
+          "--repo-root",
+          repositoryRoot,
+          ...resolved.args,
+        ];
+
+    return spawnCommand(
+      process.execPath,
+      [
+        scriptPath,
+        ...args,
+      ],
+      {
+        cwd: repositoryRoot,
+      },
+    );
   }
 
   if (resolved.kind === "repository-node-script") {

@@ -4,7 +4,7 @@
 
 TASK-0059 defines the supported Forge Validator distribution model.
 
-The package candidate version is `0.6.0`. It is implemented and verified but is not released. TASK-0060 must independently verify the release commit, create the tag and GitHub Release, and attach the approved tarball.
+The package candidate version is `0.6.1`. Version `0.6.0` is the latest published and independently verified release. TASK-0063 must publish and independently verify the v0.6.1 GitHub Release assets before v0.6.1 is considered released. It is implemented and verified but is not released. TASK-0060 must independently verify the release commit, create the tag and GitHub Release, and attach the approved tarball.
 
 TASK-0059 does not create a tag, GitHub Release, release asset, registry publication, or deployment.
 
@@ -37,7 +37,7 @@ The contract does not require:
 
 ## Runtime requirement
 
-Forge Validator 0.6.0 requires `Node.js >= 24`.
+Forge Validator 0.6.1 requires `Node.js >= 24`.
 
     node --version
 
@@ -56,7 +56,7 @@ Use separate temporary directories because npm and pnpm produce the same filenam
 
 Expected filename:
 
-`local-forge-validator-0.6.0.tgz`
+`local-forge-validator-0.6.1.tgz`
 
 ## Packed inventory
 
@@ -66,7 +66,7 @@ It excludes tests, lifecycle evidence, task contracts, Git metadata, repository-
 
 ## Install with npm
 
-    npm install --save-exact ./local-forge-validator-0.6.0.tgz
+    npm install --save-exact ./local-forge-validator-0.6.1.tgz
     npm exec -- forge --version
     npm exec -- forge --help
     npm exec -- forge validate "$(pwd)"
@@ -74,7 +74,7 @@ It excludes tests, lifecycle evidence, task contracts, Git metadata, repository-
 
 ## Install with pnpm
 
-    pnpm add --save-exact ./local-forge-validator-0.6.0.tgz
+    pnpm add --save-exact ./local-forge-validator-0.6.1.tgz
     pnpm exec forge --version
     pnpm exec forge --help
     pnpm exec forge validate "$(pwd)"
@@ -194,7 +194,7 @@ TASK-0060 independently downloaded and verified both published assets. A locally
 
 ## Release notes
 
-The prepared release scope is documented in `docs/releases/v0.6.0.md`.
+The published v0.6.0 scope is documented in `docs/releases/v0.6.0.md`. The prepared v0.6.1 patch scope is documented in `docs/releases/v0.6.1.md`.
 
 Tracked release notes do not replace verification of the exact tag, GitHub Release, assets, checksum, downloaded installation, and installed CLI behavior.
 
