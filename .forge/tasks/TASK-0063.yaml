@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0063
 title: "Release Forge v0.6.1"
-status: approved
+status: in_progress
 workflow: .forge/workflows/feature.yaml
 
 goal: "Publish Forge Validator v0.6.1 as a backward-compatible patch release containing the TASK-0061 completion-recovery correction and TASK-0062 package-safe operator runtime, independently verify the downloaded GitHub Release asset, reconcile release evidence, and preserve the immutable v0.6.0 release."
