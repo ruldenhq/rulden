@@ -250,13 +250,30 @@ That approach would:
 
 ### Required remediation
 
-- select the approved public package identity;
-- publish an exact public npm beta;
+- implement the selected Rulden identity and `@rulden/cli` package contract;
+- complete TASK-0067 ownership and licensing;
+- publish an explicitly approved exact public npm beta;
 - use trusted publishing and provenance;
 - verify npm and pnpm installation without PAT or private repository access;
 - verify Linux, macOS, and Windows consumers;
 - resume ForgePilot TASK-0014 with a new Planner attempt against the exact
   public version.
+
+### TASK-0066 identity contract
+
+TASK-0066 selects Rulden as the open-source product recommendation and
+`@rulden/cli` as the future exact public package.
+
+ForgePilot TASK-0014 remains blocked. It must not consume a guessed,
+unpublished, floating, private, or repository-backed dependency.
+
+After TASK-0068 publishes an exact beta and TASK-0069 verifies clean consumers,
+ForgePilot must restart planning against the exact approved version, beginning
+with `@rulden/cli@0.7.0-beta.1` or the later exact beta that actually passes the
+release gate.
+
+No ForgePilot file, task, repository, or external setting is changed by
+TASK-0066.
 
 ### Classification
 
