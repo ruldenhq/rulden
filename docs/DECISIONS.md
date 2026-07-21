@@ -36,3 +36,41 @@ Add accepted project decisions here as they are made. Do not backfill history un
 - Alternatives considered: immediate npm publication; required global installation; unversioned source archives; separate scaffold and finalizer selector tables; rewriting historical artifact metadata.
 - Consequences: release preparation must verify both pack commands, exact archive inventory, clean installation, installed CLI behavior, and source-checkout independence.
 - Follow-up actions: TASK-0060 verifies and publishes version 0.6.0 and attaches the approved tarball.
+
+## 2026-07-21 - TASK-0064 public launch audit decisions
+
+### Public distribution
+
+The npm registry is the required primary package channel.
+
+Private GitHub Release URLs are rejected as ordinary consumer dependency URLs.
+GitHub Release tarballs remain secondary immutable verification artifacts.
+
+### Product identity
+
+The internal names `Forge`, `Project Forge`, `ForgePilot`,
+`@local/forge-validator`, and the generic `forge` binary are not approved public
+launch identities.
+
+A dedicated naming task must select the replacement. TASK-0064 intentionally
+does not make a final naming decision.
+
+### Product boundary
+
+The open-source core must remain complete for local and CI operation without a
+hosted account.
+
+A future hosted control plane may add collaboration, policy, analytics,
+enterprise identity, billing, and managed execution through published
+contracts rather than exclusive private coupling.
+
+### Public visibility
+
+Repository visibility must remain private until security, ownership, license,
+naming, package distribution, cross-platform consumer, and public
+documentation gates are closed.
+
+### License status
+
+Apache License 2.0 remains a provisional recommendation. It is not adopted by
+this audit and requires ownership, attribution, and independent license review.
