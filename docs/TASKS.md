@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0064` — Public launch and distribution readiness audit (`proposed`).
+- [ ] `TASK-0064` — Public launch and distribution readiness audit (`approved`).
 
 ## Next
 
-- [ ] Run Planner for `TASK-0064`.
+- [ ] Run Builder for `TASK-0064`.
 
 ## Later
 
