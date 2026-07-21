@@ -1,0 +1,100 @@
+schema_version: 1
+
+id: TASK-0065
+title: Close public-launch secret and history scanning gate
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+
+goal: Establish a reproducible independent full-Git-history secret scanning control for Project Forge, enforce it in CI without exposing secret values, record a reviewed baseline, and update public-launch readiness evidence without rewriting history or changing repository visibility.
+
+in_scope:
+  - Inspect the current repository tree, complete reachable Git history, existing CI workflows, and TASK-0064 security findings.
+  - Select an actively maintained secret scanner from official upstream sources and pin every CI action or downloaded scanner artifact to an immutable version or commit.
+  - Add a repository-owned scanner configuration with narrowly justified allowlist entries and no broad suppression.
+  - Add a reproducible local full-history scan command that fails closed when the scanner is unavailable, malformed, or reports findings.
+  - Add a dedicated pull-request and main-branch CI workflow that scans complete Git history with least-privilege permissions.
+  - Ensure checkout depth and scanner arguments cover the complete reachable history required by the documented launch gate.
+  - Prevent secret values from being echoed into terminal logs, CI logs, Forge artifacts, Markdown evidence, or pull-request output.
+  - Add focused automated contract tests for workflow pinning, full-history checkout, least-privilege permissions, fail-closed behavior, and redacted reporting.
+  - Run and record a baseline scan against the exact Builder commit and classify the result as passing, blocked, or requiring a separate remediation task.
+  - Update public-launch readiness, dogfooding evidence, and durable decisions only when supported by verified results.
+  - Preserve canonical Forge verification and all existing lifecycle behavior.
+  - Produce complete Planner, Builder, Tester, and Reviewer evidence for TASK-0065.
+
+out_of_scope:
+  - Rotate, revoke, or replace real credentials.
+  - Print, copy, commit, or otherwise disclose any discovered secret value.
+  - Rewrite Git history, force-push, delete tags, or mutate existing releases.
+  - Mark an actual secret finding as a false positive without independent evidence and a narrow documented rule.
+  - Enable paid GitHub security products or change account, organization, or repository billing settings.
+  - Change repository visibility.
+  - Adopt a project license or resolve ownership and attribution.
+  - Rename the product, repository, npm scope, package, or CLI binary.
+  - Publish an npm package or configure trusted npm publication.
+  - Modify ForgePilot or resume ForgePilot TASK-0014.
+  - Close unrelated public-launch gates.
+
+allowed_files:
+  - .forge/tasks/TASK-0065.yaml
+  - docs/TASKS.md
+  - .forge/artifacts/TASK-0065/plan-001.md
+  - .forge/artifacts/TASK-0065/build-report-001.md
+  - .forge/artifacts/TASK-0065/test-report-001.md
+  - .forge/artifacts/TASK-0065/review-report-001.md
+  - .gitleaks.toml
+  - .github/workflows/security-history-scan.yml
+  - scripts/security/run-secret-history-scan.sh
+  - tools/forge-validator/test/security-history-scan.test.mjs
+  - docs/SECURITY_HISTORY_SCAN.md
+  - docs/PUBLIC_LAUNCH_READINESS.md
+  - docs/DOGFOODING_BACKLOG.md
+  - docs/DECISIONS.md
+
+protected_files:
+  - .github/workflows/forge-contracts.yml
+  - .github/workflows/pages.yml
+  - .forge/project.yaml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - README.md
+  - AGENTS.md
+  - package.json
+  - pnpm-lock.yaml
+  - pnpm-workspace.yaml
+  - tools/forge-validator/package.json
+  - tools/forge-validator/src
+  - scripts/operator
+  - docs/releases/v0.6.0.md
+  - docs/releases/v0.6.1.md
+
+acceptance_criteria:
+  - id: AC-01
+    description: A documented local command scans the complete reachable Git history from a clean clone and fails closed when the scanner cannot run.
+  - id: AC-02
+    description: A dedicated GitHub Actions workflow runs the same security gate for pull requests and main with complete-history checkout and least-privilege permissions.
+  - id: AC-03
+    description: Every third-party scanner action, binary, image, or download is pinned to an immutable version, commit, digest, or verified checksum from an official upstream source.
+  - id: AC-04
+    description: Scanner configuration uses only narrow evidence-backed allowlist entries and contains no broad repository, path, rule, or commit suppression.
+  - id: AC-05
+    description: Local and CI reporting exposes finding identifiers and locations needed for remediation but never prints or stores secret values.
+  - id: AC-06
+    description: The baseline full-history scan either passes with reproducible evidence or TASK-0065 becomes blocked with redacted finding metadata and an explicit remediation task boundary.
+  - id: AC-07
+    description: Focused automated tests enforce workflow pinning, complete-history checkout, least-privilege permissions, fail-closed execution, and redacted reporting.
+  - id: AC-08
+    description: docs/SECURITY_HISTORY_SCAN.md records the exact scanner contract, baseline revision, commands, evidence boundaries, false-positive policy, and remediation protocol.
+  - id: AC-09
+    description: Public-launch readiness and dogfooding documentation accurately reflect whether the independent security and history gate is closed or remains blocked.
+  - id: AC-10
+    description: TASK-0065 does not rewrite history, change visibility, mutate releases, publish packages, disclose secrets, or modify protected files.
+  - id: AC-11
+    description: Canonical Forge verification and all focused security-scan contract tests pass.
+  - id: AC-12
+    description: Planner, Builder, Tester, and Reviewer artifacts are structurally valid, linked, and contain reproducible evidence for the final decision.
+
+required_checks:
+  - verify

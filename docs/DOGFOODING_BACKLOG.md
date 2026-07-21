@@ -264,3 +264,45 @@ This is not a Forge CLI v0.6.1 runtime defect.
 
 GitHub Release tarballs may remain immutable secondary verification artifacts,
 but npm must be the primary consumer channel.
+
+## DF-C009 - Independent full-history scanner gate
+
+Status: resolved by TASK-0065
+Severity: public-launch blocking before resolution
+Class: security assurance gap
+Observed: 2026-07-21
+Resolved: 2026-07-21
+
+### Observation
+
+TASK-0064 found no confirmed secret through manual current-tree and history
+checks, but no independent full-history scanner result existed.
+
+GitHub secret scanning was unavailable on the private repository and Gitleaks
+was not installed.
+
+### Resolution
+
+TASK-0065 adds:
+
+- Gitleaks 8.30.1 pinned to an official Linux x64 archive checksum;
+- a fail-closed repository-owned runner;
+- complete reachable history scanning;
+- 100 percent redaction;
+- deletion of raw report and scanner log material;
+- a least-privilege PR and main workflow;
+- focused contract tests;
+- zero broad allowlists or baseline suppressions.
+
+The read-only prescan returned `CLEAN` with zero findings.
+
+The exact implementation revision is scanned again before Builder evidence is
+finalized.
+
+### Residual risk
+
+Regex and entropy scanning cannot prove that no secret exists.
+
+Future findings must be handled without exposing values. Credential rotation,
+revocation, or Git-history rewriting requires a separate explicitly authorized
+task.
