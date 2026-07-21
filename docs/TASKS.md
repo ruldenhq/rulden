@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0064` — Public launch and distribution readiness audit (`approved`).
+- [ ] `TASK-0064` — Public launch and distribution readiness audit (`in_progress`).
 
 ## Next
 
-- [ ] Run Builder for `TASK-0064`.
+- [ ] Run Tester for `TASK-0064`.
 
 ## Later
 

@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0064
 title: "Public launch and distribution readiness audit"
-status: approved
+status: in_progress
 workflow: .forge/workflows/feature.yaml
 
 goal: "Audit Project Forge for safe public open-source launch and public npm distribution, document the confirmed private GitHub Release distribution limitation, decide the public product and hosted-product boundary, and produce an evidence-backed readiness strategy without performing publication, rename, visibility, release, or implementation mutations."

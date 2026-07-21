@@ -210,3 +210,57 @@ Each entry must retain its stable identifier. Resolution commit and containing r
 - Classification: not_upstream_defect
 - Explanation: Project Forge intentionally has no root `package.json`. The canonical command is defined in `.forge/project.yaml` as `pnpm -C tools/forge-validator verify`.
 - Required action: none unless Project Forge later adopts a root package manifest.
+
+## DF-C008 - Private GitHub Release assets are not a public package channel
+
+Status: open
+Severity: release-blocking for external consumers
+Class: distribution architecture limitation
+Observed: 2026-07-21
+Source consumer: ForgePilot TASK-0014
+
+### Observation
+
+ForgePilot attempted to adopt the immutable Forge v0.6.1 package from a private
+GitHub Release.
+
+Authenticated GitHub-specific asset retrieval succeeded, while the ordinary
+private Release URL was unavailable to the package manager and installation
+failed with HTTP 404 behavior.
+
+### Impact
+
+A consumer cannot install the package through its normal dependency workflow
+without private repository credentials.
+
+ForgePilot TASK-0014 is blocked before Builder execution and retains its copied
+validator until a public package exists.
+
+### Rejected workaround
+
+Do not require a personal access token from each user or CI system.
+
+That approach would:
+
+- make installation credential-dependent;
+- require cross-repository secret distribution;
+- complicate local onboarding;
+- create avoidable CI privilege and rotation requirements;
+- fail the intended public distribution contract.
+
+### Required remediation
+
+- select the approved public package identity;
+- publish an exact public npm beta;
+- use trusted publishing and provenance;
+- verify npm and pnpm installation without PAT or private repository access;
+- verify Linux, macOS, and Windows consumers;
+- resume ForgePilot TASK-0014 with a new Planner attempt against the exact
+  public version.
+
+### Classification
+
+This is not a Forge CLI v0.6.1 runtime defect.
+
+GitHub Release tarballs may remain immutable secondary verification artifacts,
+but npm must be the primary consumer channel.
