@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0064` — Public launch and distribution readiness audit (`in_progress`).
+- [ ] `TASK-0064` — Public launch and distribution readiness audit (`ready_for_pr`).
 
 ## Next
 
-- [ ] Run Reviewer for `TASK-0064`.
+- [ ] Prepare PR for `TASK-0064`.
 
 ## Later
 
