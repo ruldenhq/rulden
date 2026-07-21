@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0064` — Public launch and distribution readiness audit (`ready_for_pr`).
+- [ ] No active task.
 
 ## Next
 
-- [ ] Prepare PR for `TASK-0064`.
+- [ ] Define the next task.
 
 ## Later
 
@@ -14,6 +14,7 @@
 
 ## Completed
 
+- [x] `TASK-0064` — Public launch and distribution readiness audit (`completed`, 2026-07-21).
 - [x] `TASK-0063` — Release Forge v0.6.1 (`completed`, 2026-07-20).
 - [x] `TASK-0062` — Make remaining operator routes package-safe (`completed`, 2026-07-20).
 - [x] `TASK-0061` — Make completion PR creation safely reusable and idempotent (`completed`, 2026-07-17).
