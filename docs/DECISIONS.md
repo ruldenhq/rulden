@@ -74,3 +74,42 @@ documentation gates are closed.
 
 Apache License 2.0 remains a provisional recommendation. It is not adopted by
 this audit and requires ownership, attribution, and independent license review.
+
+## 2026-07-21 - TASK-0065 security history decisions
+
+### Independent scanner
+
+Project Forge uses Gitleaks 8.30.1 as the independent full-history secret
+scanner for the current public-launch gate.
+
+The Linux x64 release archive is accepted only when SHA-256
+`551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb`
+matches.
+
+### History scope
+
+The security runner refuses shallow repositories and scans all reachable
+branch, remote, and tag refs.
+
+Pull-request and main CI must use complete checkout with `fetch-depth: 0`.
+
+### Failure and disclosure policy
+
+Scanner unavailability, integrity failure, malformed output, and scanner errors
+fail closed.
+
+Raw reports and scanner logs are deleted. Normal output may include only
+finding count, rule ID, path, line, commit, and fingerprint when safe.
+
+### Exception policy
+
+TASK-0065 adopts no allowlist or baseline suppression.
+
+A future exception must be narrow, evidence-backed, documented, and reviewed
+through the normal Forge lifecycle.
+
+### Visibility boundary
+
+A clean independent scanner result closes one security assurance gate. It does
+not authorize public visibility and does not close ownership, license, naming,
+distribution, consumer, documentation, or public-beta gates.

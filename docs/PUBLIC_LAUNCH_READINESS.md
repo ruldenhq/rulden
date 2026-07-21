@@ -3,7 +3,7 @@
 Status: **NOT READY FOR PUBLIC LAUNCH**
 Audit date: 2026-07-21
 Task: TASK-0064
-Planner commit: `5935461f3f514c1d085e111bbee770c9f947066b`
+Planner commit: `5935461f3f514c1d085e111bbee770c9f947066b`\nSecurity control update: TASK-0065
 
 ## Audit baseline
 
@@ -70,7 +70,7 @@ The packaged runtime is under `tools/forge-validator`:
 
 | ID | Finding | Severity | Launch blocker | Required remediation |
 | --- | --- | --- | --- | --- |
-| PLR-001 | GitHub secret scanning is disabled and Gitleaks was unavailable. Manual filename and high-confidence pattern scans found no paths, but independent history scanning is incomplete. | Critical gate | Yes | Enable or run at least one independent full-history scanner with redacted output, review results, and record closure. |
+| PLR-001 | TASK-0065 adds a pinned, fail-closed Gitleaks full-history runner and recurring PR/main workflow. The independent baseline reports zero findings. | Closed control | No | Preserve immutable pins, complete-history checkout, redacted output, and recurring CI enforcement. |
 | PLR-002 | The repository has no root `LICENSE`, `NOTICE`, or detected project attribution file. | Critical gate | Yes | Complete ownership and third-party review, adopt an approved license, and add required notices. |
 | PLR-003 | `Forge`, `Project Forge`, `ForgePilot`, the `@forge` scope, and the `forge` binary have material ecosystem collisions. | High | Yes | Select and verify a distinctive public identity across package, CLI, repository, domain, social, and preliminary trademark surfaces. |
 | PLR-004 | Package metadata is internal-only: `@local/forge-validator`, `private: true`, and the generic `forge` binary. | High | Yes | Create an approved public scoped package identity, unique binary, complete metadata, and intentional public access. |
@@ -86,23 +86,25 @@ The packaged runtime is under `tools/forge-validator`:
 
 ## Security and history assessment
 
-### Passed evidence
+### Closed independent control
 
-- no tracked sensitive filenames matched the audit inventory;
-- no current-tree high-confidence secret path matched;
-- no full-history high-confidence secret path matched;
-- no historical sensitive filename matched;
-- no Git blob of at least 1 MiB was reported;
-- suspected secret values were not printed into the evidence report.
+TASK-0065 adds:
 
-### Unclosed evidence
+- Gitleaks 8.30.1 from an official release archive with an exact SHA-256;
+- a repository-owned fail-closed local runner;
+- complete reachable history scanning with `--log-opts="--all"`;
+- 100 percent redaction and deletion of raw scanner output;
+- a pull-request and main-branch workflow with complete checkout;
+- least-privilege `contents: read` permissions;
+- no allowlists or baseline suppressions;
+- a clean independent baseline with zero findings.
 
-- GitHub secret scanning is disabled on the private repository;
-- Gitleaks is not installed;
-- no second independent scanner result exists;
-- manual false-positive review from an independent tool does not exist.
+GitHub secret scanning remains unavailable on the private repository, but it is
+no longer the only path to independent history evidence.
 
-Conclusion: no confirmed secret was found, but the security gate remains open.
+Conclusion: TASK-0065 closes the independent secret and history scanner gate.
+This is bounded evidence, not proof that no secret exists and not authorization
+to change repository visibility.
 
 ## License assessment
 
@@ -155,7 +157,7 @@ A future publication workflow must be separately implemented and reviewed.
 
 | Gate | Status | Exit condition |
 | --- | --- | --- |
-| Security and history | Blocked | Independent redacted full-history scan reviewed and closed. |
+| Security and history | Closed by TASK-0065 | Pinned full-history baseline is clean and the fail-closed PR/main workflow remains enforced. |
 | Licensing and ownership | Blocked | Approved license and required notices committed. |
 | Naming | Blocked | Distinctive product, package, scope, repository, CLI, and hosted names verified. |
 | npm distribution | Blocked | Exact public beta published through trusted publishing with provenance. |
@@ -178,7 +180,7 @@ A future publication workflow must be separately implemented and reviewed.
 ## Sequenced follow-up work
 
 1. Naming and namespace selection.
-2. Independent secret/history scan and ownership review.
+2. Independent secret/history scan completed by TASK-0065; ownership review remains separate.
 3. License and notice adoption.
 4. Package metadata, unique CLI binary, and public archive preparation.
 5. Trusted npm publishing and provenance.
@@ -192,5 +194,5 @@ A future publication workflow must be separately implemented and reviewed.
 Project Forge is **not ready** for public visibility or public beta.
 
 The runtime and lifecycle baseline are healthy. The remaining blockers are
-product identity, security assurance, licensing, public distribution,
-cross-platform consumer proof, and public repository preparation.
+product identity, licensing, public distribution, cross-platform consumer
+proof, and public repository preparation.

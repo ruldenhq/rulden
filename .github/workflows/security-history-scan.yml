@@ -1,0 +1,28 @@
+name: Security History Scan
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    name: Gitleaks full history
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout complete history
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Scan complete reachable Git history
+        shell: bash
+        run: bash scripts/security/run-secret-history-scan.sh --ci --repo "$GITHUB_WORKSPACE"
