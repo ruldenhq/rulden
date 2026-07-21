@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0065
 title: Close public-launch secret and history scanning gate
-status: in_progress
+status: ready_for_pr
 workflow: .forge/workflows/feature.yaml
 
 goal: Establish a reproducible independent full-Git-history secret scanning control for Project Forge, enforce it in CI without exposing secret values, record a reviewed baseline, and update public-launch readiness evidence without rewriting history or changing repository visibility.

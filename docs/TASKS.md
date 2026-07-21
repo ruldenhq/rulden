@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0065` — Close public-launch secret and history scanning gate (`in_progress`).
+- [ ] `TASK-0065` — Close public-launch secret and history scanning gate (`ready_for_pr`).
 
 ## Next
 
-- [ ] Run Reviewer for `TASK-0065`.
+- [ ] Prepare PR for `TASK-0065`.
 
 ## Later
 
