@@ -1,0 +1,109 @@
+schema_version: 1
+
+id: TASK-0066
+title: "Select public identity and define the public package contract"
+status: proposed
+workflow: .forge/workflows/feature.yaml
+
+goal: "Select an evidence-backed public identity for the open-source core and future hosted product, and define the complete public package, CLI, compatibility, versioning, and support contract without publishing, renaming external resources, changing repository visibility, or mutating immutable releases."
+
+in_scope:
+  - "Record the exact synchronized clean Project Forge baseline used for the decision and distinguish repository facts, external evidence, inferences, assumptions, and unresolved legal risk."
+  - "Perform current external naming research using primary or official sources wherever available, with the research date and reproducible references recorded in the task documentation."
+  - "Generate at least 25 materially distinct candidate identities and reduce them to a reasoned shortlist of 5 to 8 candidates before selecting a final recommendation."
+  - "Evaluate candidates through an explicit weighted matrix covering distinctiveness, pronunciation, memorability, international usability, developer-tool positioning, searchability, npm collisions, GitHub collisions, CLI binary collisions, domain availability, social-handle availability, preliminary trademark risk, and extensibility to a hosted product."
+  - "Document exact rejection reasons for the current Forge, Project Forge, ForgePilot, @local/forge-validator, @forge, and forge-binary identities."
+  - "Select and document the final open-source core product name, future hosted-product name, GitHub repository name, npm scope, npm package name, and CLI binary as one internally consistent identity system."
+  - "Record point-in-time availability and collision evidence for the selected identity across npm, GitHub, command names, relevant domains, social handles, products, organizations, repositories, and basic trademark-search surfaces."
+  - "State explicitly that preliminary naming and trademark research is not formal legal clearance and identify any residual risks requiring legal review before broader commercial use."
+  - "Define the old-to-new migration mapping for Project Forge, Forge, ForgePilot, @local/forge-validator, and the forge binary."
+  - "Define compatibility aliases, transition behavior, deprecation messaging, and the conditions under which legacy names may remain only in immutable historical evidence."
+  - "Define the public npm package metadata contract, including name, version model, description, license placeholder pending TASK-0067, repository, homepage, bugs URL, keywords, funding policy if any, engines, package manager support, publish access, provenance expectation, bin mapping, exports if any, files allowlist, and production dependency policy."
+  - "Define the public package contents contract and explicitly separate runtime files, templates, documentation, compatibility adapters, tests, fixtures, local-only material, and excluded repository files."
+  - "Define supported installation and invocation paths for npm and pnpm consumers without PAT, private repository access, source checkout, NODE_PATH, package linking, or mandatory global installation."
+  - "Define the beta version strategy, prerelease progression, exact-version consumer policy, stable-release promotion gates, and handling of immutable historical GitHub releases."
+  - "Decide and document the Node.js support policy using maintenance burden, ecosystem reach, current runtime assumptions, and cross-platform validation requirements."
+  - "Create docs/PUBLIC_IDENTITY_AND_PACKAGE_CONTRACT.md as the canonical evidence and decision record for this task."
+  - "Update docs/PUBLIC_PRODUCT_STRATEGY.md, docs/PUBLIC_LAUNCH_READINESS.md, docs/DECISIONS.md, and docs/DOGFOODING_BACKLOG.md only where the selected identity or package contract changes their confirmed statements."
+  - "Preserve canonical Forge verification and produce complete Planner, Builder, Tester, and Reviewer evidence."
+
+out_of_scope:
+  - "Publishing, deprecating, unpublishing, reserving, or otherwise mutating any npm package, scope, organization, token, trusted publisher, or registry setting."
+  - "Purchasing or registering domains, creating social accounts, reserving social handles, or filing trademark applications."
+  - "Claiming formal trademark clearance, legal advice, or guaranteed future availability from preliminary searches."
+  - "Renaming the GitHub repository, changing repository visibility, transferring repository ownership, or changing external repository settings."
+  - "Renaming the current package, binary, runtime source, internal imports, documentation brand, GitHub Pages deployment, or ForgePilot implementation in this task."
+  - "Changing tools/forge-validator/package.json, runtime code, package contents, lockfiles, workflows, scripts, tests, or existing command behavior."
+  - "Adding LICENSE, NOTICE, SECURITY.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md, governance files, issue templates, or pull-request templates before the TASK-0067 ownership and licensing review."
+  - "Implementing npm trusted publishing, OIDC, provenance, publication recovery, or post-publication verification before TASK-0068."
+  - "Performing cross-platform candidate installation validation before TASK-0069."
+  - "Publishing a beta, creating a tag, creating a GitHub Release, changing immutable v0.6.0 or v0.6.1 evidence, or performing any public-launch mutation before TASK-0070 and explicit approval."
+  - "Modifying ForgePilot or resuming ForgePilot TASK-0014."
+  - "Adding unrelated product, runtime, workflow, or hosted-control-plane functionality."
+
+allowed_files:
+  - .forge/tasks/TASK-0066.yaml
+  - docs/TASKS.md
+  - .forge/artifacts/TASK-0066/plan-001.md
+  - .forge/artifacts/TASK-0066/build-report-001.md
+  - .forge/artifacts/TASK-0066/test-report-001.md
+  - .forge/artifacts/TASK-0066/review-report-001.md
+  - docs/PUBLIC_IDENTITY_AND_PACKAGE_CONTRACT.md
+  - docs/PUBLIC_PRODUCT_STRATEGY.md
+  - docs/PUBLIC_LAUNCH_READINESS.md
+  - docs/DECISIONS.md
+  - docs/DOGFOODING_BACKLOG.md
+
+protected_files:
+  - .github/workflows/
+  - .forge/project.yaml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - README.md
+  - AGENTS.md
+  - LICENSE
+  - NOTICE
+  - SECURITY.md
+  - CONTRIBUTING.md
+  - CODE_OF_CONDUCT.md
+  - package.json
+  - pnpm-lock.yaml
+  - tools/forge-validator/
+  - scripts/
+  - docs/releases/
+  - docs/pages-demo/
+  - completed TASK-0001..TASK-0065 contracts and artifacts
+  - immutable v0.6.0 and v0.6.1 tags, releases, release notes, assets, and checksums
+  - puffynNeroun/forgepilot repository and ForgePilot TASK-0014 state
+
+acceptance_criteria:
+  - id: AC-01
+    description: "The task records one exact synchronized clean baseline and clearly separates confirmed repository facts, current external evidence, inferences, assumptions, and unresolved legal risk."
+  - id: AC-02
+    description: "At least 25 materially distinct candidates, a shortlist of 5 to 8 candidates, explicit evaluation criteria, documented weighting, candidate scores, and rejection reasons are preserved in reproducible evidence."
+  - id: AC-03
+    description: "One internally consistent final identity tuple is selected for the open-source core, hosted product, GitHub repository, npm scope, npm package, and CLI binary, with a clear rationale and documented runner-up alternatives."
+  - id: AC-04
+    description: "The selected identity has dated point-in-time evidence for npm, GitHub, CLI, domain, social, product, repository, organization, and preliminary trademark collision surfaces, and the documentation does not misrepresent that evidence as legal clearance or guaranteed reservation."
+  - id: AC-05
+    description: "The public npm metadata and package-files contracts are complete enough for TASK-0068 to implement without inventing identity, visibility, entrypoint, access, compatibility, provenance, dependency, or inventory policy."
+  - id: AC-06
+    description: "The consumer contract supports npm and pnpm installation and invocation without PAT, private repository access, source checkout, NODE_PATH, package linking, or mandatory global installation."
+  - id: AC-07
+    description: "The old-to-new migration map, compatibility-alias strategy, deprecation behavior, historical-name policy, and ForgePilot adoption implications are explicit and internally consistent."
+  - id: AC-08
+    description: "The beta version strategy, exact-version policy, stable-promotion gates, immutable-release handling, and Node.js support policy are explicit and evidence-backed."
+  - id: AC-09
+    description: "docs/PUBLIC_IDENTITY_AND_PACKAGE_CONTRACT.md is canonical, and all permitted strategy, readiness, decision, and dogfooding documents agree with it without unsupported claims."
+  - id: AC-10
+    description: "No npm, domain, social, trademark, repository rename, visibility, package implementation, runtime, workflow, license, release, tag, immutable-evidence, or ForgePilot mutation occurs."
+  - id: AC-11
+    description: "Canonical Forge verification passes with zero failures after all documentation and task-artifact changes."
+  - id: AC-12
+    description: "Planner, Builder, Tester, and Reviewer artifacts are complete, structurally valid, evidence-linked, and satisfy the task outcome gates."
+
+required_checks:
+  - verify
