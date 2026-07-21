@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0065` — Close public-launch secret and history scanning gate (`approved`).
+- [ ] `TASK-0065` — Close public-launch secret and history scanning gate (`in_progress`).
 
 ## Next
 
-- [ ] Run Builder for `TASK-0065`.
+- [ ] Run Tester for `TASK-0065`.
 
 ## Later
 

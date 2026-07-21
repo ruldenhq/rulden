@@ -127,3 +127,17 @@ TASK-0064.
 It does not close licensing, ownership, naming, npm publication,
 cross-platform consumer, repository-governance, ForgePilot, public-visibility,
 or public-beta gates.
+
+## Exact implementation baseline
+
+- scanned revision:
+  `25c17c95499cd87f3574877bc5ac1989b0a948df`;
+- classification: `CLEAN`;
+- findings: `0`;
+- safe summary:
+  `/home/remem/TASK-0065-builder-baseline-25c17c95499cd87f3574877bc5ac1989b0a948df.txt`;
+- summary SHA-256:
+  `6a88a0805e97fa64ff28245acd6ed8f1cd9de6d5bc239c1523940dad02b13e2c`.
+
+This baseline was produced after the security runner, workflow, configuration,
+tests, and documentation were committed. Raw Gitleaks output was deleted.
