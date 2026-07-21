@@ -1,25 +1,31 @@
 # Public Product Strategy
 
-Status: audit recommendation, not public-launch authorization
+Status: TASK-0066 identity decision; not public-launch authorization
 Audit date: 2026-07-21
-Task: TASK-0064
-Evidence baseline: `5935461f3f514c1d085e111bbee770c9f947066b`
+Identity decision date: 2026-07-22
+Tasks: TASK-0064 and TASK-0066
+Audit evidence baseline: `5935461f3f514c1d085e111bbee770c9f947066b`
+Identity Planner baseline: `4521a79841330133d8a9d0e4dbe304224128e00b`
 
 ## Executive decision
 
-Project Forge has a credible, verified local core, but its current public
-identity and distribution surface are not launch-ready.
+Rulden is the selected public identity recommendation for the open-source core.
+Rulden Cloud is the selected future hosted-product name.
+
+This identity decision is complete for documentation and implementation
+planning. It does not authorize public launch, namespace reservation, domain
+registration, repository renaming, package publication, or trademark filing.
 
 The recommended product model is:
 
-1. a self-contained open-source core distributed through a public npm package;
-2. an optional hosted control plane that consumes stable public contracts;
-3. a distinctive replacement brand, package name, scope, repository name, and
-   CLI binary selected before public beta.
+1. the self-contained Rulden open-source core distributed through
+   `@rulden/cli`;
+2. the optional Rulden Cloud control plane consuming stable public contracts;
+3. a project-local exact-version CLI installation with the `rulden` binary.
 
-The words `Forge`, `Project Forge`, and `ForgePilot` remain internal working
-names. They must not be treated as approved public identities.
-
+`Project Forge`, `Forge`, and `ForgePilot` remain internal or historical names
+until later implementation tasks perform approved migrations. They are not
+approved permanent public identities.
 ## Confirmed core capability
 
 The verified open-source core currently includes:
@@ -140,41 +146,39 @@ defect.
 
 ## Naming strategy
 
-### Current evidence
+### Selected identity
 
-The current naming surface has strong collision risk:
+TASK-0066 selects the following complete identity system:
 
-- the unscoped npm package `forge` already exists and exports a `forge` binary;
-- Atlassian actively owns the `@forge` npm namespace and `@forge/cli`, whose
-  binary is also `forge`;
-- other development and AI orchestration packages export `forge`;
-- `project-forge` already exists on npm;
-- GitHub contains many active repositories named `forge` and `project-forge`;
-- GitHub contains several AI-development products named `ForgePilot`;
-- the current internal package `@local/forge-validator` is unpublished but is
-  not a suitable public identity.
+- open-source product: Rulden;
+- hosted product: Rulden Cloud;
+- proposed GitHub organization and repository: `rulden/rulden`;
+- proposed npm scope: `@rulden`;
+- proposed package: `@rulden/cli`;
+- proposed binary: `rulden`;
+- proposed primary domain: `rulden.dev`;
+- proposed fallback domain: `getrulden.com`.
 
-### Decision
+The exact `.com` is registered. Direct point-in-time checks returned no exact
+public record for the npm package, scoped CLI package, PyPI project, crates.io
+crate, GitHub account, GitHub repository, or GitHub organization search.
+
+No namespace, domain, handle, or trademark has been reserved. Formal legal
+clearance has not been performed.
+
+### Current-name retirement
 
 Do not launch publicly under `Forge`, `Project Forge`, `ForgePilot`,
-`@local/forge-validator`, or the generic `forge` binary.
+`@local/forge-validator`, `@forge`, or the generic `forge` binary.
 
-A dedicated naming task must select and verify:
+Historical v0.6.0 and v0.6.1 evidence remains immutable under the original
+names.
 
-- product name;
-- repository name;
-- npm scope;
-- package name;
-- CLI binary;
-- hosted-product name;
-- domains;
-- social handles;
-- preliminary trademark risk;
-- pronunciation, spelling, and searchability.
+### Revalidation
 
-TASK-0064 does not select the replacement name because domain, social, and
-trademark surfaces were not fully verified.
-
+Immediately before TASK-0068 or any public mutation, re-run npm, GitHub,
+package-ecosystem, CLI, RDAP, social, company-name, and official trademark
+checks. A material collision returns the identity decision for review.
 ## Licensing strategy
 
 Apache License 2.0 remains the provisional recommendation for the open-source
@@ -194,36 +198,38 @@ This audit does not add a license. Before adoption:
 
 ## Versioning and compatibility
 
-The public package should begin with an exact beta version after naming and
-package metadata are finalized.
+The first public package candidate is:
 
-The beta contract should define:
+- package: `@rulden/cli`;
+- version: `0.7.0-beta.1`;
+- dist-tag: `beta`;
+- binary: `rulden`;
+- Node.js contract: `>=24 <25`;
+- consumer policy: exact project-local installation.
 
-- semantic-versioning expectations;
-- Node.js support policy;
-- package and CLI naming stability;
-- task and artifact schema compatibility;
-- upgrade and migration behavior;
-- deprecation policy;
-- provenance and checksum verification.
+The beta must not be published as `latest`.
 
-The current `node >=24` constraint is a known adoption risk. It is not changed
-by this audit and must be evaluated deliberately before public beta.
+The public package must not export `forge` as a compatibility binary. Internal
+repository wrappers may remain only until the implementation migration is
+complete.
 
+Node.js support may widen only after TASK-0069 proves additional versions and
+platforms. Historical v0.6.x releases remain unchanged.
 ## Launch sequence
 
-1. Select and verify the replacement identity.
-2. Complete independent secret and history scanning.
-3. Complete license and ownership review.
-4. Prepare public package metadata and unique CLI binary.
-5. Add trusted npm publication with OIDC and provenance.
-6. Publish an exact beta package.
-7. verify clean npm and pnpm consumers on Linux, macOS, and Windows;
-8. migrate ForgePilot from the copied runtime to the exact public package;
-9. complete public README, security, contribution, support, and migration docs;
-10. perform a final public-visibility audit;
-11. change visibility only through a separately approved launch task.
-
+1. Complete TASK-0067 ownership, attribution, and license review.
+2. Revalidate Rulden namespaces, domains, handles, and preliminary trademark
+   surfaces.
+3. Implement `@rulden/cli`, the `rulden` binary, metadata, trusted publishing,
+   provenance, and recovery in TASK-0068.
+4. Verify clean npm and pnpm consumers on Linux, macOS, and Windows in
+   TASK-0069.
+5. Publish an explicitly approved exact beta.
+6. Migrate ForgePilot from the copied runtime to the exact public package.
+7. Complete public README, security, contribution, support, migration, and
+   governance documentation.
+8. Perform a final public-visibility audit.
+9. Change visibility only through a separately approved launch task.
 ## Non-goals of this audit
 
 TASK-0064 does not:

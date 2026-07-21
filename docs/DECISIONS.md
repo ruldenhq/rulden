@@ -113,3 +113,44 @@ through the normal Forge lifecycle.
 A clean independent scanner result closes one security assurance gate. It does
 not authorize public visibility and does not close ownership, license, naming,
 distribution, consumer, documentation, or public-beta gates.
+
+## 2026-07-22 - TASK-0066 public identity and package contract
+
+### Public identity
+
+- Status: Accepted
+- Decision: Select **Rulden** as the public identity recommendation for the
+  open-source core and **Rulden Cloud** as the future hosted-product name.
+- Decision: Use the proposed tuple `rulden/rulden`, `@rulden`,
+  `@rulden/cli`, and binary `rulden`.
+- Context: Three naming rounds considered 285 distinct candidates. A direct
+  read-only preflight found no exact public package or GitHub identity for
+  Rulden, while `rulden.com` is registered and social/trademark surfaces remain
+  unresolved.
+- Consequence: The decision is valid for documentation and implementation
+  planning, but it is not a reservation, publication, or legal-clearance claim.
+
+### Package contract
+
+- Status: Accepted
+- Decision: The first public candidate is
+  `@rulden/cli@0.7.0-beta.1` under the `beta` dist-tag with binary `rulden`.
+- Decision: Use exact project-local npm or pnpm installation. Do not require a
+  PAT, private GitHub access, source checkout, `NODE_PATH`, package linking, a
+  hosted account, or global installation.
+- Decision: The first beta targets Node.js `>=24 <25`; widening requires
+  TASK-0069 compatibility evidence.
+- Decision: The public package does not export `forge` as a compatibility
+  binary.
+
+### Migration and evidence
+
+- Status: Accepted
+- Decision: `Project Forge`, `Forge`, `ForgePilot`,
+  `@local/forge-validator`, and the `forge` binary become internal or
+  historical identities according to the canonical migration map.
+- Decision: Immutable v0.6.0 and v0.6.1 evidence retains historical names and
+  must not be rewritten.
+- Follow-up actions: TASK-0067 licensing; TASK-0068 package and publishing
+  implementation; TASK-0069 cross-platform consumer proof; TASK-0070
+  controlled beta and final external mutation approval.

@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0066` — Select public identity and define the public package contract (`approved`).
+- [ ] `TASK-0066` — Select public identity and define the public package contract (`in_progress`).
 
 ## Next
 
-- [ ] Run Builder for `TASK-0066`.
+- [ ] Run Tester for `TASK-0066`.
 
 ## Later
 
