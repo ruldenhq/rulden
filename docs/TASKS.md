@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0066` — Select public identity and define the public package contract (`in_progress`).
+- [ ] `TASK-0066` — Select public identity and define the public package contract (`ready_for_pr`).
 
 ## Next
 
-- [ ] Run Reviewer for `TASK-0066`.
+- [ ] Prepare PR for `TASK-0066`.
 
 ## Later
 
