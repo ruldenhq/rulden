@@ -1,0 +1,109 @@
+schema_version: 1
+
+id: TASK-0064
+title: "Public launch and distribution readiness audit"
+status: proposed
+workflow: .forge/workflows/feature.yaml
+
+goal: "Audit Project Forge for safe public open-source launch and public npm distribution, document the confirmed private GitHub Release distribution limitation, decide the public product and hosted-product boundary, and produce an evidence-backed readiness strategy without performing publication, rename, visibility, release, or implementation mutations."
+
+in_scope:
+  - "Verify and record the exact synchronized Project Forge baseline, including main, repository cleanliness, active lifecycle state, v0.6.0 and v0.6.1 immutable release evidence, open pull requests, and current CI state."
+  - "Audit Git history and the current repository for credentials, tokens, private keys, passwords, personal data, client secrets, confidential URLs, proprietary material, generated secrets, and other content that could block public visibility."
+  - "Use secret-scanning and history-inspection tools in a way that records findings without printing or committing discovered secret values."
+  - "Audit dependencies, package metadata, copied code, third-party code, generated code, notices, and license compatibility."
+  - "Assess Apache License 2.0 as the provisional open-source core license and document any evidence that would require another license."
+  - "Audit the existing package structure, package contents, CLI binary name, Node.js requirement, installation model, release artifacts, checksums, and distribution documentation."
+  - "Audit GitHub Actions permissions, release workflow assumptions, npm trusted publishing requirements, OIDC usage, provenance requirements, package access, and publication safety."
+  - "Document DF-C008: private GitHub Release assets cannot serve as ordinary public package-manager URL dependencies."
+  - "Classify DF-C008 as a distribution architecture limitation rather than a Forge CLI v0.6.1 runtime defect."
+  - "Confirm npm registry publication as the required primary public installation channel and GitHub Release tarballs as secondary immutable verification artifacts."
+  - "Perform a current naming audit covering product names, repository names, npm scopes, npm package names, CLI binary names, domains, search results, developer tools, AI products, SaaS products, basic trademark risks, social handles, pronunciation, SEO, and brand extensibility."
+  - "Evaluate the current names Project Forge, Forge, ForgePilot, @local/forge-validator, and the forge CLI binary without performing a rename."
+  - "Define the boundary between the public open-source core and the future private or commercial hosted control plane."
+  - "Document what belongs in the open-source core, what may remain hosted or commercial, and what must not be coupled before public beta."
+  - "Create docs/PUBLIC_PRODUCT_STRATEGY.md."
+  - "Create docs/PUBLIC_LAUNCH_READINESS.md."
+  - "Update docs/DOGFOODING_BACKLOG.md with DF-C008 and exact evidence."
+  - "Update docs/DECISIONS.md only for decisions actually supported by completed audit evidence."
+  - "Produce a prioritized list of public-launch blockers, non-blocking risks, accepted risks, and follow-up tasks."
+  - "Refine the sequence and gates for naming, npm distribution, consumer bootstrap, cross-platform validation, repository readiness, and public beta."
+  - "Preserve the existing Git history unless the audit proves that a narrowly scoped security rewrite is unavoidable."
+  - "Run canonical Forge verification and preserve all existing lifecycle behavior."
+  - "Create complete Planner, Builder, Tester, and Reviewer evidence for the audit task."
+
+out_of_scope:
+  - "Changing repository visibility from private to public."
+  - "Publishing any package to npm or another registry."
+  - "Creating or modifying npm organizations, scopes, tokens, trusted-publishing configuration, or registry access."
+  - "Renaming the product, repository, package, npm scope, documentation brand, hosted product, or CLI binary."
+  - "Changing the package version."
+  - "Creating, moving, deleting, replacing, or mutating Git tags."
+  - "Creating, editing, deleting, replacing, or mutating GitHub Releases or release assets."
+  - "Changing immutable v0.6.0 or v0.6.1 release evidence."
+  - "Implementing init, doctor, bootstrap, upgrade, migration, dashboard, GitHub App, synchronization, hosted agent, analytics, billing, RBAC, SSO, or other hosted SaaS functionality."
+  - "Changing Forge Validator runtime behavior or adding unrelated CLI features."
+  - "Rewriting Git history without a separately reviewed security finding and explicit human approval."
+  - "Modifying ForgePilot or resuming ForgePilot TASK-0014."
+  - "Creating implementation PRs, merging PRs, publishing releases, or performing other remote mutations without a later explicit approval."
+  - "Adding unrelated work outside TASK-0064."
+
+allowed_files:
+  - .forge/tasks/TASK-0064.yaml
+  - docs/TASKS.md
+  - .forge/artifacts/TASK-0064/plan-001.md
+  - .forge/artifacts/TASK-0064/build-report-001.md
+  - .forge/artifacts/TASK-0064/test-report-001.md
+  - .forge/artifacts/TASK-0064/review-report-001.md
+  - docs/PUBLIC_PRODUCT_STRATEGY.md
+  - docs/PUBLIC_LAUNCH_READINESS.md
+  - docs/DOGFOODING_BACKLOG.md
+  - docs/DECISIONS.md
+
+protected_files:
+  - .github/workflows/
+  - .forge/project.yaml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - README.md
+  - AGENTS.md
+  - package.json
+  - pnpm-lock.yaml
+  - tools/forge-validator/
+  - scripts/operator/
+  - docs/releases/v0.6.0.md
+  - docs/releases/v0.6.1.md
+  - completed TASK-0001..TASK-0063 contracts and artifacts
+  - immutable v0.6.0 and v0.6.1 tags, releases, and release assets
+
+acceptance_criteria:
+  - id: AC-01
+    description: "The audit records one exact synchronized clean Project Forge baseline and distinguishes current evidence from historical assumptions."
+  - id: AC-02
+    description: "Repository and Git-history security inspection identifies public-visibility blockers without exposing discovered secret values in logs, commits, or task artifacts."
+  - id: AC-03
+    description: "Dependency, third-party-code, package-metadata, notice, and license compatibility findings are documented with an evidence-backed license recommendation."
+  - id: AC-04
+    description: "The naming audit evaluates the current product, repository, package, scope, hosted-product, domain, and CLI names using current external evidence without performing a rename."
+  - id: AC-05
+    description: "DF-C008 is recorded with exact reproduction evidence, correct classification, consumer impact, rejected PAT-based workaround, and npm-based remediation."
+  - id: AC-06
+    description: "The public distribution strategy requires installation without PAT, private repository access, source checkout, package linking, NODE_PATH, or a global CLI."
+  - id: AC-07
+    description: "The public open-source core and future hosted or commercial control-plane boundary is explicit, internally consistent, and reflected in docs/PUBLIC_PRODUCT_STRATEGY.md."
+  - id: AC-08
+    description: "docs/PUBLIC_LAUNCH_READINESS.md provides blockers, risks, accepted risks, launch gates, evidence gaps, and a sequenced follow-up roadmap."
+  - id: AC-09
+    description: "No repository visibility, npm publication, rename, package-version, release, tag, immutable-asset, runtime-code, ForgePilot, or hosted-product mutation occurs."
+  - id: AC-10
+    description: "Existing v0.6.0 and v0.6.1 tags, releases, assets, checksums, and historical evidence remain unchanged."
+  - id: AC-11
+    description: "Canonical Forge verification passes with zero failures after the audit documentation changes."
+  - id: AC-12
+    description: "Planner, Builder, Tester, and Reviewer artifacts are complete, structurally valid, and linked to the exact audit evidence."
+
+required_checks:
+  - verify
