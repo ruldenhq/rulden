@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0066
 title: "Select public identity and define the public package contract"
-status: proposed
+status: approved
 workflow: .forge/workflows/feature.yaml
 
 goal: "Select an evidence-backed public identity for the open-source core and future hosted product, and define the complete public package, CLI, compatibility, versioning, and support contract without publishing, renaming external resources, changing repository visibility, or mutating immutable releases."

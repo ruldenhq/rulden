@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0066` — Select public identity and define the public package contract (`proposed`).
+- [ ] `TASK-0066` — Select public identity and define the public package contract (`approved`).
 
 ## Next
 
-- [ ] Run Planner for `TASK-0066`.
+- [ ] Run Builder for `TASK-0066`.
 
 ## Later
 
