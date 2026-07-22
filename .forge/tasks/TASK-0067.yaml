@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0067
 title: "Resolve Rulden ownership, provenance, attribution, and licensing"
-status: proposed
+status: approved
 workflow: .forge/workflows/feature.yaml
 
 goal: "Establish an evidence-backed ownership, provenance, attribution, and licensing baseline for public Rulden distribution; adopt the exact license and required legal files only when the evidence supports that decision, or produce an explicit BLOCKED outcome with a bounded remediation path, without package migration, publication, repository visibility changes, or other external mutations."

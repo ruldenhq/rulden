@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0067` — Resolve Rulden ownership, provenance, attribution, and licensing (`proposed`).
+- [ ] `TASK-0067` — Resolve Rulden ownership, provenance, attribution, and licensing (`approved`).
 
 ## Next
 
-- [ ] Run Planner for `TASK-0067`.
+- [ ] Run Builder for `TASK-0067`.
 
 ## Later
 
