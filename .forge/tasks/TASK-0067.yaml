@@ -1,0 +1,109 @@
+schema_version: 1
+
+id: TASK-0067
+title: "Resolve Rulden ownership, provenance, attribution, and licensing"
+status: proposed
+workflow: .forge/workflows/feature.yaml
+
+goal: "Establish an evidence-backed ownership, provenance, attribution, and licensing baseline for public Rulden distribution; adopt the exact license and required legal files only when the evidence supports that decision, or produce an explicit BLOCKED outcome with a bounded remediation path, without package migration, publication, repository visibility changes, or other external mutations."
+
+in_scope:
+  - "Record the exact synchronized clean repository baseline, lifecycle state, source revision, inspected paths, commands, and evidence limitations used by the review."
+  - "Create a reproducible inventory of tracked and potentially distributed content classes, including runtime source, shell scripts, workflows, prompts, role and project contracts, templates, tests, fixtures, documentation, Pages assets, release records, generated files, and package metadata."
+  - "Inventory Git authorship, committers, contributors, co-authored trailers, pull-request origins, and bot-generated commits while explicitly stating that Git authorship does not by itself prove copyright ownership."
+  - "Obtain and record the user's factual provenance and ownership confirmations for original, AI-assisted, generated, adapted, copied, employer-owned, client-owned, third-party, unclear-origin, and non-distributable material."
+  - "Classify materially relevant repository content by provenance and assign an evidence-backed disposition: distributable, requires attribution, requires replacement, requires removal, requires permission, or unresolved."
+  - "Review third-party code fragments, templates, workflow fragments, documentation excerpts, schemas, test data, icons, screenshots, binary assets, archives, examples, and copied or adapted material for license and attribution obligations."
+  - "Inventory production, development, bundled, and materially distributed transitive dependencies, plus GitHub Actions and downloaded tools, and distinguish runtime distribution from development-only or separately executed tooling."
+  - "Verify relevant dependency and tool licenses against current package metadata and official upstream sources, and record compatibility, notice, attribution, and redistribution implications."
+  - "Evaluate Apache-2.0 and MIT as primary candidates, and evaluate another SPDX license only when repository evidence demonstrates a concrete need."
+  - "Select one exact SPDX license with a documented engineering rationale, or mark the task BLOCKED when ownership, provenance, permission, or compatibility cannot be established."
+  - "Determine the copyright holder wording and year range from confirmed facts without inventing legal ownership or representing this engineering review as formal legal advice."
+  - "Determine exactly whether LICENSE, NOTICE, THIRD_PARTY_NOTICES.md, source headers, dependency notices, or other attribution files are required, and add only the files supported by the adopted decision."
+  - "Determine the contribution model for the beta stage, including inbound-equals-outbound, DCO, CLA, or temporarily closed external contributions, with a documented rationale and adoption timing."
+  - "Create docs/OWNERSHIP_AND_LICENSING.md as the canonical evidence register for repository inventory, provenance classifications, official sources, unresolved questions, decisions, and READY or BLOCKED outcome."
+  - "Align permitted repository, package, strategy, readiness, decision, and dogfooding metadata with the adopted license decision without renaming the package, binary, product, repository, or version."
+  - "Preserve immutable historical tasks, artifacts, commits, tags, releases, release assets, and original Forge naming in v0.6.x evidence."
+  - "Run focused legal-file and metadata checks plus canonical Forge verification and produce complete Planner, Builder, Tester, and Reviewer evidence."
+
+out_of_scope:
+  - "Claiming a formal legal opinion, guaranteed copyright ownership, trademark clearance, namespace ownership, or legal advice."
+  - "Changing the package name to @rulden/cli, changing the forge binary to rulden, changing the package version, changing runtime entrypoints, or implementing other TASK-0068 migration work."
+  - "Publishing, deprecating, unpublishing, reserving, or otherwise mutating any npm package, scope, organization, token, trusted publisher, provenance setting, or registry configuration."
+  - "Creating or transferring a GitHub organization, renaming or transferring the repository, changing repository visibility, or modifying repository settings."
+  - "Purchasing domains, creating social accounts, reserving handles, filing trademarks, or claiming same-day identity revalidation."
+  - "Creating, moving, deleting, replacing, or mutating Git tags, GitHub Releases, release assets, checksums, or immutable v0.6.0 and v0.6.1 evidence."
+  - "Rewriting Git history, changing completed TASK-0001..TASK-0066 contracts or artifacts, or retroactively editing historical evidence."
+  - "Adding license headers mechanically to every source file without an evidence-backed requirement."
+  - "Implementing cross-platform installation matrices, public beta publication, ForgePilot package migration, repository synchronization, Rulden Cloud, or unrelated runtime and lifecycle features."
+  - "Changing security, release, Pages, operator, or package-publication workflows unless a separately defined blocker proves such a change is required."
+  - "Modifying ForgePilot or resuming ForgePilot TASK-0014."
+
+allowed_files:
+  - .forge/tasks/TASK-0067.yaml
+  - docs/TASKS.md
+  - .forge/artifacts/TASK-0067/plan-001.md
+  - .forge/artifacts/TASK-0067/build-report-001.md
+  - .forge/artifacts/TASK-0067/test-report-001.md
+  - .forge/artifacts/TASK-0067/review-report-001.md
+  - docs/OWNERSHIP_AND_LICENSING.md
+  - LICENSE
+  - NOTICE
+  - THIRD_PARTY_NOTICES.md
+  - CONTRIBUTING.md
+  - README.md
+  - tools/forge-validator/package.json
+  - tools/forge-validator/README.md
+  - docs/PUBLIC_IDENTITY_AND_PACKAGE_CONTRACT.md
+  - docs/PUBLIC_PRODUCT_STRATEGY.md
+  - docs/PUBLIC_LAUNCH_READINESS.md
+  - docs/DECISIONS.md
+  - docs/DOGFOODING_BACKLOG.md
+
+protected_files:
+  - .github/workflows/
+  - .forge/project.yaml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - .forge/prompts/
+  - tools/forge-validator/src/
+  - tools/forge-validator/test/
+  - tools/forge-validator/pnpm-lock.yaml
+  - scripts/
+  - docs/releases/
+  - docs/pages-demo/
+  - completed TASK-0001..TASK-0066 contracts and artifacts
+  - immutable v0.6.0 and v0.6.1 tags, releases, release notes, assets, and checksums
+  - puffynNeroun/forgepilot repository and ForgePilot TASK-0014 state
+
+acceptance_criteria:
+  - id: AC-01
+    description: "The task records the exact repository, branch, definition baseline, main and remote synchronization, lifecycle state, clean-tree state, and verification baseline used by the review."
+  - id: AC-02
+    description: "A reproducible inventory covers every materially distinct tracked or distributed content class and records the reviewed paths, exclusions, and distribution relevance."
+  - id: AC-03
+    description: "Git authorship and contribution evidence is complete, user ownership and provenance assumptions are explicitly confirmed or left unresolved, and no Git identity is misrepresented as automatic copyright ownership."
+  - id: AC-04
+    description: "Original, AI-assisted, generated, adapted, copied, third-party, unclear-origin, and non-distributable material has an evidence-backed classification and disposition, with unresolved items producing an explicit blocker."
+  - id: AC-05
+    description: "Production, development, bundled, relevant transitive, GitHub Action, and downloaded-tool license inventories distinguish what is distributed, separately executed, or development-only and record applicable attribution or notice obligations."
+  - id: AC-06
+    description: "One exact SPDX license is adopted with a documented compatibility and product-strategy rationale, or the task records a measurable BLOCKED outcome and bounded remediation instead of inventing clearance."
+  - id: AC-07
+    description: "LICENSE, NOTICE, THIRD_PARTY_NOTICES.md, copyright wording, source headers, and dependency notices are created or omitted exactly according to the adopted evidence-backed requirements."
+  - id: AC-08
+    description: "The beta-stage contribution model is explicitly selected or deferred with a documented blocker, including the inbound-license rule and whether DCO, CLA, or temporarily closed contributions apply."
+  - id: AC-09
+    description: "Permitted package, README, strategy, readiness, identity, decision, and dogfooding metadata consistently reflects the adopted license and attribution decision without performing TASK-0068 package or binary migration."
+  - id: AC-10
+    description: "docs/OWNERSHIP_AND_LICENSING.md records commands, exact revision, inspected paths, content classifications, official sources, dependency versions, unresolved questions, user confirmations, and a clear READY or BLOCKED conclusion."
+  - id: AC-11
+    description: "No npm publication, namespace reservation, trusted-publishing configuration, domain or social mutation, trademark filing, repository rename or visibility change, tag, release, package-name migration, binary migration, immutable-evidence mutation, or ForgePilot mutation occurs."
+  - id: AC-12
+    description: "Focused checks, canonical validation, the full verify suite, changed-file boundary review, and complete Planner, Builder, Tester, and Reviewer artifact-chain validation pass with zero unexplained failures."
+
+required_checks:
+  - verify
