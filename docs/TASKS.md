@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0067` — Resolve Rulden ownership, provenance, attribution, and licensing (`ready_for_pr`).
+- [ ] No active task.
 
 ## Next
 
-- [ ] Prepare PR for `TASK-0067`.
+- [ ] Define the next task.
 
 ## Later
 
@@ -14,6 +14,7 @@
 
 ## Completed
 
+- [x] `TASK-0067` — Resolve Rulden ownership, provenance, attribution, and licensing (`completed`, 2026-07-23).
 - [x] `TASK-0066` — Select public identity and define the public package contract (`completed`, 2026-07-22).
 - [x] `TASK-0065` — Close public-launch secret and history scanning gate (`completed`, 2026-07-22).
 - [x] `TASK-0064` — Public launch and distribution readiness audit (`completed`, 2026-07-21).
