@@ -1,0 +1,166 @@
+schema_version: 1
+
+id: TASK-0068
+title: "Migrate Forge package and CLI to the public Rulden identity"
+status: proposed
+workflow: .forge/workflows/feature.yaml
+
+goal: >-
+  Implement the approved @rulden/cli@0.7.0-beta.1 package, rulden binary,
+  npm metadata, package inventory, trusted-publishing workflow, migration
+  documentation, and verification baseline without publishing the package.
+
+in_scope:
+  - Replace the internal package identity @local/forge-validator with the approved public package identity @rulden/cli.
+  - Set the package candidate version to 0.7.0-beta.1.
+  - Expose only the public rulden binary from the production package.
+  - Remove the forge compatibility binary from the public package contract.
+  - Apply the exact Apache-2.0 license decision from TASK-0067.
+  - Add the approved public npm metadata, Node.js engine range, keywords, repository links, and public publish configuration.
+  - Include the exact Apache-2.0 license text in the package tarball.
+  - Preserve the CLI-only contract without main or exports fields.
+  - Update public-facing CLI help and package documentation from Forge to Rulden where the text is not immutable historical evidence.
+  - Update package metadata, version, distribution, and installed-consumer tests.
+  - Verify npm and pnpm pack output, tarball inventory, exact package identity, exact binary identity, and source-checkout independence.
+  - Add a minimal npm trusted-publishing workflow using GitHub OIDC, npm provenance, exact version validation, and the beta dist-tag.
+  - Document trusted-publishing prerequisites, operator gates, failure recovery, and the prohibition on long-lived publication tokens.
+  - Preserve repository-local development and lifecycle commands needed to operate this source repository.
+  - Update current public-launch and distribution documentation to the Rulden beta contract.
+  - Produce complete Planner, Builder, Tester, and Reviewer evidence for TASK-0068.
+
+out_of_scope:
+  - Running npm publish or making any npm registry mutation.
+  - Creating or modifying the @rulden npm organization, trusted publisher registration, access policy, owner list, or authentication configuration.
+  - Creating tags, GitHub Releases, release assets, or changing repository visibility.
+  - Renaming the GitHub repository, GitHub owner, local repository directory, or tools/forge-validator directory.
+  - Publishing 0.7.0-beta.1 under the latest dist-tag.
+  - Exporting forge as a compatibility binary from the public package.
+  - Adding a supported JavaScript library API, main field, exports field, or global-installation requirement.
+  - Adding funding metadata.
+  - Expanding Node.js support beyond >=24 <25.
+  - Claiming macOS or Windows compatibility without TASK-0069 evidence.
+  - Performing the TASK-0069 cross-platform consumer-proof work.
+  - Performing the TASK-0070 controlled public beta launch.
+  - Migrating ForgePilot or resuming ForgePilot TASK-0014.
+  - Renaming ForgePilot to Rulden Cloud.
+  - Rewriting v0.6.0, v0.6.1, completed task artifacts, Git history, tags, releases, checksums, or other immutable historical evidence.
+  - Adding NOTICE or third-party notice files without a concrete attribution requirement.
+  - Adding unrelated features or refactoring unrelated lifecycle behavior.
+
+allowed_files:
+  - .forge/tasks/TASK-0068.yaml
+  - docs/TASKS.md
+  - .forge/artifacts/TASK-0068/plan-001.md
+  - .forge/artifacts/TASK-0068/build-report-001.md
+  - .forge/artifacts/TASK-0068/test-report-001.md
+  - .forge/artifacts/TASK-0068/review-report-001.md
+  - .github/workflows/npm-publish.yml
+  - README.md
+  - docs/DECISIONS.md
+  - docs/DISTRIBUTION.md
+  - docs/PUBLIC_LAUNCH_READINESS.md
+  - docs/PUBLIC_PRODUCT_STRATEGY.md
+  - docs/OPERATOR_SCRIPTS.md
+  - tools/forge-validator/package.json
+  - tools/forge-validator/pnpm-lock.yaml
+  - tools/forge-validator/README.md
+  - tools/forge-validator/LICENSE
+  - tools/forge-validator/src/cli.mjs
+  - tools/forge-validator/src/version.mjs
+  - tools/forge-validator/test/cli.test.mjs
+  - tools/forge-validator/test/version.test.mjs
+  - tools/forge-validator/test/distribution-contract.test.mjs
+  - tools/forge-validator/test/helpers/distribution-fixture.mjs
+
+protected_files:
+  - .github/workflows/forge-contracts.yml
+  - .github/workflows/pages.yml
+  - .github/workflows/security-history-scan.yml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - docs/releases/v0.6.0.md
+  - docs/releases/v0.6.1.md
+  - completed TASK-0001..TASK-0067 contracts and artifacts
+  - existing Git tags, GitHub Releases, release assets, and checksums
+
+acceptance_criteria:
+  - id: AC-01
+    description: >-
+      tools/forge-validator/package.json implements the approved public contract:
+      name @rulden/cli, version 0.7.0-beta.1, private false, type module,
+      the approved description, Apache-2.0, the approved repository, homepage,
+      bugs, keywords, Node.js >=24 <25, public publishConfig, and only the
+      rulden binary.
+  - id: AC-02
+    description: >-
+      The package does not define forge as a binary and does not introduce main,
+      exports, funding, global-installation requirements, or an unsupported
+      JavaScript library API.
+  - id: AC-03
+    description: >-
+      The production tarball contains package.json, src runtime modules,
+      README.md, and the exact Apache-2.0 LICENSE, while tests, fixtures,
+      repository task history, docs, scripts, workflows, lockfiles, credentials,
+      caches, and unrelated source material are excluded.
+  - id: AC-04
+    description: >-
+      npm and pnpm pack evidence agrees on the package name, version, filename,
+      inventory, checksum-relevant inputs, binary contract, and absence of
+      bundled dependencies.
+  - id: AC-05
+    description: >-
+      Clean installed-consumer tests prove that @rulden/cli runs through the
+      rulden binary without NODE_PATH, source-checkout imports, package linking,
+      private GitHub access, or undeclared runtime dependencies.
+  - id: AC-06
+    description: >-
+      Installed CLI verification covers help, version, validation, status, next,
+      prompt, workflow, pull-request, and release routes that are applicable to
+      the first beta contract.
+  - id: AC-07
+    description: >-
+      Public-facing package and CLI text uses Rulden and rulden, while immutable
+      v0.6.x evidence and completed historical artifacts retain their original
+      Forge identities.
+  - id: AC-08
+    description: >-
+      A minimal npm trusted-publishing workflow is present with least-privilege
+      permissions, GitHub OIDC, npm provenance, exact 0.7.0-beta.1 validation,
+      beta dist-tag enforcement, verification before publication, and no
+      long-lived npm token architecture.
+  - id: AC-09
+    description: >-
+      The publishing workflow cannot publish from an arbitrary branch or
+      inconsistent package version and documents its required external
+      trusted-publisher registration as a separate human-controlled mutation.
+  - id: AC-10
+    description: >-
+      Distribution and launch documentation explains exact project-local npm
+      and pnpm installation, rulden invocation, beta tagging, provenance,
+      rollback and failure recovery, and explicitly states that TASK-0068 does
+      not publish the package.
+  - id: AC-11
+    description: >-
+      The package retains yaml@2.9.0 as its only production dependency unless
+      separately justified, licensed, vulnerability-reviewed, and approved
+      during Planner review.
+  - id: AC-12
+    description: >-
+      Existing repository lifecycle behavior and canonical Forge contract
+      validation continue to pass after the public package migration.
+  - id: AC-13
+    description: >-
+      No npm publication, organization mutation, trusted-publisher registration,
+      tag, release, visibility change, repository rename, ForgePilot migration,
+      or other out-of-scope external mutation occurs.
+  - id: AC-14
+    description: >-
+      Planner, Builder, Tester, and Reviewer artifacts provide exact evidence
+      for metadata, package inventory, installed consumers, workflow security,
+      documentation alignment, changed-file boundaries, and required checks.
+
+required_checks:
+  - verify
