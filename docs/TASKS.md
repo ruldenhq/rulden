@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0068` — Migrate Forge package and CLI to the public Rulden identity (`proposed`).
+- [ ] `TASK-0068` — Migrate Forge package and CLI to the public Rulden identity (`approved`).
 
 ## Next
 
-- [ ] Run Planner for `TASK-0068`.
+- [ ] Run Builder for `TASK-0068`.
 
 ## Later
 
