@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0068
 title: "Migrate Forge package and CLI to the public Rulden identity"
-status: ready_for_pr
+status: completed
 workflow: .forge/workflows/feature.yaml
 
 goal: >-
