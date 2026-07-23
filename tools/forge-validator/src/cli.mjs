@@ -258,31 +258,31 @@ export function runPrOperatorCommand(
 
 function baseRenderHelp() {
   return [
-    "Forge CLI",
+    "Rulden CLI",
     "",
     "Usage:",
-    "  forge help",
-    "  forge --version",
+    "  rulden help",
+    "  rulden --version",
 
-    "  forge next                         Show the next recommended operator action.",
-    "  forge pr status                    Show read-only PR workflow status.",
-    "  forge release status -- --tag v0.4.0 --target COMMIT --title \"Forge v0.4.0\"",
-    "  forge status",
-    "  forge validate [REPOSITORY]",
-    "  forge smoke",
-    "  forge verify",
-    "  forge run inspect -- --id TASK-XXXX",
-    "  forge run verify -- --id TASK-XXXX",
-    "  forge task new -- --id TASK-XXXX --title \"Task title\"",
-    "  forge task stage -- --id TASK-XXXX --stage planner",
-    "  forge task complete -- --id TASK-XXXX",
-    "  forge task check -- --id TASK-XXXX",
-    "  forge artifact new -- --id TASK-XXXX --type build-report",
-    "  forge artifact finalize -- --id TASK-XXXX --type build-report --attempt 1 [--body-file PATH]",
+    "  rulden next                         Show the next recommended operator action.",
+    "  rulden pr status                    Show read-only PR workflow status.",
+    "  rulden release status -- --tag v0.4.0 --target COMMIT --title \"Rulden v0.4.0\"",
+    "  rulden status",
+    "  rulden validate [REPOSITORY]",
+    "  rulden smoke",
+    "  rulden verify",
+    "  rulden run inspect -- --id TASK-XXXX",
+    "  rulden run verify -- --id TASK-XXXX",
+    "  rulden task new -- --id TASK-XXXX --title \"Task title\"",
+    "  rulden task stage -- --id TASK-XXXX --stage planner",
+    "  rulden task complete -- --id TASK-XXXX",
+    "  rulden task check -- --id TASK-XXXX",
+    "  rulden artifact new -- --id TASK-XXXX --type build-report",
+    "  rulden artifact finalize -- --id TASK-XXXX --type build-report --attempt 1 [--body-file PATH]",
     "  Artifact types: plan, build-report, test-report, review-report.",
-    "  forge prompt ROLE [TASK_ID] [PR_NUMBER]",
-    "  forge prompt --help",
-    "  forge prompt --list",
+    "  rulden prompt ROLE [TASK_ID] [PR_NUMBER]",
+    "  rulden prompt --help",
+    "  rulden prompt --list",
     "",
     "Notes:",
     "  Existing pnpm scripts remain supported.",
@@ -586,15 +586,15 @@ if (isDirectExecution()) {
 export function renderHelp() {
   const baseHelp = baseRenderHelp();
 
-  if (baseHelp.includes("forge pr create-implementation")) {
+  if (baseHelp.includes("rulden pr create-implementation")) {
     return baseHelp;
   }
 
   return `${baseHelp}
 
 PR operator commands:
-  forge pr create-implementation -- --id TASK-XXXX --title "TASK-XXXX: Implementation"
-  forge pr merge-implementation -- --pr 123 --id TASK-XXXX --branch task/TASK-XXXX-example
-  forge pr create-completion -- --id TASK-XXXX --branch chore/complete-TASK-XXXX
-  forge pr merge-completion -- --pr 124 --id TASK-XXXX --branch chore/complete-TASK-XXXX`;
+  rulden pr create-implementation -- --id TASK-XXXX --title "TASK-XXXX: Implementation"
+  rulden pr merge-implementation -- --pr 123 --id TASK-XXXX --branch task/TASK-XXXX-example
+  rulden pr create-completion -- --id TASK-XXXX --branch chore/complete-TASK-XXXX
+  rulden pr merge-completion -- --pr 124 --id TASK-XXXX --branch chore/complete-TASK-XXXX`;
 }

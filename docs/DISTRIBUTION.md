@@ -1,18 +1,46 @@
-# Forge Distribution Contract
+# Rulden Distribution Contract
 
 ## Status
 
-TASK-0059 defines the supported Forge Validator distribution model.
+TASK-0068 prepares `@rulden/cli@0.7.0-beta.1` as a publication-ready public
+beta candidate.
 
-The package candidate version is `0.6.1`. Version `0.6.0` is the latest published and independently verified release. TASK-0063 must publish and independently verify the v0.6.1 GitHub Release assets before v0.6.1 is considered released. It is implemented and verified but is not released. TASK-0060 must independently verify the release commit, create the tag and GitHub Release, and attach the approved tarball.
+TASK-0068 does not publish the package, mutate the npm organization, register
+the trusted publisher, create a Git tag or GitHub Release, or change repository
+visibility.
 
-TASK-0059 does not create a tag, GitHub Release, release asset, registry publication, or deployment.
+Controlled public publication is deferred to TASK-0070.
 
-## Supported operating modes
+Historical v0.6.0 and v0.6.1 GitHub Release evidence remains immutable under
+the former Forge identity. Those releases do not define the current public
+Rulden package contract.
 
-### Source-checkout development mode
+## Public package identity
 
-Use a Project Forge checkout for development and complete repository operations:
+The approved package contract is:
+
+- product: Rulden;
+- package: `@rulden/cli`;
+- candidate version: `0.7.0-beta.1`;
+- public binary: `rulden`;
+- license: Apache-2.0;
+- package access: public;
+- release channel: npm `beta` dist-tag;
+- Node.js engine: `>=24 <25`;
+- production dependency: `yaml@2.9.0`;
+- supported installation model: project-local.
+
+The package does not expose:
+
+- a `forge` compatibility binary;
+- a supported JavaScript library API;
+- `main` or `exports` fields;
+- a global-installation requirement;
+- bundled dependencies.
+
+## Source-checkout development
+
+Repository development continues to use the existing internal source layout:
 
     pnpm -C tools/forge-validator install --frozen-lockfile
     pnpm -C tools/forge-validator verify
@@ -20,186 +48,272 @@ Use a Project Forge checkout for development and complete repository operations:
     node tools/forge-validator/src/cli.mjs status
     node tools/forge-validator/src/cli.mjs next
 
-### Release-consumer mode
+The internal directory name `tools/forge-validator` and `.forge` contract paths
+remain unchanged in TASK-0068. Their renaming is outside this task.
 
-The supported consumer artifact is a versioned npm-compatible tarball produced from `tools/forge-validator` and later attached to a verified GitHub Release.
+## Project-local beta installation
 
-Consumers install the tarball as a project-local dependency and invoke `forge` through npm or pnpm.
+After a separately approved controlled publication, install the exact beta.
 
-The contract does not require:
+With npm:
 
-- public or private npm registry publication;
-- a globally installed `forge`;
-- system `PATH` mutation;
-- package linking;
-- access to the Project Forge checkout;
-- access to source-checkout `node_modules`.
+    npm install --save-exact @rulden/cli@0.7.0-beta.1
+    npm exec -- rulden --version
+    npm exec -- rulden --help
+    npm exec -- rulden validate "$(pwd)"
+    npm exec -- rulden status
 
-## Runtime requirement
+With pnpm:
 
-Forge Validator 0.6.1 requires `Node.js >= 24`.
+    pnpm add --save-exact @rulden/cli@0.7.0-beta.1
+    pnpm exec rulden --version
+    pnpm exec rulden --help
+    pnpm exec rulden validate "$(pwd)"
+    pnpm exec rulden status
 
-    node --version
+Global installation and system `PATH` mutation are not required.
 
-## Produce candidate tarballs
+## Candidate tarballs
 
-Use separate temporary directories because npm and pnpm produce the same filename:
+TASK-0068 verifies npm and pnpm package creation independently.
 
-    rm -rf /tmp/forge-dist
-    mkdir -p /tmp/forge-dist/npm /tmp/forge-dist/pnpm
+Use separate destinations because both tools produce the same filename:
+
+    rm -rf /tmp/rulden-dist
+    mkdir -p /tmp/rulden-dist/npm /tmp/rulden-dist/pnpm
 
     (
       cd tools/forge-validator
-      npm pack --pack-destination /tmp/forge-dist/npm
-      pnpm pack --pack-destination /tmp/forge-dist/pnpm
+      npm pack --pack-destination /tmp/rulden-dist/npm
+      pnpm pack --pack-destination /tmp/rulden-dist/pnpm
     )
 
 Expected filename:
 
-`local-forge-validator-0.6.1.tgz`
+    rulden-cli-0.7.0-beta.1.tgz
+
+A locally generated candidate is verification evidence. It is not a published
+release and must not be presented as one.
 
 ## Packed inventory
 
-The tarball contains package metadata, `README.md`, the `forge` bin entrypoint, and runtime modules under `src`.
+The production tarball must contain:
 
-It excludes tests, lifecycle evidence, task contracts, Git metadata, repository-level documentation, lockfiles, `node_modules`, temporary files, and unrelated content.
+- `package.json`;
+- `README.md`;
+- `LICENSE`;
+- required runtime modules under `src/`.
 
-## Install with npm
+It must exclude:
 
-    npm install --save-exact ./local-forge-validator-0.6.1.tgz
-    npm exec -- forge --version
-    npm exec -- forge --help
-    npm exec -- forge validate "$(pwd)"
-    npm exec -- forge smoke
+- tests and fixtures;
+- repository task contracts and lifecycle artifacts;
+- repository documentation outside the package;
+- GitHub workflows;
+- lockfiles;
+- credentials and authentication files;
+- caches and temporary files;
+- unrelated source material.
 
-## Install with pnpm
+The package inventory must not include a `forge` executable.
 
-    pnpm add --save-exact ./local-forge-validator-0.6.1.tgz
-    pnpm exec forge --version
-    pnpm exec forge --help
-    pnpm exec forge validate "$(pwd)"
-    pnpm exec forge smoke
+## Installed-consumer verification
 
-The supported invocation is project-local. Global installation is not guaranteed.
+Clean npm and pnpm consumers must prove that the packed candidate:
 
-## Installed-package verification
+- installs as `@rulden/cli@0.7.0-beta.1`;
+- exposes `node_modules/.bin/rulden`;
+- runs without `NODE_PATH`;
+- uses no package linking;
+- does not import runtime modules from the source checkout;
+- requires no private GitHub access;
+- requires no undeclared runtime dependencies;
+- returns the exact version from `rulden --version`;
+- provides help, validation, status, next, prompt, workflow, PR, and release
+  routes applicable to the beta contract.
 
-TASK-0059 verifies a clean offline consumer installation that:
+TASK-0069 owns independent Linux, macOS, and Windows consumer proof.
 
-- invokes its own `node_modules/.bin/forge`;
-- has no `NODE_PATH`;
-- does not use package links;
-- does not resolve runtime modules from the source checkout;
-- runs installed help and version output;
-- validates a consumer Forge repository;
-- runs a bounded workflow smoke scenario.
+## Trusted publishing
 
-Repository-specific PR, release, prompt, and development operations remain source-checkout workflows unless a later task expands the consumer contract.
+The repository contains a minimal npm trusted-publishing workflow at:
 
-## Canonical artifact selectors
+    .github/workflows/npm-publish.yml
 
-Canonical external selectors:
+The workflow:
 
-- `plan`;
-- `build-report`;
-- `test-report`;
-- `review-report`.
+- runs only through `workflow_dispatch`;
+- requires repository `rulden/rulden`;
+- requires a public repository;
+- requires `refs/heads/main`;
+- uses least-privilege job permissions;
+- grants `id-token: write` only to the publishing job;
+- verifies the repository before publication;
+- validates the exact package name, version, and binary;
+- inspects the candidate tarball inventory;
+- publishes with npm provenance;
+- publishes under the `beta` dist-tag;
+- does not use a long-lived npm publication token.
 
-Example:
+The workflow remains inert until the human-controlled external prerequisites
+are completed.
 
-    pnpm -C tools/forge-validator run artifact:new --       --id TASK-XXXX       --type build-report
+## External prerequisites
 
-Legacy compatibility aliases remain accepted:
+Before the first publication, an authorized operator must:
 
-- `build_report`;
-- `test_report`;
-- `review_report`.
+1. Revalidate the Rulden npm scope, package name, GitHub identity, domain,
+   company-name, social-handle, and trademark risks.
+2. Create or confirm the `@rulden` npm organization and owner policy.
+3. Register the exact GitHub Actions trusted publisher for:
+   - repository `rulden/rulden`;
+   - workflow `.github/workflows/npm-publish.yml`;
+   - package `@rulden/cli`.
+4. Confirm that the repository is public.
+5. Confirm that the publishing commit is merged into `main`.
+6. Confirm that package version `0.7.0-beta.1` is not already present.
+7. Obtain explicit approval for the external npm mutation.
 
-New commands and documentation use hyphenated selectors. Internal artifact metadata remains underscored to preserve the existing schema and historical evidence.
+These operations are outside TASK-0068.
+
+## Publication command
+
+The controlled workflow publishes the inspected tarball with:
+
+    npm publish "./rulden-cli-0.7.0-beta.1.tgz" \
+      --provenance \
+      --access public \
+      --tag beta
+
+Do not publish the beta under `latest`.
+
+Do not run `npm publish` manually from an operator workstation as a substitute
+for the reviewed trusted-publishing workflow.
 
 ## Upgrade
 
-Install the newer verified tarball and confirm its version:
+Upgrade to an explicitly selected exact version:
 
-    npm install --save-exact ./local-forge-validator-NEW_VERSION.tgz
-    npm exec -- forge --version
-
-or:
-
-    pnpm add --save-exact ./local-forge-validator-NEW_VERSION.tgz
-    pnpm exec forge --version
-
-## Downgrade
-
-Install the selected older verified tarball and confirm its version:
-
-    npm install --save-exact ./local-forge-validator-OLD_VERSION.tgz
-    npm exec -- forge --version
+    npm install --save-exact @rulden/cli@NEW_VERSION
+    npm exec -- rulden --version
 
 or:
 
-    pnpm add --save-exact ./local-forge-validator-OLD_VERSION.tgz
-    pnpm exec forge --version
+    pnpm add --save-exact @rulden/cli@NEW_VERSION
+    pnpm exec rulden --version
+
+Do not silently replace a beta with an unreviewed `latest` version.
+
+## Downgrade and rollback
+
+A package already published to npm is immutable.
+
+If publication succeeds but the beta is defective:
+
+1. Do not overwrite or reuse the published version.
+2. Stop promotion and consumer adoption.
+3. Document the failure.
+4. Prepare a corrected new prerelease version.
+5. Re-run verification and independent consumer tests.
+6. Publish the corrected version only through a separately approved workflow.
+
+Consumers can downgrade to another exact version:
+
+    npm install --save-exact @rulden/cli@OLDER_VERSION
+
+or:
+
+    pnpm add --save-exact @rulden/cli@OLDER_VERSION
 
 ## Uninstall
 
 With npm:
 
-    npm uninstall @local/forge-validator
+    npm uninstall @rulden/cli
 
 With pnpm:
 
-    pnpm remove @local/forge-validator
+    pnpm remove @rulden/cli
 
 No global executable is managed by this contract.
 
 ## Troubleshooting
 
-### `forge: command not found`
+### `rulden: command not found`
 
-Use the project-local binary:
+Use the project-local package runner:
 
-    npm exec -- forge --version
+    npm exec -- rulden --version
 
 or:
 
-    pnpm exec forge --version
+    pnpm exec rulden --version
+
+Confirm that `@rulden/cli` is present in the current project's dependencies.
 
 ### Unsupported Node.js version
 
-Confirm Node.js 24 or newer:
+The beta contract requires Node.js `>=24 <25`:
 
     node --version
 
-### Public registry lookup fails
+TASK-0069 may widen the supported range only after independent evidence.
 
-Forge Validator is not published to the public npm registry. Install a verified GitHub Release tarball by local path.
+### Registry package is unavailable
+
+TASK-0068 does not publish the package. Until TASK-0070 completes a controlled
+publication, public npm installation is expected to fail.
+
+Do not work around this by adding a long-lived npm token or publishing manually.
 
 ### Installed version is unexpected
 
-Run `forge --version`, then reinstall the intended tarball using `--save-exact`.
+Run:
 
-## Obtain the release asset
+    npm exec -- rulden --version
 
-Consumers obtain these assets from the published GitHub Release v0.6.0:
+or:
 
-- `local-forge-validator-0.6.0.tgz`;
-- `local-forge-validator-0.6.0.tgz.sha256`.
+    pnpm exec rulden --version
 
-Verify the downloaded tarball before installation:
+Then reinstall the intended exact version with `--save-exact`.
 
-    sha256sum --check local-forge-validator-0.6.0.tgz.sha256
+### Trusted publication fails
 
-TASK-0060 independently downloaded and verified both published assets. A locally generated candidate tarball is not interchangeable with the published release asset.
+Treat failure as non-publication until npm confirms the exact version and
+provenance.
 
-## Release notes
+Do not repeatedly rerun the workflow without diagnosing:
 
-The published v0.6.0 scope is documented in `docs/releases/v0.6.0.md`. The prepared v0.6.1 patch scope is documented in `docs/releases/v0.6.1.md`.
+- repository, branch, or visibility mismatch;
+- missing trusted-publisher registration;
+- incompatible npm version;
+- package-name or version mismatch;
+- failed verification;
+- unexpected tarball inventory;
+- an already published version.
 
-Tracked release notes do not replace verification of the exact tag, GitHub Release, assets, checksum, downloaded installation, and installed CLI behavior.
+## Historical releases
+
+The following evidence remains immutable:
+
+- `docs/releases/v0.6.0.md`;
+- `docs/releases/v0.6.1.md`;
+- existing v0.6.x tags, releases, assets, and checksums;
+- completed historical task contracts and artifacts.
+
+Historical tarballs and the former `forge` identity are not the public
+installation contract for Rulden.
 
 ## Release boundary
 
-A package version, tracked release notes, and a locally generated tarball do not constitute a release.
+None of the following alone constitutes the Rulden public beta:
 
-Version 0.6.0 is released. TASK-0060 independently downloaded and validated the GitHub Release asset before recording task completion.
+- package metadata in the repository;
+- a local tarball;
+- a successful local test run;
+- a tracked publishing workflow;
+- documentation claiming readiness.
+
+The beta exists only after an explicitly approved trusted publication is
+confirmed from npm and independently installed and verified.

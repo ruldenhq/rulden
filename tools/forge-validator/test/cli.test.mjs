@@ -198,21 +198,21 @@ function withActiveTaskBoard(fn) {
 test("renderHelp includes the concise Forge commands", () => {
   const help = renderHelp();
 
-  assert.match(help, /forge status/);
-  assert.match(help, /forge pr status/);
-  assert.match(help, /forge release status/);
-  assert.match(help, /forge smoke/);
-  assert.match(help, /forge verify/);
-  assert.match(help, /forge task new/);
-  assert.match(help, /forge artifact new/);
-  assert.match(help, /forge prompt ROLE \[TASK_ID\] \[PR_NUMBER\]/);
+  assert.match(help, /rulden status/);
+  assert.match(help, /rulden pr status/);
+  assert.match(help, /rulden release status/);
+  assert.match(help, /rulden smoke/);
+  assert.match(help, /rulden verify/);
+  assert.match(help, /rulden task new/);
+  assert.match(help, /rulden artifact new/);
+  assert.match(help, /rulden prompt ROLE \[TASK_ID\] \[PR_NUMBER\]/);
 });
 
 test("help exits successfully", () => {
   const result = runCli(["help"]);
 
   assert.equal(result.status, 0);
-  assert.match(result.stdout, /Forge CLI/);
+  assert.match(result.stdout, /Rulden CLI/);
   assert.equal(result.stderr, "");
 });
 
@@ -320,7 +320,7 @@ test("resolveCommand maps artifact new", () => {
   });
 });
 
-test("forge status dispatches against the caller Git repository", () => {
+test("rulden status dispatches against the caller Git repository", () => {
   const result = runCli(["status"]);
 
   assert.equal(
@@ -566,10 +566,10 @@ test(
   },
 );
 
-test("renderHelp includes forge next", () => {
+test("renderHelp includes rulden next", () => {
   const help = renderHelp();
 
-  assert.match(help, /forge next/);
+  assert.match(help, /rulden next/);
 });
 
 test("resolveCommand maps next to the caller-repository script", () => {
@@ -580,7 +580,7 @@ test("resolveCommand maps next to the caller-repository script", () => {
   });
 });
 
-test("forge next dispatches successfully", () => {
+test("rulden next dispatches successfully", () => {
   const result = runCli(["next"]);
 
   assert.equal(result.status, 0, result.stderr);
@@ -588,7 +588,7 @@ test("forge next dispatches successfully", () => {
   assert.match(result.stdout, /Next recommended action:/);
 });
 
-test("forge next does not mutate the working tree", () => {
+test("rulden next does not mutate the working tree", () => {
   const before = gitStatus();
 
   const result = runCli(["next"]);
@@ -597,7 +597,7 @@ test("forge next does not mutate the working tree", () => {
 
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stderr, "");
-  assert.equal(after, before, "forge next must not modify repository state");
+  assert.equal(after, before, "rulden next must not modify repository state");
 });
 
 test("resolveCommand maps pr watch to the Forge PR checks watch script", () => {
@@ -619,10 +619,10 @@ test("forge pr watch help dispatches successfully", () => {
 test("renderHelp includes Forge PR operator commands", () => {
   const help = renderHelp();
 
-  assert.match(help, /forge pr create-implementation -- --id TASK-XXXX/);
-  assert.match(help, /forge pr merge-implementation -- --pr 123/);
-  assert.match(help, /forge pr create-completion -- --id TASK-XXXX/);
-  assert.match(help, /forge pr merge-completion -- --pr 124/);
+  assert.match(help, /rulden pr create-implementation -- --id TASK-XXXX/);
+  assert.match(help, /rulden pr merge-implementation -- --pr 123/);
+  assert.match(help, /rulden pr create-completion -- --id TASK-XXXX/);
+  assert.match(help, /rulden pr merge-completion -- --pr 124/);
 });
 
 test("resolvePrOperatorCommand maps create-implementation to packaged Node", () => {
@@ -935,8 +935,8 @@ test("runPrOperatorCommand preserves the caller working directory", () => {
 });
 
 test("renderHelp includes Forge run operator commands", () => {
-  assert.match(renderHelp(), /forge run inspect -- --id TASK-XXXX/);
-  assert.match(renderHelp(), /forge run verify -- --id TASK-XXXX/);
+  assert.match(renderHelp(), /rulden run inspect -- --id TASK-XXXX/);
+  assert.match(renderHelp(), /rulden run verify -- --id TASK-XXXX/);
 });
 
 test("resolveCommand maps run inspect to the operator runner script", () => {
@@ -958,7 +958,7 @@ test("resolveCommand maps run verify to the operator runner script", () => {
 test("renderHelp includes artifact finalize", () => {
   const help = renderHelp();
 
-  assert.match(help, /forge artifact finalize/);
+  assert.match(help, /rulden artifact finalize/);
   assert.match(help, /--attempt 1/);
 });
 
@@ -994,7 +994,7 @@ test("resolveCommand maps artifact finalize", () => {
   );
 });
 
-test("forge artifact finalize help dispatches successfully", () => {
+test("rulden artifact finalize help dispatches successfully", () => {
   const result = runCli([
     "artifact",
     "finalize",
@@ -1013,7 +1013,7 @@ test("forge artifact finalize help dispatches successfully", () => {
 test("renderHelp documents version and canonical artifact selectors", () => {
   const help = renderHelp();
 
-  assert.match(help, /forge --version/);
+  assert.match(help, /rulden --version/);
   assert.match(
     help,
     /plan, build-report, test-report, review-report/,
@@ -1035,7 +1035,7 @@ test("forge version flags exit successfully", () => {
     const result = runCli([flag]);
 
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.stdout, "0.6.1\n");
+    assert.equal(result.stdout, "0.7.0-beta.1\n");
     assert.equal(result.stderr, "");
   }
 });
@@ -1044,7 +1044,7 @@ test("forge version flags exit successfully", () => {
 test("renderHelp includes canonical repository validation", () => {
   assert.match(
     renderHelp(),
-    /forge validate \[REPOSITORY\]/,
+    /rulden validate \[REPOSITORY\]/,
   );
 });
 
@@ -1112,7 +1112,7 @@ test("CLI executes through an installed-style symlink", async () => {
 
     assert.match(
       result.stdout,
-      /Forge CLI/,
+      /Rulden CLI/,
     );
 
     assert.equal(

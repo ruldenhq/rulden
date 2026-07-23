@@ -22,26 +22,27 @@ const cliPath = path.join(
   'cli.mjs',
 );
 
-test('package metadata defines the 0.6.1 candidate contract', () => {
+test('package metadata defines the 0.7.0-beta.1 candidate contract', () => {
   const metadata = readPackageMetadata();
 
-  assert.equal(metadata.name, '@local/forge-validator');
-  assert.equal(metadata.version, '0.6.1');
-  assert.equal(metadata.private, true);
-  assert.equal(metadata.engines.node, '>=24');
+  assert.equal(metadata.name, '@rulden/cli');
+  assert.equal(metadata.version, '0.7.0-beta.1');
+  assert.equal(metadata.private, false);
+  assert.equal(metadata.engines.node, '>=24 <25');
   assert.deepEqual(metadata.files, [
     'src',
     'README.md',
+    'LICENSE',
   ]);
 
   assert.deepEqual(metadata.bin, {
-    forge: './src/cli.mjs',
+    rulden: './src/cli.mjs',
   });
 });
 
 test('readPackageVersion returns the authoritative package version', () => {
   assert.equal(packageJsonPath.endsWith('package.json'), true);
-  assert.equal(readPackageVersion(), '0.6.1');
+  assert.equal(readPackageVersion(), '0.7.0-beta.1');
 });
 
 test('readPackageVersion rejects invalid package metadata versions', async () => {
@@ -69,7 +70,7 @@ test('readPackageVersion rejects invalid package metadata versions', async () =>
   );
 });
 
-test('forge --version and -v print only the package version', () => {
+test('rulden --version and -v print only the package version', () => {
   for (const flag of ['--version', '-v']) {
     const result = spawnSync(
       process.execPath,
@@ -81,7 +82,7 @@ test('forge --version and -v print only the package version', () => {
     );
 
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.stdout, '0.6.1\n');
+    assert.equal(result.stdout, '0.7.0-beta.1\n');
     assert.equal(result.stderr, '');
   }
 });

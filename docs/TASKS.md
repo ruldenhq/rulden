@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0068` — Migrate Forge package and CLI to the public Rulden identity (`approved`).
+- [ ] `TASK-0068` — Migrate Forge package and CLI to the public Rulden identity (`ready_for_pr`).
 
 ## Next
 
-- [ ] Run Builder for `TASK-0068`.
+- [ ] Prepare PR for `TASK-0068`.
 
 ## Later
 

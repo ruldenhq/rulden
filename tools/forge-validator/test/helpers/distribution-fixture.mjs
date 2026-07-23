@@ -23,6 +23,7 @@ export const sourceRepositoryRoot = path.resolve(
 );
 
 export const expectedTarballEntries = Object.freeze([
+  'package/LICENSE',
   'package/README.md',
   'package/package.json',
   'package/src/artifact-types.mjs',
@@ -485,7 +486,7 @@ async function writeConsumerPromptFixtures(
 
 
 export async function installConsumer({
-  forgeTarball,
+  ruldenTarball,
   yamlTarball,
 }) {
   const consumerRoot = await createValidatorFixture();
@@ -513,7 +514,7 @@ export async function installConsumer({
 
     const localForgeTarball = path.join(
       vendorDirectory,
-      path.basename(forgeTarball),
+      path.basename(ruldenTarball),
     );
 
     const localYamlTarball = path.join(
@@ -522,7 +523,7 @@ export async function installConsumer({
     );
 
     await fs.copyFile(
-      forgeTarball,
+      ruldenTarball,
       localForgeTarball,
     );
 
@@ -581,7 +582,7 @@ export async function installConsumer({
       ),
     );
 
-    const forgeInstall = requireSuccessfulCommand(
+    const ruldenInstall = requireSuccessfulCommand(
       'offline Forge installation',
       runCommand(
         'npm',
@@ -599,8 +600,8 @@ export async function installConsumer({
     const installedPackageRoot = path.join(
       consumerRoot,
       'node_modules',
-      '@local',
-      'forge-validator',
+      '@rulden',
+      'cli',
     );
 
     const installedYamlRoot = path.join(
@@ -609,13 +610,13 @@ export async function installConsumer({
       'yaml',
     );
 
-    const forgeBinary = path.join(
+    const ruldenBinary = path.join(
       consumerRoot,
       'node_modules',
       '.bin',
       process.platform === 'win32'
-        ? 'forge.cmd'
-        : 'forge',
+        ? 'rulden.cmd'
+        : 'rulden',
     );
 
     const installedPackageRealPath =
@@ -667,7 +668,7 @@ export async function installConsumer({
       ),
     );
 
-    await fs.access(forgeBinary);
+    await fs.access(ruldenBinary);
 
     await fs.rm(
       vendorDirectory,
@@ -697,10 +698,10 @@ export async function installConsumer({
       installedYamlRoot,
       installedYamlRealPath,
       installedMetadata,
-      forgeBinary,
+      ruldenBinary,
       commandEnvironment,
       yamlInstall,
-      forgeInstall,
+      ruldenInstall,
       vendorDirectory,
       cacheDirectory,
     };
@@ -717,12 +718,12 @@ export async function installConsumer({
   }
 }
 
-export function runInstalledForge(
+export function runInstalledRulden(
   consumer,
   args,
 ) {
   return runCommand(
-    consumer.forgeBinary,
+    consumer.ruldenBinary,
     args,
     {
       cwd: consumer.consumerRoot,

@@ -206,3 +206,43 @@ public repository preparation remain blocking.
 ## TASK-0067 licensing gate update
 
 The ownership and licensing implementation adopts Apache-2.0, records Teslia Oleksandr Oleksiyovych as the current personal copyright holder, and temporarily closes unsolicited external code contributions. The gate is implementation-complete but remains pending independent Tester and Reviewer acceptance and merge.
+
+## TASK-0068 package and publication gate update
+
+TASK-0068 migrates the implementation candidate to the approved Rulden public
+identity without performing an external publication.
+
+Implemented candidate contract:
+
+- package: `@rulden/cli`;
+- version: `0.7.0-beta.1`;
+- binary: `rulden`;
+- license: Apache-2.0;
+- Node.js: `>=24 <25`;
+- production dependency: `yaml@2.9.0`;
+- public package metadata and npm `publishConfig`;
+- package-local Apache-2.0 license inventory;
+- project-local npm and pnpm consumer contract;
+- minimal GitHub OIDC trusted-publishing workflow;
+- npm provenance and `beta` dist-tag enforcement;
+- no long-lived npm publication token architecture.
+
+This update changes the current implementation state of findings PLR-004 and
+PLR-005 from absent to implementation-complete pending independent Tester,
+Reviewer, merge, and external configuration.
+
+It does not close the public-launch gate. The following remain blocked or
+outside TASK-0068:
+
+- same-day namespace and legal revalidation;
+- creation or configuration of the npm organization;
+- npm trusted-publisher registration;
+- actual npm publication;
+- independent installation from the public registry;
+- Linux, macOS, and Windows consumer proof in TASK-0069;
+- controlled public beta launch in TASK-0070;
+- ForgePilot adoption;
+- public repository governance and final visibility audit.
+
+The historical TASK-0064 audit baseline and v0.6.x evidence above remain
+unchanged. Current distribution rules are defined in `docs/DISTRIBUTION.md`.
