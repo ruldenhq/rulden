@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0067` — Resolve Rulden ownership, provenance, attribution, and licensing (`in_progress`).
+- [ ] `TASK-0067` — Resolve Rulden ownership, provenance, attribution, and licensing (`ready_for_pr`).
 
 ## Next
 
-- [ ] Run Reviewer for `TASK-0067`.
+- [ ] Prepare PR for `TASK-0067`.
 
 ## Later
 
