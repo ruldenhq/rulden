@@ -1,0 +1,155 @@
+name: Publish Rulden CLI
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish @rulden/cli beta
+    if: >-
+      github.repository == 'rulden/rulden' &&
+      github.event.repository.private == false &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Validate source identity
+        run: |
+          test "$GITHUB_REPOSITORY" = "rulden/rulden"
+          test "$GITHUB_REF" = "refs/heads/main"
+          test "$GITHUB_EVENT_NAME" = "workflow_dispatch"
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v6
+        with:
+          version: 11.6.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Install package dependencies
+        run: pnpm -C tools/forge-validator install --frozen-lockfile
+
+      - name: Verify repository contracts
+        run: pnpm -C tools/forge-validator verify
+
+      - name: Validate publish contract
+        working-directory: tools/forge-validator
+        run: |
+          node - <<'NODE'
+          const { execFileSync } = require('node:child_process');
+          const pkg = require('./package.json');
+
+          const npmVersion = execFileSync(
+            'npm',
+            ['--version'],
+            { encoding: 'utf8' },
+          ).trim();
+
+          const [npmMajor, npmMinor] = npmVersion
+            .split('.')
+            .map(Number);
+
+          if (
+            npmMajor < 11 ||
+            (npmMajor === 11 && npmMinor < 5)
+          ) {
+            throw new Error(
+              `npm >=11.5.1 is required, received ${npmVersion}`,
+            );
+          }
+
+          if (pkg.name !== '@rulden/cli') {
+            throw new Error(`Unexpected package name: ${pkg.name}`);
+          }
+
+          if (pkg.version !== '0.7.0-beta.1') {
+            throw new Error(`Unexpected version: ${pkg.version}`);
+          }
+
+          if (!pkg.bin || pkg.bin.rulden !== './src/cli.mjs') {
+            throw new Error('Unexpected binary contract');
+          }
+
+          console.log('Publish contract passed');
+          NODE
+
+      - name: Pack and inspect candidate
+        working-directory: tools/forge-validator
+        run: |
+          npm pack --json > /tmp/rulden-pack.json
+
+          node - <<'NODE'
+          const fs = require('node:fs');
+
+          const [pack] = JSON.parse(
+            fs.readFileSync('/tmp/rulden-pack.json', 'utf8'),
+          );
+
+          if (pack.name !== '@rulden/cli') {
+            throw new Error(`Unexpected packed name: ${pack.name}`);
+          }
+
+          if (pack.version !== '0.7.0-beta.1') {
+            throw new Error(`Unexpected packed version: ${pack.version}`);
+          }
+
+          const files = pack.files.map(({ path }) => path);
+
+          for (const required of [
+            'LICENSE',
+            'README.md',
+            'package.json',
+          ]) {
+            if (!files.includes(required)) {
+              throw new Error(`Packed candidate is missing ${required}`);
+            }
+          }
+
+          const forbidden = files.filter(
+            (file) =>
+              file.startsWith('test/') ||
+              file === 'pnpm-lock.yaml' ||
+              file === 'pack.json',
+          );
+
+          if (forbidden.length > 0) {
+            throw new Error(
+              `Packed candidate contains forbidden files: ${forbidden.join(', ')}`,
+            );
+          }
+
+          fs.writeFileSync(
+            '/tmp/rulden-tarball-name',
+            `${pack.filename}\n`,
+          );
+
+          console.log(`Packed candidate verified: ${pack.filename}`);
+          NODE
+
+      - name: Publish beta package
+        working-directory: tools/forge-validator
+        run: |
+          TARBALL="$(cat /tmp/rulden-tarball-name)"
+          npm publish "./${TARBALL}" --provenance --access public --tag beta

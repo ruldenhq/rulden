@@ -1,12 +1,12 @@
-# Forge
+# Rulden
 
-Forge is a local-first workflow toolkit for safe AI-assisted software delivery.
+Rulden is a local-first workflow toolkit for safe AI-assisted software delivery.
 
 It helps humans and AI coding tools build software through small, reviewable, evidence-backed steps instead of chaotic prompt-to-code edits.
 
-Forge is not another AI agent. It is the workflow layer around AI-assisted development.
+Rulden is not another autonomous coding agent. It is the repository-native workflow layer around AI-assisted development.
 
-## Why Forge Exists
+## Why Rulden Exists
 
 AI coding tools are powerful, but raw AI-assisted development often turns into a mess:
 
@@ -18,7 +18,7 @@ AI coding tools are powerful, but raw AI-assisted development often turns into a
 - review evidence scattered across chat history;
 - task status living in someone's head instead of the repository.
 
-Forge solves this by making the delivery process explicit.
+Rulden solves this by making the delivery process explicit.
 
 The model is simple:
 
@@ -30,11 +30,11 @@ The model is simple:
 6. Merge through a PR.
 7. Complete the task only after the implementation is merged.
 
-AI can still help write code. Forge makes the process safe, visible, and verifiable.
+AI can still help write code. Rulden makes the process safe, visible, and verifiable.
 
-## What Forge Does
+## What Rulden Does
 
-Forge provides a repository-based workflow for AI-assisted software development.
+Rulden provides a repository-based workflow for AI-assisted software development.
 
 It currently includes:
 
@@ -44,13 +44,13 @@ It currently includes:
 - allowed files and protected files per task;
 - task board tracking in `docs/TASKS.md`;
 - lifecycle commands for task creation, stage transitions, artifact scaffolding, completion, status, smoke testing, and validation;
-- a packaged `forge` CLI entrypoint;
+- a packaged `rulden` CLI entrypoint;
 - a contract validator;
 - a GitHub Actions verification workflow.
 
-Forge is designed to work alongside tools like ChatGPT, Cursor, Codex, Aider, OpenHands, or any other coding assistant.
+Rulden is designed to work alongside tools like ChatGPT, Cursor, Codex, Aider, OpenHands, or any other coding assistant.
 
-Those tools can produce changes. Forge controls the delivery workflow around those changes.
+Those tools can produce changes. Rulden controls the delivery workflow around those changes.
 
 ## The Core Idea
 
@@ -62,7 +62,7 @@ Chaotic AI coding usually looks like this:
 - forget why something changed;
 - ship with weak review evidence.
 
-Forge pushes the process toward this:
+Rulden pushes the process toward this:
 
 - define the task;
 - constrain the scope;
@@ -82,7 +82,7 @@ Clone the repository:
     git clone https://github.com/puffynNeroun/ai-project-template.git
     cd ai-project-template
 
-Install dependencies from the Forge Validator package:
+Install dependencies from the Rulden CLI package:
 
     pnpm -C tools/forge-validator install
 
@@ -103,7 +103,7 @@ Expected baseline:
     tests 214
     pass 214
     fail 0
-    Forge contract validation passed
+    Rulden contract validation passed
 
 ## Demo
 
@@ -115,33 +115,57 @@ Read:
 
 The demo walks through a small documentation task from task definition through planning, build evidence, test evidence, review evidence, PR readiness, and completion.
 
-## Forge CLI
+## Rulden CLI
 
-Forge Validator now exposes a packaged `forge` bin entrypoint.
+Rulden exposes the public CLI binary `rulden`.
 
-The existing pnpm commands remain the most explicit and reliable way to run the current repository directly:
+The current repository can be operated directly from its source checkout:
 
     pnpm -C tools/forge-validator run status
     pnpm -C tools/forge-validator run workflow:smoke
     pnpm -C tools/forge-validator verify
 
-The packaged CLI supports the concise command shape:
+The public CLI command surface includes:
 
-    forge --version
-    forge status
-    forge validate [REPOSITORY]
-    forge smoke
-    forge verify
-    forge task new -- --id TASK-XXXX --title "Task title"
-    forge task stage -- --id TASK-XXXX --stage planner
-    forge task complete -- --id TASK-XXXX
-    forge artifact new -- --id TASK-XXXX --type plan
-    forge artifact finalize -- --id TASK-XXXX --type plan --attempt 1 --body-file docs/plan-body.md
-    forge artifact finalize -- --id TASK-XXXX --type plan --attempt 1
+    rulden --version
+    rulden help
+    rulden status
+    rulden next
+    rulden validate [REPOSITORY]
+    rulden smoke
+    rulden verify
+    rulden task new -- --id TASK-XXXX --title "Task title"
+    rulden task stage -- --id TASK-XXXX --stage planner
+    rulden task complete -- --id TASK-XXXX
+    rulden artifact new -- --id TASK-XXXX --type plan
+    rulden artifact finalize -- --id TASK-XXXX --type plan --attempt 1
+    rulden pr status
+
+### Project-local beta installation
+
+TASK-0068 prepares `@rulden/cli@0.7.0-beta.1` as a publication-ready beta candidate. It does not publish the package.
+
+After the separately approved controlled publication, install the exact beta as a project-local dependency.
+
+With npm:
+
+    npm install --save-exact @rulden/cli@0.7.0-beta.1
+    npm exec -- rulden --version
+    npm exec -- rulden --help
+
+With pnpm:
+
+    pnpm add --save-exact @rulden/cli@0.7.0-beta.1
+    pnpm exec rulden --version
+    pnpm exec rulden --help
+
+The supported public installation model is project-local. Global installation is not required. The beta requires Node.js `>=24 <25` and is intended for the `beta` dist-tag, not `latest`.
 
 ### Safe artifact finalization
 
-`forge artifact new` creates the artifact path and canonical YAML front matter. After writing the evidence body into a separate Markdown file, finalize it with:
+`rulden artifact new` creates the artifact path and canonical YAML front matter.
+
+From a source checkout, prepare a Markdown body file and finalize the artifact with:
 
     node tools/forge-validator/src/cli.mjs artifact finalize -- --id TASK-XXXX --type plan --attempt 1 --body-file docs/plan-body.md
 
@@ -149,7 +173,7 @@ Supported type names are `plan`, `build-report`, `test-report`, and `review-repo
 
 The body file contains Markdown body content only. It must not contain another YAML front matter document. Relative paths resolve from the repository root; absolute paths are also accepted.
 
-The finalizer preserves the existing front matter bytes, replaces only the Markdown body, rejects empty content and scaffold residue, and runs canonical Forge validation. If replacement or validation fails, Forge attempts to restore the exact original artifact.
+The finalizer preserves the existing front matter bytes, replaces only the Markdown body, rejects empty content and scaffold residue, and runs canonical repository validation. If replacement or validation fails, it attempts to restore the exact original artifact.
 
 Omit `--body-file` to validate an already edited artifact without changing it:
 
@@ -157,18 +181,11 @@ Omit `--body-file` to validate an already edited artifact without changing it:
 
 Finalization is a bounded validation operation. It does not add persistent metadata or a new lifecycle status.
 
-Forge Validator is not published to the public npm registry and does not guarantee a global `forge` executable. Released consumers install a verified tarball as a project-local dependency and invoke it through npm or pnpm. Version 0.6.0 is published and independently verified. Version 0.6.1 remains a release candidate until TASK-0063 publishes and independently verifies the GitHub Release assets. See `docs/DISTRIBUTION.md`, `docs/releases/v0.6.0.md`, and `docs/releases/v0.6.1.md`.
-
-For direct local execution during development, you can run the CLI entrypoint with Node:
-
-    node tools/forge-validator/src/cli.mjs help
-    node tools/forge-validator/src/cli.mjs status
-    node tools/forge-validator/src/cli.mjs smoke
-    node tools/forge-validator/src/cli.mjs verify
+Historical v0.6.0 and v0.6.1 release evidence remains unchanged under the former Forge identity. Those releases do not define the public Rulden package installation contract. See `docs/DISTRIBUTION.md`, `docs/releases/v0.6.0.md`, and `docs/releases/v0.6.1.md`.
 
 ## Lifecycle
 
-Forge uses a staged lifecycle.
+Rulden uses a staged lifecycle.
 
 ### 1. Define a task
 
@@ -224,7 +241,7 @@ A task becomes `ready_for_pr` only after the review gate is accepted.
 
 The implementation is pushed as a PR.
 
-CI runs Forge verification before merge.
+CI runs Rulden verification before merge.
 
 ### 7. Completion
 
@@ -234,7 +251,7 @@ This marks the task as `completed`, clears the active task board, and leaves the
 
 ## Artifacts Are Evidence
 
-Forge artifacts are not decorative markdown.
+Rulden artifacts are not decorative markdown.
 
 They are persistent evidence that the work went through the required delivery gates.
 
@@ -251,7 +268,7 @@ This matters because chat history is fragile. Repository evidence is durable.
 
 ## Safety Model
 
-Forge is built around boring but valuable safety controls.
+Rulden is built around boring but valuable safety controls.
 
 ### Allowed files
 
@@ -282,11 +299,11 @@ Artifacts include structured frontmatter with:
 - outcome;
 - input artifacts.
 
-This lets Forge validate the chain of evidence.
+This lets Rulden validate the chain of evidence.
 
 ### Git and PR gates
 
-Forge is designed around clean working trees, small branches, PR checks, merge discipline, and completion commits.
+Rulden is designed around clean working trees, small branches, PR checks, merge discipline, and completion commits.
 
 The goal is not speed at any cost. The goal is controlled delivery.
 
@@ -316,7 +333,7 @@ After the implementation PR is merged:
 
 ## Bootstrap a Real Project
 
-Forge can be used as a template for real product repositories.
+Rulden can be used as a template for real product repositories.
 
 See:
 
@@ -324,11 +341,11 @@ See:
 
 That guide explains how to create a new project from this template, adapt the project identity, run baseline checks, and start the first real product task.
 
-Pixardia is an example direction for applying Forge to a real product workflow.
+Pixardia is an example direction for applying Rulden to a real product workflow.
 
 ## Current Status
 
-Forge currently has:
+Rulden currently has:
 
 - file-based task contracts;
 - lifecycle artifacts;
@@ -348,7 +365,7 @@ Current verification baseline:
     tests 214
     pass 214
     fail 0
-    Forge contract validation passed
+    Rulden contract validation passed
 
 ## Roadmap
 
@@ -369,18 +386,18 @@ Later:
 
 The later items are not implemented yet.
 
-## What Forge Is Not
+## What Rulden Is Not
 
-Forge is not:
+Rulden is not:
 
 - a replacement for ChatGPT, Cursor, Codex, Aider, or OpenHands;
 - a fully autonomous coding agent;
 - a magic website generator;
-- an npm-published public package at the moment;
+- a generally available stable npm package;
 - a SaaS product;
 - a substitute for engineering judgment.
 
-Forge is the workflow layer that keeps AI-assisted development structured.
+Rulden is the workflow layer that keeps AI-assisted development structured.
 
 ## Development Commands
 
@@ -409,7 +426,7 @@ Keep the scope tight.
 
 Small tasks, explicit plans, persistent evidence, and verification before merge.
 
-That is the point of Forge.
+That is the point of Rulden.
 
 
 ## Visual Demo

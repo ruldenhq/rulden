@@ -19,7 +19,7 @@ export function readPackageMetadata(
     source = fs.readFileSync(metadataPath, 'utf8');
   } catch (error) {
     throw new Error(
-      `Unable to read Forge package metadata: ${metadataPath}`,
+      `Unable to read Rulden package metadata: ${metadataPath}`,
       {
         cause: error,
       },
@@ -32,7 +32,7 @@ export function readPackageMetadata(
     metadata = JSON.parse(source);
   } catch (error) {
     throw new Error(
-      `Forge package metadata is not valid JSON: ${metadataPath}`,
+      `Rulden package metadata is not valid JSON: ${metadataPath}`,
       {
         cause: error,
       },
@@ -53,7 +53,7 @@ export function readPackageVersion(
     || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)
   ) {
     throw new Error(
-      `Forge package metadata has an invalid version: ${String(version)}`,
+      `Rulden package metadata has an invalid version: ${String(version)}`,
     );
   }
 

@@ -1,6 +1,6 @@
-# Forge Validator
+# Rulden CLI
 
-This package validates the current v1 Forge contracts for this repository. It checks `.forge/project.yaml`, `.forge/workflows/feature.yaml`, referenced role files, `.forge/tasks/task.template.yaml`, active `.forge/tasks/TASK-*.yaml` files, and existing live persistent stage artifacts under `.forge/artifacts/TASK-*/`.
+Rulden is a repository-native CLI for governing AI-assisted software delivery. It validates the current v1 `.forge` contracts for this repository. It checks `.forge/project.yaml`, `.forge/workflows/feature.yaml`, referenced role files, `.forge/tasks/task.template.yaml`, active `.forge/tasks/TASK-*.yaml` files, and existing live persistent stage artifacts under `.forge/artifacts/TASK-*/`.
 
 The validator is read-only. It does not execute project commands, run workflows, persist artifacts, mutate files, or act as a general YAML linter.
 
@@ -107,7 +107,7 @@ pnpm -C tools/forge-validator run status -- --task TASK-0010
 
 ## Exit Codes
 
-Validation exits `0` when the Forge contracts are valid. It exits `1` when contract errors are found.
+Validation exits `0` when the repository contracts are valid. It exits `1` when contract errors are found.
 
 ## CI
 
@@ -201,23 +201,27 @@ The command refuses to run when:
 
 The command intentionally does not create artifact reports, branches, commits, pushes, pull requests, merges, releases, or task completion updates.
 
-## Release-consumer tarball
+## Project-local beta installation
 
-The supported consumer package is a verified versioned tarball installed as a project-local dependency.
+TASK-0068 prepares `@rulden/cli@0.7.0-beta.1` as a publication-ready beta candidate. It does not publish the package.
+
+After the separately approved controlled publication, install the exact beta as a project-local dependency.
 
 With npm:
 
-    npm install --save-exact ./local-forge-validator-0.6.1.tgz
-    npm exec -- forge --version
-    npm exec -- forge --help
+    npm install --save-exact @rulden/cli@0.7.0-beta.1
+    npm exec -- rulden --version
+    npm exec -- rulden --help
 
 With pnpm:
 
-    pnpm add --save-exact ./local-forge-validator-0.6.1.tgz
-    pnpm exec forge --version
-    pnpm exec forge --help
+    pnpm add --save-exact @rulden/cli@0.7.0-beta.1
+    pnpm exec rulden --version
+    pnpm exec rulden --help
 
-Forge Validator 0.6.1 requires Node.js 24 or newer. Public npm publication and guaranteed global installation are not part of the contract.
+The supported public installation model is project-local. Global installation is not required.
+
+The beta requires Node.js `>=24 <25` and is intended for the `beta` dist-tag, not `latest`.
 
 ## Scaffold an artifact report
 
@@ -228,6 +232,7 @@ pnpm -C tools/forge-validator run artifact:new -- --id TASK-0015 --type plan
 pnpm -C tools/forge-validator run artifact:new -- --id TASK-0015 --type build-report
 pnpm -C tools/forge-validator run artifact:new -- --id TASK-0015 --type test-report
 pnpm -C tools/forge-validator run artifact:new -- --id TASK-0015 --type review-report
+~~~
 
 ## Safe artifact finalization
 
@@ -254,9 +259,7 @@ Validate an already edited artifact without writing:
 
     node tools/forge-validator/src/cli.mjs artifact finalize -- --id TASK-0015 --type build-report --attempt 1
 
-Forge Validator is not published to the public npm registry and global installation is not guaranteed. Released consumers install a verified tarball as a project-local dependency and invoke `forge` through npm or pnpm. Version 0.6.0 is published and independently verified. Version 0.6.1 remains a release candidate until TASK-0063 publishes and independently verifies the GitHub Release asset.
-
-~~~
+Historical v0.6.0 and v0.6.1 release evidence remains unchanged under the former Forge identity. Those releases do not define the public Rulden package installation contract. The current beta candidate is `@rulden/cli@0.7.0-beta.1`, exposed through the `rulden` binary.
 
 Canonical external artifact selectors:
 
@@ -284,7 +287,7 @@ The command intentionally does not change task status, change `docs/TASKS.md`, c
 
 ## Run workflow smoke test
 
-Use the workflow smoke command to validate the full local Forge lifecycle in a temporary fixture repository.
+Use the workflow smoke command to validate the full local Rulden lifecycle in a temporary fixture repository.
 
 Command:
 

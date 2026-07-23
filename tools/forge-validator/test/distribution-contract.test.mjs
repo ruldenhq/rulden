@@ -12,7 +12,7 @@ import {
   listTarballEntries,
   packageRoot,
   requireSuccessfulCommand,
-  runInstalledForge,
+  runInstalledRulden,
   sourceRepositoryRoot,
 } from './helpers/distribution-fixture.mjs';
 
@@ -54,12 +54,12 @@ test(
 
       assert.equal(
         path.basename(fixture.npmPack.tarball),
-        'local-forge-validator-0.6.1.tgz',
+        'rulden-cli-0.7.0-beta.1.tgz',
       );
 
       assert.equal(
         path.basename(fixture.pnpmPack.tarball),
-        'local-forge-validator-0.6.1.tgz',
+        'rulden-cli-0.7.0-beta.1.tgz',
       );
 
       const npmInventory = listTarballEntries(
@@ -98,22 +98,22 @@ test(
       }
 
       consumer = await installConsumer({
-        forgeTarball: fixture.npmPack.tarball,
+        ruldenTarball: fixture.npmPack.tarball,
         yamlTarball: fixture.yamlPack.tarball,
       });
 
       assert.equal(
         consumer.installedMetadata.name,
-        '@local/forge-validator',
+        '@rulden/cli',
       );
 
       assert.equal(
         consumer.installedMetadata.version,
-        '0.6.1',
+        '0.7.0-beta.1',
       );
 
       assert.equal(
-        consumer.installedMetadata.bin.forge,
+        consumer.installedMetadata.bin.rulden,
         './src/cli.mjs',
       );
 
@@ -155,8 +155,8 @@ test(
       );
 
       const help = requireSuccessfulCommand(
-        'installed forge help',
-        runInstalledForge(
+        'installed rulden help',
+        runInstalledRulden(
           consumer,
           [
             '--help',
@@ -166,17 +166,17 @@ test(
 
       assert.match(
         help.stdout,
-        /Forge CLI/,
+        /Rulden CLI/,
       );
 
       assert.match(
         help.stdout,
-        /forge validate \[REPOSITORY\]/,
+        /rulden validate \[REPOSITORY\]/,
       );
 
       const version = requireSuccessfulCommand(
-        'installed forge version',
-        runInstalledForge(
+        'installed rulden version',
+        runInstalledRulden(
           consumer,
           [
             '--version',
@@ -186,7 +186,7 @@ test(
 
       assert.equal(
         version.stdout,
-        '0.6.1\n',
+        '0.7.0-beta.1\n',
       );
 
       assert.equal(
@@ -196,7 +196,7 @@ test(
 
       const validation = requireSuccessfulCommand(
         'installed canonical validation',
-        runInstalledForge(
+        runInstalledRulden(
           consumer,
           [
             'validate',
@@ -212,7 +212,7 @@ test(
 
       const smoke = requireSuccessfulCommand(
         'installed workflow smoke',
-        runInstalledForge(
+        runInstalledRulden(
           consumer,
           [
             'smoke',
@@ -227,7 +227,7 @@ test(
 
       const completionHelp = requireSuccessfulCommand(
         'installed completion PR help',
-        runInstalledForge(
+        runInstalledRulden(
           consumer,
           [
             'pr',
@@ -332,7 +332,7 @@ test(
         const result =
           requireSuccessfulCommand(
             route.label,
-            runInstalledForge(
+            runInstalledRulden(
               consumer,
               route.args,
             ),
@@ -466,7 +466,7 @@ test(
         const result =
           requireSuccessfulCommand(
             route.label,
-            runInstalledForge(
+            runInstalledRulden(
               consumer,
               route.args,
             ),
@@ -525,7 +525,7 @@ test(
       const installedPrompt =
         requireSuccessfulCommand(
           'installed consumer prompt rendering',
-          runInstalledForge(
+          runInstalledRulden(
             consumer,
             [
               'prompt',
