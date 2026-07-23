@@ -26,5 +26,7 @@
   },
   "bin": {
     "forge": "./src/cli.mjs"
-  }
+  },
+  "license": "Apache-2.0",
+  "author": "Teslia Oleksandr Oleksiyovych"
 }

@@ -154,3 +154,11 @@ distribution, consumer, documentation, or public-beta gates.
 - Follow-up actions: TASK-0067 licensing; TASK-0068 package and publishing
   implementation; TASK-0069 cross-platform consumer proof; TASK-0070
   controlled beta and final external mutation approval.
+
+## 2026-07-22 - Apache-2.0 ownership and licensing baseline
+
+- Status: Accepted by TASK-0067 Builder, pending independent Tester and Reviewer evaluation.
+- Decision: License the Rulden open-source core under Apache-2.0 with Teslia Oleksandr Oleksiyovych as the current personal copyright holder.
+- Decision: Do not create NOTICE, THIRD_PARTY_NOTICES.md, or mechanical source headers without a concrete attribution or redistribution requirement.
+- Decision: Temporarily close unsolicited external code contributions. The intended later model is inbound-equals-outbound plus DCO 1.1, without a CLA unless a concrete need emerges.
+- Evidence: The read-only Builder audit found zero blocker candidates, the full-history Gitleaks scan was clean, and the only production dependency is separately installed `yaml@2.9.0` under ISC.

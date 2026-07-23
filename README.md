@@ -415,3 +415,11 @@ That is the point of Forge.
 ## Visual Demo
 
 - [Visual GitHub Pages demo](docs/GITHUB_PAGES_DEMO.md)
+
+## License and contributions
+
+Rulden is licensed under the Apache License 2.0. See [`LICENSE`](LICENSE) and
+[`docs/OWNERSHIP_AND_LICENSING.md`](docs/OWNERSHIP_AND_LICENSING.md).
+
+Unsolicited external code contributions are temporarily closed during initial
+beta preparation. See [`CONTRIBUTING.md`](CONTRIBUTING.md).

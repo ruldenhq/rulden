@@ -323,3 +323,7 @@ Regex and entropy scanning cannot prove that no secret exists.
 Future findings must be handled without exposing values. Credential rotation,
 revocation, or Git-history rewriting requires a separate explicitly authorized
 task.
+
+## TASK-0067 licensing outcome
+
+The ownership and licensing audit found no blocker candidates. Apache-2.0 is adopted for the Rulden core, with external code contributions temporarily closed. ForgePilot package adoption remains deferred until the later public-package and cross-platform gates are completed.

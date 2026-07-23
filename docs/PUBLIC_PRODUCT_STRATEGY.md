@@ -243,3 +243,7 @@ TASK-0064 does not:
 - modify v0.6.0 or v0.6.1;
 - implement the hosted control plane;
 - resume ForgePilot TASK-0014.
+
+## Open-source license decision
+
+The Rulden open-source core uses Apache-2.0. This preserves permissive commercial and hosted-product use while adding an explicit patent grant and termination terms. Rulden Cloud may remain a separately operated proprietary hosted product connected through published contracts.

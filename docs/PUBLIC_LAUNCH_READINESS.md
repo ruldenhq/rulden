@@ -202,3 +202,7 @@ The runtime and lifecycle baseline are healthy. The identity decision is now
 complete, but licensing, external namespace revalidation, package
 implementation, public distribution, cross-platform consumer proof, and
 public repository preparation remain blocking.
+
+## TASK-0067 licensing gate update
+
+The ownership and licensing implementation adopts Apache-2.0, records Teslia Oleksandr Oleksiyovych as the current personal copyright holder, and temporarily closes unsolicited external code contributions. The gate is implementation-complete but remains pending independent Tester and Reviewer acceptance and merge.
