@@ -304,3 +304,9 @@ The smoke workflow performs this lifecycle:
 10. final board and task state assertions
 
 The command uses a temporary fixture repository and intentionally does not create Git branches, commits, pushes, pull requests, merges, or releases.
+
+## License
+
+The package is licensed under Apache-2.0 as part of the Rulden open-source
+core. The repository root contains the authoritative `LICENSE` file and the
+ownership and attribution decision record.
