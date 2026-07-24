@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0072
 title: "Execute private Rulden repository transfer and verify post-transfer state"
-status: ready_for_pr
+status: completed
 workflow: .forge/workflows/feature.yaml
 
 goal: "Safely transfer the existing private repository from puffynNeroun/ai-project-template to ruldenhq/rulden while preserving history, maintaining private visibility, and producing auditable pre-transfer and post-transfer evidence."
