@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0071
 title: "Finalize Rulden repository publication and ownership strategy"
-status: ready_for_pr
+status: completed
 workflow: .forge/workflows/feature.yaml
 
 goal: "Produce an evidence-based, reviewable decision and operational runbook for publishing the existing Rulden repository under ruldenhq/rulden while preserving trustworthy history, confirming ownership boundaries, and preventing premature external mutations."
