@@ -6,7 +6,7 @@
 
 ## Next
 
-- [ ] Prepare implementation PR for `TASK-0069`.
+- [ ] Prepare PR for `TASK-0069`.
 
 ## Later
 
