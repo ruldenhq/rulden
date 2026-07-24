@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0072` — Execute private Rulden repository transfer and verify post-transfer state (`ready_for_pr`).
+- [ ] No active task.
 
 ## Next
 
-- [ ] Prepare PR for `TASK-0072`.
+- [ ] Define the next task.
 
 ## Later
 
@@ -14,6 +14,7 @@
 
 ## Completed
 
+- [x] `TASK-0072` — Execute private Rulden repository transfer and verify post-transfer state (`completed`, 2026-07-25).
 - [x] `TASK-0071` — Finalize Rulden repository publication and ownership strategy (`completed`, 2026-07-25).
 - [x] `TASK-0070` — Make the local Rulden beta candidate public-ready (`completed`, 2026-07-24).
 - [x] `TASK-0069` — Correct public package and repository references to reserved ruldenhq identities (`completed`, 2026-07-24).
