@@ -172,7 +172,7 @@ in_scope:
   - Implement the approved scope for ${taskId}.
   - Add or update tests for ${taskId}.
   - Update documentation when needed.
-  - Preserve existing Forge Validator verification behavior.
+  - Preserve existing Rulden Validator verification behavior.
 
 out_of_scope:
   - Automatically creating branches, commits, pushes, pull requests, merges, or releases.
@@ -203,7 +203,7 @@ acceptance_criteria:
   - id: AC-02
     description: Tests or verification evidence cover the implemented behavior.
   - id: AC-03
-    description: Existing Forge Validator verification still passes.
+    description: Existing Rulden Validator verification still passes.
   - id: AC-04
     description: The task lifecycle artifacts are created and linked correctly.
 
@@ -269,7 +269,7 @@ export async function scaffoldTask({
 
 export function renderScaffoldResult(result) {
   return [
-    'Forge task scaffold created.',
+    'Rulden task scaffold created.',
     '',
     `Task contract: ${result.taskPath}`,
     `Artifact directory: ${result.artifactDirectory}`,

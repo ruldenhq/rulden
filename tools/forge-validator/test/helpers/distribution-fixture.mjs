@@ -214,7 +214,7 @@ async function discoverSingleTarball(
   return tarballs[0];
 }
 
-async function packForge(
+async function packRulden(
   manager,
   workspaceRoot,
 ) {
@@ -369,12 +369,12 @@ export async function createDistributionFixture() {
   );
 
   try {
-    const npmPack = await packForge(
+    const npmPack = await packRulden(
       'npm',
       workspaceRoot,
     );
 
-    const pnpmPack = await packForge(
+    const pnpmPack = await packRulden(
       'pnpm',
       workspaceRoot,
     );
@@ -512,7 +512,7 @@ export async function installConsumer({
       },
     );
 
-    const localForgeTarball = path.join(
+    const localRuldenTarball = path.join(
       vendorDirectory,
       path.basename(ruldenTarball),
     );
@@ -524,7 +524,7 @@ export async function installConsumer({
 
     await fs.copyFile(
       ruldenTarball,
-      localForgeTarball,
+      localRuldenTarball,
     );
 
     await fs.copyFile(
@@ -583,12 +583,12 @@ export async function installConsumer({
     );
 
     const ruldenInstall = requireSuccessfulCommand(
-      'offline Forge installation',
+      'offline Rulden installation',
       runCommand(
         'npm',
         [
           ...commonInstallArgs,
-          localForgeTarball,
+          localRuldenTarball,
         ],
         {
           cwd: consumerRoot,
@@ -632,7 +632,7 @@ export async function installConsumer({
       )
     ) {
       throw new Error(
-        `Installed Forge package escaped the consumer root: ${installedPackageRealPath}`,
+        `Installed Rulden package escaped the consumer root: ${installedPackageRealPath}`,
       );
     }
 
@@ -654,7 +654,7 @@ export async function installConsumer({
       )
     ) {
       throw new Error(
-        'Installed Forge package resolves into the source repository.',
+        'Installed Rulden package resolves into the source repository.',
       );
     }
 

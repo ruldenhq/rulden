@@ -229,7 +229,7 @@ export async function scaffoldArtifact({
 
 export function renderScaffoldResult(result) {
   return [
-    'Forge artifact scaffold created.',
+    'Rulden artifact scaffold created.',
     '',
     `Task: ${result.taskId}`,
     `Title: ${result.taskTitle}`,

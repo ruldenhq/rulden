@@ -60,7 +60,7 @@ resolve_prompt_runtime() {
   fi
 
   echo \
-    "ERROR: Packaged Forge runtime module not found: prompt.mjs" \
+    "ERROR: Packaged Rulden runtime module not found: prompt.mjs" \
     >&2
 
   return 1
@@ -68,8 +68,8 @@ resolve_prompt_runtime() {
 
 if [[ "${1:-}" =~ ^(--help|-h)$ ]]; then
   cat <<'USAGE'
-Preferred Forge command:
-  forge prompt ROLE [TASK_ID] [PR_NUMBER]
+Preferred Rulden command:
+  rulden prompt ROLE [TASK_ID] [PR_NUMBER]
 
 Compatibility script:
   bash scripts/operator/prompt.sh ROLE [TASK_ID] [PR_NUMBER]

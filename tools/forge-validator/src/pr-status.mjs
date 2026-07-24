@@ -281,7 +281,7 @@ function computeCompletionBranchNextAction(taskId, completionPr, branch) {
   if (prState === 'MERGED') {
     return {
       action: `Run post-task check for ${taskId}.`,
-      suggestedCommand: `forge task check -- --id ${taskId}`,
+      suggestedCommand: `rulden task check -- --id ${taskId}`,
     };
   }
 
@@ -295,7 +295,7 @@ function computeCompletionBranchNextAction(taskId, completionPr, branch) {
   if (target.checks.status === 'pending') {
     return {
       action: `Wait for completion PR #${prNumber} checks.`,
-      suggestedCommand: `forge pr watch -- --pr ${prNumber}`,
+      suggestedCommand: `rulden pr watch -- --pr ${prNumber}`,
     };
   }
 
@@ -309,7 +309,7 @@ function computeCompletionBranchNextAction(taskId, completionPr, branch) {
   if (target.checks.status === 'unknown') {
     return {
       action: `Inspect checks on completion PR #${prNumber}; check data is unavailable.`,
-      suggestedCommand: `forge pr watch -- --pr ${prNumber}`,
+      suggestedCommand: `rulden pr watch -- --pr ${prNumber}`,
     };
   }
 
@@ -322,7 +322,7 @@ function computeCompletionBranchNextAction(taskId, completionPr, branch) {
 
   return {
     action: `Merge completion PR #${prNumber} for ${taskId}.`,
-    suggestedCommand: `forge pr merge-completion -- --pr ${prNumber} --id ${taskId} --branch ${branch}`,
+    suggestedCommand: `rulden pr merge-completion -- --pr ${prNumber} --id ${taskId} --branch ${branch}`,
   };
 }
 
@@ -347,7 +347,7 @@ export function computePrStatusNextAction(status) {
   if (!taskId) {
     return {
       action: 'Define the next task.',
-      suggestedCommand: 'forge task new -- --id TASK-XXXX --title "Task title"',
+      suggestedCommand: 'rulden task new --id TASK-XXXX --title "Task title"',
     };
   }
 
@@ -360,8 +360,8 @@ export function computePrStatusNextAction(status) {
 
   if (taskStatus !== 'ready_for_pr') {
     return {
-      action: `Follow forge next for ${taskId}.`,
-      suggestedCommand: 'forge next',
+      action: `Follow rulden next for ${taskId}.`,
+      suggestedCommand: 'rulden next',
     };
   }
 
@@ -387,13 +387,13 @@ export function computePrStatusNextAction(status) {
     if (isMain) {
       return {
         action: `Create completion PR for ${taskId}.`,
-        suggestedCommand: `forge pr create-completion -- --id ${taskId} --branch ${completionBranchForTask(taskId)}`,
+        suggestedCommand: `rulden pr create-completion -- --id ${taskId} --branch ${completionBranchForTask(taskId)}`,
       };
     }
 
     return {
       action: `Create implementation PR for ${taskId}.`,
-      suggestedCommand: `forge pr create-implementation -- --id ${taskId} --title "${taskId}: Implementation"`,
+      suggestedCommand: `rulden pr create-implementation -- --id ${taskId} --title "${taskId}: Implementation"`,
     };
   }
 
@@ -404,13 +404,13 @@ export function computePrStatusNextAction(status) {
     if (isMain) {
       return {
         action: `Run post-task check for ${taskId}.`,
-        suggestedCommand: `forge task check -- --id ${taskId}`,
+        suggestedCommand: `rulden task check -- --id ${taskId}`,
       };
     }
 
     return {
       action: `Switch to main and continue completion flow for ${taskId}.`,
-      suggestedCommand: 'git switch main && git pull --ff-only origin main && forge next',
+      suggestedCommand: 'git switch main && git pull --ff-only origin main && rulden next',
     };
   }
 
@@ -424,7 +424,7 @@ export function computePrStatusNextAction(status) {
   if (target.checks.status === 'pending') {
     return {
       action: `Wait for ${targetLabel} #${prNumber} checks.`,
-      suggestedCommand: `forge pr watch -- --pr ${prNumber}`,
+      suggestedCommand: `rulden pr watch -- --pr ${prNumber}`,
     };
   }
 
@@ -438,7 +438,7 @@ export function computePrStatusNextAction(status) {
   if (target.checks.status === 'unknown') {
     return {
       action: `Inspect checks on ${targetLabel} #${prNumber}; check data is unavailable.`,
-      suggestedCommand: `forge pr watch -- --pr ${prNumber}`,
+      suggestedCommand: `rulden pr watch -- --pr ${prNumber}`,
     };
   }
 
@@ -452,13 +452,13 @@ export function computePrStatusNextAction(status) {
   if (isMain) {
     return {
       action: `Merge completion PR #${prNumber} for ${taskId}.`,
-      suggestedCommand: `forge pr merge-completion -- --pr ${prNumber} --id ${taskId} --branch ${completionBranchForTask(taskId)}`,
+      suggestedCommand: `rulden pr merge-completion -- --pr ${prNumber} --id ${taskId} --branch ${completionBranchForTask(taskId)}`,
     };
   }
 
   return {
     action: `Merge implementation PR #${prNumber} for ${taskId}.`,
-    suggestedCommand: `forge pr merge-implementation -- --pr ${prNumber} --id ${taskId} --branch ${target.headBranch}`,
+    suggestedCommand: `rulden pr merge-implementation -- --pr ${prNumber} --id ${taskId} --branch ${target.headBranch}`,
   };
 }
 
@@ -507,7 +507,7 @@ export function renderPrStatus(status) {
   const nextAction = status.nextAction ?? computePrStatusNextAction(status);
   const lines = [];
 
-  lines.push('Forge PR Status');
+  lines.push('Rulden PR Status');
   lines.push('');
   lines.push('Current state:');
   lines.push(`- Branch: ${status.lifecycleStatus.git.branch}`);

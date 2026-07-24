@@ -293,7 +293,7 @@ test("merged PR returns idempotent success guidance", () => {
   assert.equal(result.kind, "MERGED");
   assert.equal(
     result.nextCommand,
-    "forge task check -- --id TASK-0061",
+    "rulden task check -- --id TASK-0061",
   );
 });
 

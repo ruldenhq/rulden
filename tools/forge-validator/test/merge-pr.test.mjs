@@ -204,12 +204,12 @@ test(
 
     assert.match(
       help,
-      /forge pr merge-implementation/,
+      /rulden pr merge-implementation/,
     );
 
     assert.match(
       help,
-      /forge pr merge-completion/,
+      /rulden pr merge-completion/,
     );
 
     assert.match(
@@ -1053,7 +1053,7 @@ test(
 
     assert.match(
       stdout.value(),
-      /Forge PR Merge/,
+      /Rulden PR Merge/,
     );
 
     assert.equal(

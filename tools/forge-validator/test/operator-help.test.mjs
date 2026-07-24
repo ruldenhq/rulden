@@ -16,21 +16,21 @@ function runScript(scriptPath, args = []) {
 }
 
 const cases = [
-  ['scripts/operator/create-implementation-pr.sh', [], 'forge pr create-implementation'],
-  ['scripts/operator/check-pr.sh', [], 'forge pr watch'],
-  ['scripts/operator/merge-implementation-pr.sh', [], 'forge pr merge-implementation'],
-  ['scripts/operator/create-completion-pr.sh', [], 'forge pr create-completion'],
-  ['scripts/operator/check-completion-pr.sh', [], 'forge pr watch'],
-  ['scripts/operator/merge-completion-pr.sh', [], 'forge pr merge-completion'],
-  ['scripts/operator/post-task-check.sh', [], 'forge task check'],
-  ['scripts/operator/prompt.sh', ['--help'], 'forge prompt ROLE [TASK_ID] [PR_NUMBER]'],
+  ['scripts/operator/create-implementation-pr.sh', [], 'rulden pr create-implementation'],
+  ['scripts/operator/check-pr.sh', [], 'rulden pr watch'],
+  ['scripts/operator/merge-implementation-pr.sh', [], 'rulden pr merge-implementation'],
+  ['scripts/operator/create-completion-pr.sh', [], 'rulden pr create-completion'],
+  ['scripts/operator/check-completion-pr.sh', [], 'rulden pr watch'],
+  ['scripts/operator/merge-completion-pr.sh', [], 'rulden pr merge-completion'],
+  ['scripts/operator/post-task-check.sh', [], 'rulden task check'],
+  ['scripts/operator/prompt.sh', ['--help'], 'rulden prompt ROLE [TASK_ID] [PR_NUMBER]'],
 ];
 
 for (const [scriptPath, args, forgeCommand] of cases) {
-  test(`${scriptPath} help points to Forge CLI and labels compatibility usage`, () => {
+  test(`${scriptPath} help points to Rulden CLI and labels compatibility usage`, () => {
     const output = runScript(scriptPath, args);
 
-    assert.ok(output.includes('Preferred Forge command:'));
+    assert.ok(output.includes('Preferred Rulden command:'));
     assert.ok(output.includes('Compatibility script:'));
     assert.ok(output.includes(forgeCommand));
     assert.match(output, /bash scripts\/operator\//);

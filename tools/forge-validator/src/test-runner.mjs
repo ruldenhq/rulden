@@ -91,11 +91,11 @@ export function validateTestInventory({
   executionFiles = discoveredFiles,
 }) {
   if (!Array.isArray(discoveredFiles) || discoveredFiles.length === 0) {
-    throw new Error("Forge Validator test inventory is empty.");
+    throw new Error("Rulden Validator test inventory is empty.");
   }
 
   if (!Array.isArray(executionFiles) || executionFiles.length === 0) {
-    throw new Error("Forge Validator execution inventory is empty.");
+    throw new Error("Rulden Validator execution inventory is empty.");
   }
 
   const discovered = discoveredFiles.map((filePath) =>
@@ -124,7 +124,7 @@ export function validateTestInventory({
   ) {
     throw new Error(
       [
-        "Forge Validator test inventory is incomplete.",
+        "Rulden Validator test inventory is incomplete.",
         `Discovered: ${discoveredPaths.join(", ")}`,
         `Execution: ${executionPaths.join(", ")}`,
       ].join(" "),
@@ -139,7 +139,7 @@ export function validateTestInventory({
 
 export function renderTestInventory(relativeFiles) {
   return [
-    "Forge Validator test inventory:",
+    "Rulden Validator test inventory:",
     ...relativeFiles.map((filePath) => `- ${filePath}`),
     `Total: ${relativeFiles.length}`,
   ].join("\n");

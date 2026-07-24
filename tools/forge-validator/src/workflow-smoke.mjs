@@ -155,7 +155,7 @@ export function assertFinalState({ contractText, boardText }, { taskId, title, t
 
 export function renderSmokeResult(result) {
   return [
-    'Forge workflow smoke passed.',
+    'Rulden workflow smoke passed.',
     '',
     `Task: ${result.taskId}`,
     `Title: ${result.title}`,

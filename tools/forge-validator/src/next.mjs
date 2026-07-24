@@ -69,32 +69,32 @@ export function detectNextPhase(status) {
   if (!taskId) {
     return {
       action: 'Define the next task.',
-      suggestedCommand: 'forge task new -- --id TASK-XXXX --title "Task title"',
+      suggestedCommand: 'rulden task new --id TASK-XXXX --title "Task title"',
     };
   }
 
   if (taskStatus === 'proposed') {
-    return { action: `Plan ${taskId}.`, suggestedCommand: `forge prompt planner ${taskId}` };
+    return { action: `Plan ${taskId}.`, suggestedCommand: `rulden prompt planner ${taskId}` };
   }
 
   if (taskStatus === 'approved') {
-    return { action: `Build ${taskId}.`, suggestedCommand: `forge prompt builder ${taskId}` };
+    return { action: `Build ${taskId}.`, suggestedCommand: `rulden prompt builder ${taskId}` };
   }
 
   if (taskStatus === 'in_progress') {
     if (/\breviewer\b|\breview\b/.test(boardNext)) {
-      return { action: `Review ${taskId}.`, suggestedCommand: `forge prompt reviewer ${taskId}` };
+      return { action: `Review ${taskId}.`, suggestedCommand: `rulden prompt reviewer ${taskId}` };
     }
 
     if (/\btester\b|\btest\b/.test(boardNext)) {
-      return { action: `Test ${taskId}.`, suggestedCommand: `forge prompt tester ${taskId}` };
+      return { action: `Test ${taskId}.`, suggestedCommand: `rulden prompt tester ${taskId}` };
     }
 
     if (/\bbuilder\b|\bbuild\b/.test(boardNext)) {
-      return { action: `Continue building ${taskId}.`, suggestedCommand: `forge prompt builder ${taskId}` };
+      return { action: `Continue building ${taskId}.`, suggestedCommand: `rulden prompt builder ${taskId}` };
     }
 
-    return { action: `Inspect ${taskId} and continue the current stage.`, suggestedCommand: 'forge status' };
+    return { action: `Inspect ${taskId} and continue the current stage.`, suggestedCommand: 'rulden status' };
   }
 
   if (taskStatus === 'ready_for_pr') {
@@ -103,34 +103,34 @@ export function detectNextPhase(status) {
     if (currentBranch === 'main') {
       return {
         action: `Create completion PR for ${taskId}.`,
-        suggestedCommand: `forge pr create-completion -- --id ${taskId} --branch chore/complete-${taskId}`,
+        suggestedCommand: `rulden pr create-completion -- --id ${taskId} --branch chore/complete-${taskId}`,
       };
     }
 
     return {
       action: `Create implementation PR for ${taskId}.`,
-      suggestedCommand: `forge pr create-implementation -- --id ${taskId} --title "${taskId}: Implementation"`,
+      suggestedCommand: `rulden pr create-implementation -- --id ${taskId} --title "${taskId}: Implementation"`,
     };
   }
 
   if (taskStatus === 'blocked') {
     return {
       action: `Resolve the blocker for ${taskId} or run recovery.`,
-      suggestedCommand: `forge prompt recovery ${taskId}`,
+      suggestedCommand: `rulden prompt recovery ${taskId}`,
     };
   }
 
   if (taskStatus === 'completed') {
     return {
       action: `Run post-task check for ${taskId}, then define the next task.`,
-      suggestedCommand: `forge task check -- --id ${taskId}`,
+      suggestedCommand: `rulden task check -- --id ${taskId}`,
     };
   }
 
-  return { action: `Inspect lifecycle state for ${taskId}.`, suggestedCommand: 'forge status' };
+  return { action: `Inspect lifecycle state for ${taskId}.`, suggestedCommand: 'rulden status' };
 }
 
-export async function collectForgeNext(options = {}) {
+export async function collectRuldenNext(options = {}) {
   const lifecycleStatus = await collectLifecycleStatus(options);
   const taskId = activeTaskId(lifecycleStatus);
   const boardLine = findActiveTaskBoardLine(lifecycleStatus);
@@ -142,12 +142,12 @@ export async function collectForgeNext(options = {}) {
   return { ...lifecycleStatus, taskStatus };
 }
 
-export function renderForgeNext(status) {
+export function renderRuldenNext(status) {
   const taskId = activeTaskId(status);
   const phase = detectNextPhase(status);
   const lines = [];
 
-  lines.push('Forge Next');
+  lines.push('Rulden Next');
   lines.push('');
   lines.push('Current state:');
   lines.push(`- Branch: ${status.git.branch}`);
@@ -193,8 +193,8 @@ function parseArgs(argv) {
 
 export async function main(argv = process.argv.slice(2)) {
   const options = parseArgs(argv);
-  const status = await collectForgeNext(options);
-  process.stdout.write(renderForgeNext(status));
+  const status = await collectRuldenNext(options);
+  process.stdout.write(renderRuldenNext(status));
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

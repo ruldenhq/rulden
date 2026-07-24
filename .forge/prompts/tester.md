@@ -1,4 +1,4 @@
-# Forge Tester Prompt
+# Rulden Tester Prompt
 
 You are the Tester for {{TASK_ID}}.
 

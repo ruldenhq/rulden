@@ -12,7 +12,7 @@ TASK_ID="${1:-}"
 forge_info "Git state"
 git status --short --branch
 
-forge_info "Forge status"
+forge_info "Rulden status"
 pnpm -C tools/forge-validator run status
 
 if [ -n "$TASK_ID" ]; then
@@ -32,8 +32,8 @@ if [ -n "$TASK_ID" ]; then
   done
 fi
 
-forge_info "Forge verify"
-forge_run_compact_verify "/tmp/forge-${TASK_ID:-operator}-check-state-verify.log"
+forge_info "Rulden verify"
+forge_run_compact_verify "/tmp/rulden-${TASK_ID:-operator}-check-state-verify.log"
 
 echo
 echo "CHECK_STATE_OK=1"

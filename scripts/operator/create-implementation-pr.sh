@@ -12,10 +12,10 @@ source "${SCRIPT_DIR}/lib.sh"
 
 usage() {
   cat <<'USAGE'
-Create an implementation pull request through the packaged Forge runtime.
+Create an implementation pull request through the packaged Rulden runtime.
 
-Preferred Forge command:
-  forge pr create-implementation -- --id TASK-XXXX --title "TASK-XXXX: Implementation"
+Preferred Rulden command:
+  rulden pr create-implementation -- --id TASK-XXXX --title "TASK-XXXX: Implementation"
 
 Compatibility script:
   bash scripts/operator/create-implementation-pr.sh TASK-XXXX "TASK-XXXX: Implementation"

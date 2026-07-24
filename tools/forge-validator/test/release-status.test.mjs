@@ -18,7 +18,7 @@ const tagObject = "1111111111111111111111111111111111111111";
 function validGithubRelease(overrides = {}) {
   return {
     tagName: "v0.4.0",
-    name: "Forge v0.4.0",
+    name: "Rulden v0.4.0",
     url: "https://github.com/example/repo/releases/tag/v0.4.0",
     publishedAt: "2026-07-05T00:00:00Z",
     targetCommitish: target,
@@ -32,7 +32,7 @@ function validStatus(overrides = {}) {
   return computeReleaseStatus({
     tag: "v0.4.0",
     target,
-    title: "Forge v0.4.0",
+    title: "Rulden v0.4.0",
     notesPath: "docs/releases/v0.4.0.md",
     remote: "origin",
     notesExists: true,
@@ -52,7 +52,7 @@ function validStatus(overrides = {}) {
     }),
     githubRelease: evaluateGitHubRelease({
       tag: "v0.4.0",
-      title: "Forge v0.4.0",
+      title: "Rulden v0.4.0",
       release: validGithubRelease(),
     }),
     ...overrides,
@@ -76,7 +76,7 @@ test("parseReleaseStatusArgs accepts required and optional arguments", () => {
     "--target",
     target,
     "--title",
-    "Forge v0.4.0",
+    "Rulden v0.4.0",
     "--notes",
     "custom.md",
     "--remote",
@@ -86,7 +86,7 @@ test("parseReleaseStatusArgs accepts required and optional arguments", () => {
   assert.equal(result.ok, true);
   assert.equal(result.tag, "v0.4.0");
   assert.equal(result.target, target);
-  assert.equal(result.title, "Forge v0.4.0");
+  assert.equal(result.title, "Rulden v0.4.0");
   assert.equal(result.notes, "custom.md");
   assert.equal(result.remote, "upstream");
 });
@@ -97,7 +97,7 @@ test("parseReleaseStatusArgs reports unknown arguments and missing values", () =
     "--target",
     target,
     "--title",
-    "Forge v0.4.0",
+    "Rulden v0.4.0",
     "--bad",
   ]);
 
@@ -224,7 +224,7 @@ test("evaluateRemoteTag rejects peeled target mismatch", () => {
 test("evaluateGitHubRelease accepts valid metadata", () => {
   const result = evaluateGitHubRelease({
     tag: "v0.4.0",
-    title: "Forge v0.4.0",
+    title: "Rulden v0.4.0",
     release: validGithubRelease(),
   });
 
@@ -235,7 +235,7 @@ test("evaluateGitHubRelease accepts valid metadata", () => {
 test("evaluateGitHubRelease rejects missing release", () => {
   const result = evaluateGitHubRelease({
     tag: "v0.4.0",
-    title: "Forge v0.4.0",
+    title: "Rulden v0.4.0",
     error: "release not found",
   });
 
@@ -247,7 +247,7 @@ test("evaluateGitHubRelease rejects missing release", () => {
 test("evaluateGitHubRelease rejects tag and title mismatch", () => {
   const result = evaluateGitHubRelease({
     tag: "v0.4.0",
-    title: "Forge v0.4.0",
+    title: "Rulden v0.4.0",
     release: validGithubRelease({
       tagName: "v0.3.0",
       name: "Wrong title",
@@ -262,7 +262,7 @@ test("evaluateGitHubRelease rejects tag and title mismatch", () => {
 test("evaluateGitHubRelease rejects draft and prerelease", () => {
   const result = evaluateGitHubRelease({
     tag: "v0.4.0",
-    title: "Forge v0.4.0",
+    title: "Rulden v0.4.0",
     release: validGithubRelease({
       isDraft: true,
       isPrerelease: true,
@@ -277,7 +277,7 @@ test("evaluateGitHubRelease rejects draft and prerelease", () => {
 test("evaluateGitHubRelease rejects malformed metadata", () => {
   const result = evaluateGitHubRelease({
     tag: "v0.4.0",
-    title: "Forge v0.4.0",
+    title: "Rulden v0.4.0",
     release: null,
   });
 
@@ -304,7 +304,7 @@ test("computeReleaseStatus reports missing release notes", () => {
 test("renderReleaseStatus renders verified release", () => {
   const output = renderReleaseStatus(validStatus());
 
-  assert.match(output, /Forge Release Status/);
+  assert.match(output, /Rulden Release Status/);
   assert.match(output, /Release v0.4.0 is verified/);
   assert.match(output, /Match: yes/);
 });

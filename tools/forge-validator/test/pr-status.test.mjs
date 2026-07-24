@@ -19,7 +19,7 @@ function lifecycleState({
   taskStatus = 'ready_for_pr',
 } = {}) {
   return {
-    repositoryRoot: '/tmp/forge-pr-status-test',
+    repositoryRoot: '/tmp/rulden-pr-status-test',
     git: {
       branch,
       clean,
@@ -159,13 +159,13 @@ test('renderPrStatus handles no active task', () => {
     }),
   }));
 
-  assert.match(report, /Forge PR Status/);
+  assert.match(report, /Rulden PR Status/);
   assert.match(report, /Active task: none/);
   assert.match(report, /Define the next task/);
-  assert.match(report, /forge task new/);
+  assert.match(report, /rulden task new/);
 });
 
-test('ready_for_pr task branch with missing implementation PR recommends Forge create-implementation', () => {
+test('ready_for_pr task branch with missing implementation PR recommends Rulden create-implementation', () => {
   const status = prStatus({
     implementationPr: missingPr('implementation', 'task/TASK-0042-example'),
   });
@@ -173,7 +173,7 @@ test('ready_for_pr task branch with missing implementation PR recommends Forge c
   const action = computePrStatusNextAction(status);
 
   assert.equal(action.action, 'Create implementation PR for TASK-0042.');
-  assert.equal(action.suggestedCommand, 'forge pr create-implementation -- --id TASK-0042 --title "TASK-0042: Implementation"');
+  assert.equal(action.suggestedCommand, 'rulden pr create-implementation -- --id TASK-0042 --title "TASK-0042: Implementation"');
 });
 
 test('ready_for_pr task branch with pending implementation PR recommends waiting', () => {
@@ -191,10 +191,10 @@ test('ready_for_pr task branch with pending implementation PR recommends waiting
   const action = computePrStatusNextAction(status);
 
   assert.equal(action.action, 'Wait for implementation PR #12 checks.');
-  assert.equal(action.suggestedCommand, 'forge pr watch -- --pr 12');
+  assert.equal(action.suggestedCommand, 'rulden pr watch -- --pr 12');
 });
 
-test('ready_for_pr task branch with passing implementation PR recommends Forge merge-implementation', () => {
+test('ready_for_pr task branch with passing implementation PR recommends Rulden merge-implementation', () => {
   const status = prStatus({
     implementationPr: openPr('implementation', 'task/TASK-0042-example', {
       status: 'passing',
@@ -209,10 +209,10 @@ test('ready_for_pr task branch with passing implementation PR recommends Forge m
   const action = computePrStatusNextAction(status);
 
   assert.equal(action.action, 'Merge implementation PR #12 for TASK-0042.');
-  assert.equal(action.suggestedCommand, 'forge pr merge-implementation -- --pr 12 --id TASK-0042 --branch task/TASK-0042-example');
+  assert.equal(action.suggestedCommand, 'rulden pr merge-implementation -- --pr 12 --id TASK-0042 --branch task/TASK-0042-example');
 });
 
-test('ready_for_pr main branch with missing completion PR recommends Forge create-completion', () => {
+test('ready_for_pr main branch with missing completion PR recommends Rulden create-completion', () => {
   const status = prStatus({
     lifecycleStatus: lifecycleState({ branch: 'main' }),
     completionPr: missingPr('completion', 'chore/complete-TASK-0042'),
@@ -221,10 +221,10 @@ test('ready_for_pr main branch with missing completion PR recommends Forge creat
   const action = computePrStatusNextAction(status);
 
   assert.equal(action.action, 'Create completion PR for TASK-0042.');
-  assert.equal(action.suggestedCommand, 'forge pr create-completion -- --id TASK-0042 --branch chore/complete-TASK-0042');
+  assert.equal(action.suggestedCommand, 'rulden pr create-completion -- --id TASK-0042 --branch chore/complete-TASK-0042');
 });
 
-test('ready_for_pr main branch with passing completion PR recommends Forge merge-completion', () => {
+test('ready_for_pr main branch with passing completion PR recommends Rulden merge-completion', () => {
   const status = prStatus({
     lifecycleStatus: lifecycleState({ branch: 'main' }),
     completionPr: openPr('completion', 'chore/complete-TASK-0042', {
@@ -240,7 +240,7 @@ test('ready_for_pr main branch with passing completion PR recommends Forge merge
   const action = computePrStatusNextAction(status);
 
   assert.equal(action.action, 'Merge completion PR #13 for TASK-0042.');
-  assert.equal(action.suggestedCommand, 'forge pr merge-completion -- --pr 13 --id TASK-0042 --branch chore/complete-TASK-0042');
+  assert.equal(action.suggestedCommand, 'rulden pr merge-completion -- --pr 13 --id TASK-0042 --branch chore/complete-TASK-0042');
 });
 
 test('dirty working tree blocks remote PR action recommendations', () => {
@@ -255,15 +255,15 @@ test('dirty working tree blocks remote PR action recommendations', () => {
   assert.equal(action.suggestedCommand, 'git status --short --branch');
 });
 
-test('non-ready task delegates to forge next', () => {
+test('non-ready task delegates to rulden next', () => {
   const status = prStatus({
     lifecycleStatus: lifecycleState({ taskStatus: 'approved' }),
   });
 
   const action = computePrStatusNextAction(status);
 
-  assert.equal(action.action, 'Follow forge next for TASK-0042.');
-  assert.equal(action.suggestedCommand, 'forge next');
+  assert.equal(action.action, 'Follow rulden next for TASK-0042.');
+  assert.equal(action.suggestedCommand, 'rulden next');
 });
 
 test('unknown GitHub PR data is rendered and recommends manual inspection', () => {
@@ -338,7 +338,7 @@ test('completion branch with pending completion PR recommends waiting', () => {
   const action = computePrStatusNextAction(status);
 
   assert.equal(action.action, 'Wait for completion PR #13 checks.');
-  assert.equal(action.suggestedCommand, 'forge pr watch -- --pr 13');
+  assert.equal(action.suggestedCommand, 'rulden pr watch -- --pr 13');
 });
 
 test('completion branch with failing completion PR recommends inspecting checks', () => {
@@ -366,7 +366,7 @@ test('completion branch with failing completion PR recommends inspecting checks'
   assert.equal(action.suggestedCommand, 'gh pr checks 13');
 });
 
-test('completion branch with passing mergeable completion PR recommends Forge merge-completion', () => {
+test('completion branch with passing mergeable completion PR recommends Rulden merge-completion', () => {
   const status = prStatus({
     lifecycleStatus: lifecycleState({
       branch: 'chore/complete-TASK-0042',
@@ -388,10 +388,10 @@ test('completion branch with passing mergeable completion PR recommends Forge me
   const action = computePrStatusNextAction(status);
 
   assert.equal(action.action, 'Merge completion PR #13 for TASK-0042.');
-  assert.equal(action.suggestedCommand, 'forge pr merge-completion -- --pr 13 --id TASK-0042 --branch chore/complete-TASK-0042');
+  assert.equal(action.suggestedCommand, 'rulden pr merge-completion -- --pr 13 --id TASK-0042 --branch chore/complete-TASK-0042');
 });
 
-test('completion branch with merged completion PR recommends Forge task check', () => {
+test('completion branch with merged completion PR recommends Rulden task check', () => {
   const status = prStatus({
     lifecycleStatus: lifecycleState({
       branch: 'chore/complete-TASK-0042',
@@ -406,7 +406,7 @@ test('completion branch with merged completion PR recommends Forge task check', 
   const action = computePrStatusNextAction(status);
 
   assert.equal(action.action, 'Run post-task check for TASK-0042.');
-  assert.equal(action.suggestedCommand, 'forge task check -- --id TASK-0042');
+  assert.equal(action.suggestedCommand, 'rulden task check -- --id TASK-0042');
 });
 
 test('no active task on main still recommends defining the next task', () => {
@@ -423,7 +423,7 @@ test('no active task on main still recommends defining the next task', () => {
   const action = computePrStatusNextAction(status);
 
   assert.equal(action.action, 'Define the next task.');
-  assert.equal(action.suggestedCommand, 'forge task new -- --id TASK-XXXX --title "Task title"');
+  assert.equal(action.suggestedCommand, 'rulden task new --id TASK-XXXX --title "Task title"');
 });
 
 test('collectPrStatus derives workflow task and completion PR on completion branch', async () => {
@@ -459,7 +459,7 @@ test('collectPrStatus derives workflow task and completion PR on completion bran
       return {
         stdout: JSON.stringify([
           {
-            name: 'Forge Contracts',
+            name: 'Rulden Contracts',
             state: 'SUCCESS',
             bucket: 'pass',
             link: 'https://example.test/check',
@@ -473,7 +473,7 @@ test('collectPrStatus derives workflow task and completion PR on completion bran
   }
 
   const status = await collectPrStatus({
-    repositoryRoot: '/tmp/forge-pr-status-test',
+    repositoryRoot: '/tmp/rulden-pr-status-test',
     lifecycleStatus,
     runGh: fakeGh,
   });
@@ -487,7 +487,7 @@ test('collectPrStatus derives workflow task and completion PR on completion bran
 });
 
 
-test('ready_for_pr task branch with unavailable implementation checks recommends Forge watch', () => {
+test('ready_for_pr task branch with unavailable implementation checks recommends Rulden watch', () => {
   const status = prStatus({
     implementationPr: openPr(
       'implementation',
@@ -511,11 +511,11 @@ test('ready_for_pr task branch with unavailable implementation checks recommends
   );
   assert.equal(
     action.suggestedCommand,
-    'forge pr watch -- --pr 12',
+    'rulden pr watch -- --pr 12',
   );
 });
 
-test('completion branch with unavailable completion checks recommends Forge watch', () => {
+test('completion branch with unavailable completion checks recommends Rulden watch', () => {
   const status = prStatus({
     lifecycleStatus: lifecycleState({
       branch: 'chore/complete-TASK-0042',
@@ -546,6 +546,6 @@ test('completion branch with unavailable completion checks recommends Forge watc
   );
   assert.equal(
     action.suggestedCommand,
-    'forge pr watch -- --pr 13',
+    'rulden pr watch -- --pr 13',
   );
 });

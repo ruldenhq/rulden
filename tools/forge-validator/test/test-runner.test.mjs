@@ -246,7 +246,7 @@ test("renderTestInventory prints deterministic package-relative paths", () => {
   assert.equal(
     renderTestInventory(["test/alpha.test.mjs", "test/beta.test.mjs"]),
     [
-      "Forge Validator test inventory:",
+      "Rulden Validator test inventory:",
       "- test/alpha.test.mjs",
       "- test/beta.test.mjs",
       "Total: 2",

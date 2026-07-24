@@ -82,11 +82,11 @@ export function parseRunArgs(rawArgs) {
 
 export function renderHelp() {
   return [
-    "Forge Operator Runner",
+    "Rulden Operator Runner",
     "",
     "Usage:",
-    "  forge run inspect -- --id TASK-XXXX",
-    "  forge run verify -- --id TASK-XXXX",
+    "  rulden run inspect -- --id TASK-XXXX",
+    "  rulden run verify -- --id TASK-XXXX",
     "",
     "Notes:",
     "  These commands are local-only.",
@@ -127,7 +127,7 @@ function safeTimestamp(date) {
 export function buildLogPath({ logRoot, taskId, runnerName, now = new Date() }) {
   return path.join(
     logRoot,
-    "forge-operator-runs",
+    "rulden-operator-runs",
     `${taskId}-${runnerName}-${safeTimestamp(now)}.log`,
   );
 }
@@ -214,9 +214,9 @@ function runInspect({ repoRoot, taskId, commandRunner, stdout, stderr, logPath }
     const snapshot = collectGitSnapshot({ repoRoot, taskId, commandRunner });
     const renderedSnapshot = renderSnapshot("INSPECT STATE", snapshot);
 
-    stdout.write("Forge Operator Runner: inspect\n");
+    stdout.write("Rulden Operator Runner: inspect\n");
     stdout.write(renderedSnapshot);
-    logParts.push("Forge Operator Runner: inspect", renderedSnapshot);
+    logParts.push("Rulden Operator Runner: inspect", renderedSnapshot);
 
     runLoggedCommand({
       command: process.execPath,
@@ -257,8 +257,8 @@ function runVerify({ repoRoot, taskId, commandRunner, stdout, stderr, logPath })
   const logParts = [];
 
   try {
-    stdout.write("Forge Operator Runner: verify\n");
-    logParts.push("Forge Operator Runner: verify");
+    stdout.write("Rulden Operator Runner: verify\n");
+    logParts.push("Rulden Operator Runner: verify");
 
     const beforeSnapshot = collectGitSnapshot({ repoRoot, taskId, commandRunner });
     const renderedBefore = renderSnapshot("BEFORE VERIFY", beforeSnapshot);

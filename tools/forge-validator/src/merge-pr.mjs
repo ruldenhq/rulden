@@ -134,11 +134,11 @@ function validateMergeKind(kind) {
 
 export function renderMergePrHelp() {
   return [
-    "Forge PR Merge",
+    "Rulden PR Merge",
     "",
     "Usage:",
-    "  forge pr merge-implementation -- --pr PR_NUMBER --id TASK-XXXX --branch BRANCH",
-    "  forge pr merge-completion -- --pr PR_NUMBER --id TASK-XXXX --branch BRANCH",
+    "  rulden pr merge-implementation -- --pr PR_NUMBER --id TASK-XXXX --branch BRANCH",
+    "  rulden pr merge-completion -- --pr PR_NUMBER --id TASK-XXXX --branch BRANCH",
     "",
     "Packaged runtime:",
     "  node merge-pr.mjs --kind implementation --pr PR_NUMBER --id TASK-XXXX --branch BRANCH",
@@ -1439,7 +1439,7 @@ export function renderMergePrResult(
   result,
 ) {
   return [
-    "Forge PR Merge",
+    "Rulden PR Merge",
     "",
     `Outcome: ${result.outcome}`,
     `Kind: ${result.mergeKind}`,

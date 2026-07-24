@@ -1,4 +1,4 @@
-# Forge Completion PR Prompt
+# Rulden Completion PR Prompt
 
 You are guiding the Completion PR flow for {{TASK_ID}}.
 
@@ -16,19 +16,19 @@ Repository: {{REPO_PATH}}
 
 Create or reuse completion PR:
 
-    forge pr create-completion -- --id {{TASK_ID}} --branch chore/complete-{{TASK_ID}}
+    rulden pr create-completion -- --id {{TASK_ID}} --branch chore/complete-{{TASK_ID}}
 
 Check completion PR:
 
-    forge pr watch -- --pr {{PR_NUMBER}}
+    rulden pr watch -- --pr {{PR_NUMBER}}
 
 Merge only after explicit operator approval:
 
-    forge pr merge-completion -- --pr {{PR_NUMBER}} --id {{TASK_ID}} --branch chore/complete-{{TASK_ID}}
+    rulden pr merge-completion -- --pr {{PR_NUMBER}} --id {{TASK_ID}} --branch chore/complete-{{TASK_ID}}
 
 Final check:
 
-    forge task check -- --id {{TASK_ID}}
+    rulden task check -- --id {{TASK_ID}}
 
 ## Rules
 
@@ -43,7 +43,7 @@ Final check:
 - working tree is clean
 - task status is completed
 - task board has no active task
-- Forge verify passes
+- Rulden verify passes
 
 ## Completion Precondition: Canonical Board Format
 

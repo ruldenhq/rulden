@@ -5,10 +5,10 @@ import path from 'node:path';
 import test from 'node:test';
 
 import {
-  collectForgeNext,
+  collectRuldenNext,
   detectNextPhase,
   extractTaskStatusFromBoardLine,
-  renderForgeNext,
+  renderRuldenNext,
 } from '../src/next.mjs';
 
 async function createFixture() {
@@ -82,7 +82,7 @@ async function fakeCleanGit(repositoryRoot, args) {
 
 function lifecycleState(taskStatus, nextLine = '- [ ] Run Builder for `TASK-0042`.', branch = 'task/TASK-0042-example') {
   return {
-    repositoryRoot: '/tmp/forge-next-test',
+    repositoryRoot: '/tmp/rulden-next-test',
     git: {
       branch,
       clean: true,
@@ -117,7 +117,7 @@ test('extractTaskStatusFromBoardLine returns known task statuses', () => {
   assert.equal(extractTaskStatusFromBoardLine('- [ ] No active task.'), null);
 });
 
-test('renderForgeNext handles no active task', async () => {
+test('renderRuldenNext handles no active task', async () => {
   await withFixture(async (fixtureRoot) => {
     await writeFile(
       fixtureRoot,
@@ -125,21 +125,21 @@ test('renderForgeNext handles no active task', async () => {
       taskBoard('- [ ] No active task.', '- [ ] Define the next task.'),
     );
 
-    const status = await collectForgeNext({
+    const status = await collectRuldenNext({
       repositoryRoot: fixtureRoot,
       runGit: fakeCleanGit,
     });
 
-    const rendered = renderForgeNext(status);
+    const rendered = renderRuldenNext(status);
 
-    assert.match(rendered, /Forge Next/);
+    assert.match(rendered, /Rulden Next/);
     assert.match(rendered, /Active task: none/);
     assert.match(rendered, /Define the next task\./);
-    assert.match(rendered, /forge task new/);
+    assert.match(rendered, /rulden task new/);
   });
 });
 
-test('collectForgeNext reads task status from the task contract', async () => {
+test('collectRuldenNext reads task status from the task contract', async () => {
   await withFixture(async (fixtureRoot) => {
     await writeFile(
       fixtureRoot,
@@ -151,7 +151,7 @@ test('collectForgeNext reads task status from the task contract', async () => {
     );
     await writeFile(fixtureRoot, '.forge/tasks/TASK-0042.yaml', taskContract('TASK-0042', 'approved'));
 
-    const status = await collectForgeNext({
+    const status = await collectRuldenNext({
       repositoryRoot: fixtureRoot,
       runGit: fakeCleanGit,
     });
@@ -163,14 +163,14 @@ test('collectForgeNext reads task status from the task contract', async () => {
 test('detectNextPhase maps proposed tasks to planner prompts', () => {
   assert.deepEqual(detectNextPhase(lifecycleState('proposed')), {
     action: 'Plan TASK-0042.',
-    suggestedCommand: 'forge prompt planner TASK-0042',
+    suggestedCommand: 'rulden prompt planner TASK-0042',
   });
 });
 
 test('detectNextPhase maps approved tasks to builder prompts', () => {
   assert.deepEqual(detectNextPhase(lifecycleState('approved')), {
     action: 'Build TASK-0042.',
-    suggestedCommand: 'forge prompt builder TASK-0042',
+    suggestedCommand: 'rulden prompt builder TASK-0042',
   });
 });
 
@@ -179,7 +179,7 @@ test('detectNextPhase maps in-progress tester board state to tester prompt', () 
     detectNextPhase(lifecycleState('in_progress', '- [ ] Run Tester for `TASK-0042`.')),
     {
       action: 'Test TASK-0042.',
-      suggestedCommand: 'forge prompt tester TASK-0042',
+      suggestedCommand: 'rulden prompt tester TASK-0042',
     },
   );
 });
@@ -189,43 +189,43 @@ test('detectNextPhase maps in-progress reviewer board state to reviewer prompt',
     detectNextPhase(lifecycleState('in_progress', '- [ ] Run Reviewer for `TASK-0042`.')),
     {
       action: 'Review TASK-0042.',
-      suggestedCommand: 'forge prompt reviewer TASK-0042',
+      suggestedCommand: 'rulden prompt reviewer TASK-0042',
     },
   );
 });
 
-test('detectNextPhase maps ready-for-pr task branches to Forge implementation PR commands', () => {
+test('detectNextPhase maps ready-for-pr task branches to Rulden implementation PR commands', () => {
   assert.deepEqual(detectNextPhase(lifecycleState('ready_for_pr')), {
     action: 'Create implementation PR for TASK-0042.',
-    suggestedCommand: 'forge pr create-implementation -- --id TASK-0042 --title "TASK-0042: Implementation"',
+    suggestedCommand: 'rulden pr create-implementation -- --id TASK-0042 --title "TASK-0042: Implementation"',
   });
 });
 
-test('detectNextPhase maps ready-for-pr main branch to Forge completion PR commands', () => {
+test('detectNextPhase maps ready-for-pr main branch to Rulden completion PR commands', () => {
   assert.deepEqual(
     detectNextPhase(lifecycleState('ready_for_pr', '- [ ] Prepare PR for `TASK-0042`.', 'main')),
     {
       action: 'Create completion PR for TASK-0042.',
-      suggestedCommand: 'forge pr create-completion -- --id TASK-0042 --branch chore/complete-TASK-0042',
+      suggestedCommand: 'rulden pr create-completion -- --id TASK-0042 --branch chore/complete-TASK-0042',
     },
   );
 });
 
-test('renderForgeNext keeps dirty working tree state with completion PR guidance', () => {
+test('renderRuldenNext keeps dirty working tree state with completion PR guidance', () => {
   const state = lifecycleState('ready_for_pr', '- [ ] Prepare PR for `TASK-0042`.', 'main');
   state.git.clean = false;
   state.git.status = ['## main', ' M docs/TASKS.md'];
 
-  const rendered = renderForgeNext(state);
+  const rendered = renderRuldenNext(state);
 
   assert.match(rendered, /Working tree: dirty/);
   assert.match(rendered, /Create completion PR for TASK-0042\./);
-  assert.match(rendered, /forge pr create-completion -- --id TASK-0042 --branch chore\/complete-TASK-0042/);
+  assert.match(rendered, /rulden pr create-completion -- --id TASK-0042 --branch chore\/complete-TASK-0042/);
 });
 
 test('detectNextPhase maps blocked tasks to recovery prompts', () => {
   assert.deepEqual(detectNextPhase(lifecycleState('blocked')), {
     action: 'Resolve the blocker for TASK-0042 or run recovery.',
-    suggestedCommand: 'forge prompt recovery TASK-0042',
+    suggestedCommand: 'rulden prompt recovery TASK-0042',
   });
 });

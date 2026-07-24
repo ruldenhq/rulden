@@ -74,7 +74,7 @@ test('repository configuration extends defaults without allowlists', () => {
   assert.equal(
     config,
     [
-      'title = "Project Forge full-history secret scanning"',
+      'title = "Project Rulden full-history secret scanning"',
       '',
       '[extend]',
       'useDefault = true',

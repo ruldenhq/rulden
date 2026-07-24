@@ -357,7 +357,7 @@ export function classifyCompletionPrState({
         pullRequest,
         requiresPush: false,
         requiresPrCreation: false,
-        nextCommand: `forge task check -- --id ${taskId}`,
+        nextCommand: `rulden task check -- --id ${taskId}`,
       };
     }
 
@@ -1202,10 +1202,10 @@ export function parseCompletionPrArgs(
 
 export function renderCompletionPrHelp() {
   return [
-    "Forge Completion PR",
+    "Rulden Completion PR",
     "",
     "Usage:",
-    "  forge pr create-completion -- --id TASK-XXXX --branch chore/complete-TASK-XXXX",
+    "  rulden pr create-completion -- --id TASK-XXXX --branch chore/complete-TASK-XXXX",
     "",
     "Options:",
     "  --id TASK-XXXX",
@@ -1268,7 +1268,7 @@ export async function verifyCompletionRepository({
     fail(
       "FORGE_CONTRACT_VALIDATION_FAILED",
       [
-        "Forge contract validation failed.",
+        "Rulden contract validation failed.",
         ...errors.map(
           (error) => `- ${error}`,
         ),
@@ -1405,11 +1405,11 @@ function renderCompletionPrBody({
     "",
     `Completes ${taskId} after the implementation PR was merged.`,
     "",
-    "This updates the Forge task contract and task board from ready_for_pr to completed.",
+    "This updates the Rulden task contract and task board from ready_for_pr to completed.",
     "",
     "## Verification",
     "",
-    "- Packaged Forge contract validation passed.",
+    "- Packaged Rulden contract validation passed.",
     `- Project verification passed: \`${verifyCommand}\``,
   ].join("\n");
 }
@@ -1662,7 +1662,7 @@ export async function executeCompletionPr({
 
 export function renderCompletionPrResult(result) {
   const lines = [
-    "Forge Completion PR",
+    "Rulden Completion PR",
     "",
     `Task: ${result.taskId}`,
     `Branch: ${result.branchName}`,

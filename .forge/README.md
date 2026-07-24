@@ -1,23 +1,26 @@
-# Forge Project Contract
+# Rulden v1 Repository Contract
 
-`.forge` contains the machine-facing project contract for future automation. Intended consumers include humans, repository agents, the future Forge Orchestrator, a CI validator, and Forge Eval.
+`.forge` contains the machine-facing version-1 repository contract used by Rulden.
 
-`.forge` is not application runtime code. `.forge/project.yaml` is the machine-readable source for project document paths and executable commands.
+The product and CLI are named Rulden. The `.forge` directory name remains as an intentional compatibility namespace so existing repositories, workflow references, task contracts, artifact paths, and historical evidence continue to work unchanged.
 
-`AGENTS.md` remains the canonical human-readable agent policy. `docs/PRODUCT_SPEC.md`, `docs/TASKS.md`, and `docs/DECISIONS.md` remain the canonical product requirements, backlog, and decision history.
+Do not interpret `.forge` as the current public product name. Any future namespace migration requires a separate compatibility design, migration path, and approved task.
 
-A `null` command means the command is not configured. Agents must not guess, infer, or invent a command when its value is `null`; maintainers should replace `null` only when a real reproducible project command exists.
+## Contract layout
 
-The four core role contracts live under `.forge/roles/`. They define role-specific responsibilities and handoff boundaries, supplement `AGENTS.md`, and remain human-readable contracts rather than a machine-readable workflow.
+- `.forge/project.yaml` defines project document paths and reproducible commands.
+- `.forge/workflows/` defines lifecycle stage order and approval gates.
+- `.forge/roles/` defines role-specific responsibilities and handoff boundaries.
+- `.forge/prompts/` contains role prompt templates.
+- `.forge/tasks/` contains task contracts and the inactive task template.
+- `.forge/artifacts/` contains repository-tracked Planner, Builder, Tester, and Reviewer evidence.
 
-`.forge/tasks/` contains task contract documentation and an inactive task template. Active task files follow the `TASK-<number>.yaml` convention.
+`docs/TASKS.md` is the human-readable task board. Task YAML is the source of task status, scope, allowed files, protected files, acceptance criteria, and required checks. Artifact files are stage handoffs. Git history and pull requests form delivery history.
 
-`.forge/artifacts/` contains repository-tracked stage handoff artifacts for Planner, Builder, Tester, and Reviewer outputs. Artifacts use YAML front matter for minimal metadata and Markdown bodies for human-readable evidence. Task YAML remains the source of task status, goal, scope, file boundaries, acceptance criteria, and required checks; artifact files are handoffs; `docs/TASKS.md` is the human-readable board; Git history is the audit trail; and GitHub pull requests are delivery history.
+A `null` command in `.forge/project.yaml` means that command is not configured. Agents must not guess or invent a replacement.
 
-`.forge/workflows/feature.yaml` defines the machine-readable feature-stage order and human approval gates. Task and workflow files reference role contracts rather than duplicating them.
+The local validator lives in `tools/forge-validator`. It checks the current v1 project, workflow, role, task, artifact, outcome-chain, and supported retry-chain contracts.
 
-The local validator lives in `tools/forge-validator`. It verifies the current v1 project, workflow, role references, task template, active task contracts, existing live artifact structures, latest-attempt status-aware artifact presence, delivery-ready latest artifact outcome gates, referenced artifact outcome chains, and narrow retry chains for repeated test and review artifacts, and it is read-only. `.forge/project.yaml` exposes reproducible install, test, and verify commands for it.
+`.github/workflows/forge-contracts.yml` runs repository verification for pull requests targeting `main` and pushes to `main`.
 
-`.github/workflows/forge-contracts.yml` runs the local validator for pull requests targeting `main` and pushes to `main`. CI uses the reproducible install and verify commands already exposed by the Forge project manifest.
-
-Formal external schemas, runtime orchestration, retry-chain validation beyond repeated test and review artifacts, append-only Git-history enforcement, human approval evidence validation, automatic status transitions, additional workflows, and additional policies are intentionally deferred. Repeated `plan` and `build_report` artifacts remain structurally validated but intentionally unrestricted by retry-chain policy unless a later approved implementation task changes that.
+Formal external schemas, autonomous orchestration, broader retry policies, automatic lifecycle transitions, and namespace migration remain outside the v1 contract unless introduced by separate approved tasks.

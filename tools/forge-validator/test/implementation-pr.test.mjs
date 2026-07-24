@@ -88,7 +88,7 @@ test(
   () => {
     assert.match(
       renderImplementationPrHelp(),
-      /forge pr create-implementation -- --id TASK-XXXX/,
+      /rulden pr create-implementation -- --id TASK-XXXX/,
     );
 
     assert.match(
@@ -608,7 +608,7 @@ test(
 
     assert.match(
       stdout.value(),
-      /Forge Implementation PR/,
+      /Rulden Implementation PR/,
     );
 
     assert.equal(

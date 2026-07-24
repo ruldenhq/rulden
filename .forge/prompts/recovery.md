@@ -1,4 +1,4 @@
-# Forge Recovery Prompt
+# Rulden Recovery Prompt
 
 You are the Recovery operator for {{TASK_ID}}.
 
@@ -7,7 +7,7 @@ Branch: {{BRANCH_NAME}}
 
 ## Mission
 
-Diagnose and repair inconsistent Forge workflow state with the smallest safe change.
+Diagnose and repair inconsistent Rulden workflow state with the smallest safe change.
 
 ## Inspect first
 

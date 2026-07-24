@@ -1,25 +1,25 @@
-# Forge Operator Scripts
+# Rulden Operator Scripts
 
 ## Canonical operator surface
 
-Use the Forge CLI as the primary operator interface:
+Use the Rulden CLI as the primary operator interface:
 
-    forge next
-    forge pr status
-    forge pr watch -- --pr PR_NUMBER
-    forge pr create-implementation -- --id TASK-XXXX --title "TASK-XXXX: Implementation"
-    forge pr merge-implementation -- --pr PR_NUMBER --id TASK-XXXX --branch task/TASK-XXXX-branch-name
-    forge pr create-completion -- --id TASK-XXXX --branch chore/complete-TASK-XXXX
-    forge pr merge-completion -- --pr PR_NUMBER --id TASK-XXXX --branch chore/complete-TASK-XXXX
-    forge prompt ROLE [TASK_ID] [PR_NUMBER]
-    forge task check -- --id TASK-XXXX
+    rulden next
+    rulden pr status
+    rulden pr watch -- --pr PR_NUMBER
+    rulden pr create-implementation -- --id TASK-XXXX --title "TASK-XXXX: Implementation"
+    rulden pr merge-implementation -- --pr PR_NUMBER --id TASK-XXXX --branch task/TASK-XXXX-branch-name
+    rulden pr create-completion -- --id TASK-XXXX --branch chore/complete-TASK-XXXX
+    rulden pr merge-completion -- --pr PR_NUMBER --id TASK-XXXX --branch chore/complete-TASK-XXXX
+    rulden prompt ROLE [TASK_ID] [PR_NUMBER]
+    rulden task check -- --id TASK-XXXX
 
 The raw `bash scripts/operator/...` scripts remain available as compatibility/fallback entrypoints. They are not the preferred operator surface for new workflow instructions.
 
 
-This document describes the local operator scripts used to reduce repeated copy-paste shell commands during Forge tasks.
+This document describes the local operator scripts used to reduce repeated copy-paste shell commands during Rulden tasks.
 
-The scripts are intentionally small bash helpers. They do not replace Forge Validator, GitHub CLI, or the human approval flow.
+The scripts are intentionally small bash helpers. They do not replace Rulden Validator, GitHub CLI, or the human approval flow.
 
 ## Prerequisites
 
@@ -38,7 +38,7 @@ You must already be authenticated with GitHub CLI when using PR scripts.
 
 | Script | Purpose |
 | --- | --- |
-| `scripts/operator/check-state.sh` | Inspect local Forge state and run verify. |
+| `scripts/operator/check-state.sh` | Inspect local Rulden state and run verify. |
 | `scripts/operator/create-implementation-pr.sh` | Push the task branch and create or reuse an implementation PR. Refuses to run from `main`; use a non-main task branch. |
 | `scripts/operator/check-pr.sh` | Inspect an implementation PR and check CI without merging. |
 | `scripts/operator/merge-implementation-pr.sh` | Merge an implementation PR and verify `main`. |
@@ -138,13 +138,13 @@ Recovery should be minimal: correct the board format, verify, then rerun the com
 
 ## Prompt Generator Helper
 
-`scripts/operator/prompt.sh` renders copy-ready Forge role prompts from `.forge/prompts/`.
+`scripts/operator/prompt.sh` renders copy-ready Rulden role prompts from `.forge/prompts/`.
 
 Usage:
 
     bash scripts/operator/prompt.sh ROLE TASK_ID [PR_NUMBER]
 
-The raw shell examples below are compatibility/fallback examples. Prefer the Forge CLI commands above for normal operation.
+The raw shell examples below are compatibility/fallback examples. Prefer the Rulden CLI commands above for normal operation.
 
 Examples:
 
@@ -167,7 +167,7 @@ The helper prints to stdout only. It does not modify files, create PRs, merge PR
 
 ## Prompt generator UX
 
-Use the prompt generator to render Forge role prompts from local templates.
+Use the prompt generator to render Rulden role prompts from local templates.
 
 Help and role discovery:
 
@@ -199,25 +199,25 @@ Active-task shorthand reads the active task from the `## Now` section in `docs/T
 The prompt generator prints to stdout only. It does not create PRs, merge branches, call AI APIs, or mutate repository state.
 
 <!-- TASK-0033-FORGE-PROMPT-CLI:START -->
-## Forge prompt CLI command
+## Rulden prompt CLI command
 
-Use the Forge CLI prompt command as the preferred operator interface:
+Use the Rulden CLI prompt command as the preferred operator interface:
 
-    forge prompt builder
-    forge prompt tester
-    forge prompt reviewer
-    forge prompt implementation-pr 68
-    forge prompt completion-pr 69
+    rulden prompt builder
+    rulden prompt tester
+    rulden prompt reviewer
+    rulden prompt implementation-pr 68
+    rulden prompt completion-pr 69
 
 From the repository, the same command can be run through pnpm exec:
 
-    pnpm -C tools/forge-validator exec forge prompt builder
-    pnpm -C tools/forge-validator exec forge prompt implementation-pr 68
+    pnpm -C tools/forge-validator exec rulden prompt builder
+    pnpm -C tools/forge-validator exec rulden prompt implementation-pr 68
 
 Help and role discovery:
 
-    forge prompt --help
-    forge prompt --list
+    rulden prompt --help
+    rulden prompt --list
 
 The command is read-only. It renders prompt text only.
 
@@ -231,12 +231,12 @@ Lower-level fallback:
 
 ## Safe Local Runner Commands
 
-Prefer the Forge CLI runner commands for repeated local inspection and verification flows.
+Prefer the Rulden CLI runner commands for repeated local inspection and verification flows.
 
 Recommended commands:
 
-    forge run inspect -- --id TASK-XXXX
-    forge run verify -- --id TASK-XXXX
+    rulden run inspect -- --id TASK-XXXX
+    rulden run verify -- --id TASK-XXXX
 
 Local fallback:
 
@@ -245,13 +245,13 @@ Local fallback:
 
 These commands are local-only. They do not create branches, commits, pushes, pull requests, merges, releases, or deployments.
 
-Use `forge run inspect` when you need a short, repeatable state snapshot instead of copying a larger manual sanity-check block.
+Use `rulden run inspect` when you need a short, repeatable state snapshot instead of copying a larger manual sanity-check block.
 
-Use `forge run verify` when you need a short verification command that records before/after state, prints a log path, and exits with the real verification status.
+Use `rulden run verify` when you need a short verification command that records before/after state, prints a log path, and exits with the real verification status.
 
 ### Implementation PR main-branch guard
 
-`forge pr create-implementation` / `scripts/operator/create-implementation-pr.sh` refuses to run from `main`.
+`rulden pr create-implementation` / `scripts/operator/create-implementation-pr.sh` refuses to run from `main`.
 
 Implementation PRs must use a non-main task branch as the head branch. This prevents accidental direct pushes of implementation commits to `origin/main` before a pull request exists.
 
@@ -260,7 +260,7 @@ Implementation PRs must use a non-main task branch as the head branch. This prev
 
 Operator workflows use compact verification output for high-noise verification steps.
 
-The full `pnpm -C tools/forge-validator verify` output is preserved in a deterministic `/tmp/forge-...-verify.log` file, while stdout prints only the log path, exit code, test summary, and Forge contract validation result.
+The full `pnpm -C tools/forge-validator verify` output is preserved in a deterministic `/tmp/rulden-...-verify.log` file, while stdout prints only the log path, exit code, test summary, and Rulden contract validation result.
 
 This keeps chat-driven and terminal-driven operation readable without losing the full debug log.
 
@@ -272,17 +272,17 @@ High-noise operator scripts should use `forge_run_compact_verify` instead of pri
 
 Expected stdout shape:
 
-    Full log: /tmp/forge-...-verify.log
+    Full log: /tmp/rulden-...-verify.log
     VERIFY_EXIT=0
     ℹ tests ...
     ℹ pass ...
     ℹ fail 0
-    Forge contract validation passed.
+    Rulden contract validation passed.
 
-The full log remains available in `/tmp/forge-...-verify.log` for debugging.
+The full log remains available in `/tmp/rulden-...-verify.log` for debugging.
 
 Compact verification log paths should follow this shape:
 
-    /tmp/forge-${TASK_ID:-operator}-...-verify.log
+    /tmp/rulden-${TASK_ID:-operator}-...-verify.log
 
 This keeps task-aware workflows task-scoped while preserving an `operator` fallback.

@@ -1,4 +1,4 @@
-# Forge Implementation PR Prompt
+# Rulden Implementation PR Prompt
 
 You are guiding the Implementation PR flow for {{TASK_ID}}.
 
@@ -19,15 +19,15 @@ Title: {{TASK_TITLE}}
 
 Create or reuse implementation PR:
 
-    forge pr create-implementation -- --id {{TASK_ID}} --title "{{TASK_ID}}: {{TASK_TITLE}}"
+    rulden pr create-implementation -- --id {{TASK_ID}} --title "{{TASK_ID}}: {{TASK_TITLE}}"
 
 Check PR:
 
-    forge pr watch -- --pr {{PR_NUMBER}}
+    rulden pr watch -- --pr {{PR_NUMBER}}
 
 Merge only after explicit operator approval:
 
-    forge pr merge-implementation -- --pr {{PR_NUMBER}} --id {{TASK_ID}} --branch {{BRANCH_NAME}}
+    rulden pr merge-implementation -- --pr {{PR_NUMBER}} --id {{TASK_ID}} --branch {{BRANCH_NAME}}
 
 ## Rules
 
@@ -40,7 +40,7 @@ Merge only after explicit operator approval:
 
 - main is updated
 - task remains ready_for_pr on main
-- Forge verify passes
+- Rulden verify passes
 - next step is completion PR
 
 ## Canonical ready_for_pr Board Requirement

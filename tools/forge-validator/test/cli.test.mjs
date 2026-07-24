@@ -57,7 +57,7 @@ function withActiveTaskBoard(fn) {
 
   const taskId = "TASK-0033";
   const taskTitle =
-    "Add Forge prompt CLI command";
+    "Add Rulden prompt CLI command";
 
   mkdirSync(
     path.join(
@@ -195,7 +195,7 @@ function withActiveTaskBoard(fn) {
   }
 }
 
-test("renderHelp includes the concise Forge commands", () => {
+test("renderHelp includes the concise Rulden commands", () => {
   const help = renderHelp();
 
   assert.match(help, /rulden status/);
@@ -240,15 +240,15 @@ test("resolveCommand maps pr alias to the caller-repository script", () => {
   });
 });
 
-test("forge pr status dispatches successfully", () => {
+test("rulden pr status dispatches successfully", () => {
   const result = runCli(["pr", "status"]);
 
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /Forge PR Status/);
+  assert.match(result.stdout, /Rulden PR Status/);
   assert.equal(result.stderr, "");
 });
 
-test("resolveCommand maps release status to the Forge release status script", () => {
+test("resolveCommand maps release status to the Rulden release status script", () => {
   assert.deepEqual(resolveCommand(["release", "status", "--", "--tag", "v0.4.0"]), {
     kind: "node-script",
     script: "release-status.mjs",
@@ -256,11 +256,11 @@ test("resolveCommand maps release status to the Forge release status script", ()
   });
 });
 
-test("forge release status help dispatches successfully", () => {
+test("rulden release status help dispatches successfully", () => {
   const result = runCli(["release", "status", "--help"]);
 
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /Forge Release Status/);
+  assert.match(result.stdout, /Rulden Release Status/);
   assert.equal(result.stderr, "");
 });
 
@@ -331,7 +331,7 @@ test("rulden status dispatches against the caller Git repository", () => {
 
   assert.match(
     result.stdout,
-    /Forge Lifecycle Status/,
+    /Rulden Lifecycle Status/,
   );
 
   assert.equal(
@@ -375,16 +375,16 @@ test("resolveCommand keeps prompt PR shorthand arguments", () => {
   });
 });
 
-test("forge prompt help delegates successfully", () => {
+test("rulden prompt help delegates successfully", () => {
   const result = runCli(["prompt", "--help"]);
 
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /Forge prompt generator/);
+  assert.match(result.stdout, /Rulden prompt generator/);
   assert.match(result.stdout, /Supported roles:/);
   assert.equal(result.stderr, "");
 });
 
-test("forge prompt list delegates successfully", () => {
+test("rulden prompt list delegates successfully", () => {
   const result = runCli(["prompt", "--list"]);
 
   assert.equal(result.status, 0, result.stderr);
@@ -394,7 +394,7 @@ test("forge prompt list delegates successfully", () => {
   assert.equal(result.stderr, "");
 });
 
-test("forge prompt renders explicit task without mutating the working tree", () => {
+test("rulden prompt renders explicit task without mutating the working tree", () => {
   const before = gitStatus();
 
   const result = runCli(["prompt", "builder", "TASK-0032"]);
@@ -404,10 +404,10 @@ test("forge prompt renders explicit task without mutating the working tree", () 
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /TASK-0032/);
   assert.equal(result.stderr, "");
-  assert.equal(after, before, "forge prompt must not modify repository state");
+  assert.equal(after, before, "rulden prompt must not modify repository state");
 });
 
-test("forge prompt forwards explicit PR role arguments", () => {
+test("rulden prompt forwards explicit PR role arguments", () => {
   const result = runCli(["prompt", "implementation-pr", "TASK-0032", "68"]);
 
   assert.equal(result.status, 0, result.stderr);
@@ -416,7 +416,7 @@ test("forge prompt forwards explicit PR role arguments", () => {
   assert.equal(result.stderr, "");
 });
 
-test("forge prompt reports delegated failures", () => {
+test("rulden prompt reports delegated failures", () => {
   const result = runCli(["prompt", "unknown-role", "TASK-0032"]);
 
   assert.notEqual(result.status, 0);
@@ -425,7 +425,7 @@ test("forge prompt reports delegated failures", () => {
 
 
 test(
-  "forge prompt resolves active task shorthand without mutating the working tree",
+  "rulden prompt resolves active task shorthand without mutating the working tree",
   () => {
     withActiveTaskBoard(
       (fixtureRoot) => {
@@ -485,7 +485,7 @@ test(
         assert.equal(
           after,
           before,
-          "forge prompt must not modify isolated fixture state",
+          "rulden prompt must not modify isolated fixture state",
         );
       },
     );
@@ -493,7 +493,7 @@ test(
 );
 
 test(
-  "forge prompt forwards active-task PR shorthand arguments",
+  "rulden prompt forwards active-task PR shorthand arguments",
   () => {
     withActiveTaskBoard(
       (fixtureRoot) => {
@@ -584,7 +584,7 @@ test("rulden next dispatches successfully", () => {
   const result = runCli(["next"]);
 
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /Forge Next/);
+  assert.match(result.stdout, /Rulden Next/);
   assert.match(result.stdout, /Next recommended action:/);
 });
 
@@ -600,7 +600,7 @@ test("rulden next does not mutate the working tree", () => {
   assert.equal(after, before, "rulden next must not modify repository state");
 });
 
-test("resolveCommand maps pr watch to the Forge PR checks watch script", () => {
+test("resolveCommand maps pr watch to the Rulden PR checks watch script", () => {
   const resolved = resolveCommand(["pr", "watch", "--", "--pr", "89"]);
 
   assert.equal(resolved.kind, "node-script");
@@ -608,15 +608,15 @@ test("resolveCommand maps pr watch to the Forge PR checks watch script", () => {
   assert.deepEqual(resolved.args, ["--pr", "89"]);
 });
 
-test("forge pr watch help dispatches successfully", () => {
+test("rulden pr watch help dispatches successfully", () => {
   const result = runCli(["pr", "watch", "--help"]);
 
   assert.equal(result.status, 0);
-  assert.match(result.stdout, /Forge PR Checks Watch/);
+  assert.match(result.stdout, /Rulden PR Checks Watch/);
 });
 
 
-test("renderHelp includes Forge PR operator commands", () => {
+test("renderHelp includes Rulden PR operator commands", () => {
   const help = renderHelp();
 
   assert.match(help, /rulden pr create-implementation -- --id TASK-XXXX/);
@@ -728,7 +728,7 @@ test("resolveCommand maps create-completion to the packaged runtime", () => {
   });
 });
 
-test("forge pr create-completion help uses the packaged runtime", () => {
+test("rulden pr create-completion help uses the packaged runtime", () => {
   const result = runCli([
     "pr",
     "create-completion",
@@ -736,7 +736,7 @@ test("forge pr create-completion help uses the packaged runtime", () => {
   ]);
 
   assert.equal(result.status, 0);
-  assert.match(result.stdout, /Forge Completion PR/);
+  assert.match(result.stdout, /Rulden Completion PR/);
 });
 
 test("resolvePrOperatorCommand maps merge-completion to packaged Node", () => {
@@ -791,7 +791,7 @@ test("corrected PR route help executes packaged modules", () => {
         "--help",
       ],
       expected:
-        /Forge Implementation PR/,
+        /Rulden Implementation PR/,
     },
     {
       args: [
@@ -800,7 +800,7 @@ test("corrected PR route help executes packaged modules", () => {
         "--help",
       ],
       expected:
-        /Forge PR Merge/,
+        /Rulden PR Merge/,
     },
     {
       args: [
@@ -809,7 +809,7 @@ test("corrected PR route help executes packaged modules", () => {
         "--help",
       ],
       expected:
-        /Forge PR Merge/,
+        /Rulden PR Merge/,
     },
   ];
 
@@ -934,7 +934,7 @@ test("runPrOperatorCommand preserves the caller working directory", () => {
   );
 });
 
-test("renderHelp includes Forge run operator commands", () => {
+test("renderHelp includes Rulden run operator commands", () => {
   assert.match(renderHelp(), /rulden run inspect -- --id TASK-XXXX/);
   assert.match(renderHelp(), /rulden run verify -- --id TASK-XXXX/);
 });
@@ -1004,7 +1004,7 @@ test("rulden artifact finalize help dispatches successfully", () => {
   assert.equal(result.status, 0, result.stderr);
   assert.match(
     result.stdout,
-    /Forge Artifact Finalize/,
+    /Rulden Artifact Finalize/,
   );
   assert.equal(result.stderr, "");
 });
@@ -1030,7 +1030,7 @@ test("resolveCommand maps version flags to version output", () => {
   });
 });
 
-test("forge version flags exit successfully", () => {
+test("rulden version flags exit successfully", () => {
   for (const flag of ["--version", "-v"]) {
     const result = runCli([flag]);
 
@@ -1052,12 +1052,12 @@ test("resolveCommand maps validate to the canonical validator", () => {
   assert.deepEqual(
     resolveCommand([
       "validate",
-      "/tmp/forge-consumer",
+      "/tmp/rulden-consumer",
     ]),
     {
       kind: "node-script",
       script: "validate.mjs",
-      args: ["/tmp/forge-consumer"],
+      args: ["/tmp/rulden-consumer"],
     },
   );
 });
@@ -1083,7 +1083,7 @@ test("CLI executes through an installed-style symlink", async () => {
 
   const linkedCli = path.join(
     fixtureRoot,
-    "forge",
+    "rulden",
   );
 
   try {

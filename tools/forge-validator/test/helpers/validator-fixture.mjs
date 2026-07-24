@@ -138,7 +138,7 @@ required_checks: []
 
 const PRODUCT_SPEC = `# Product Spec
 
-Self-contained Forge Validator fixture.
+Self-contained Rulden Validator fixture.
 `;
 
 const TASK_BOARD = `# Tasks

@@ -42,14 +42,14 @@ function fail(code, message, details = {}) {
 
 export function renderPromptHelp() {
   return [
-    "Forge prompt generator",
+    "Rulden prompt generator",
     "",
     "Usage:",
-    "  forge prompt --help",
-    "  forge prompt --list",
-    "  forge prompt ROLE [TASK_ID] [PR_NUMBER]",
-    "  forge prompt implementation-pr [TASK_ID] PR_NUMBER",
-    "  forge prompt completion-pr [TASK_ID] PR_NUMBER",
+    "  rulden prompt --help",
+    "  rulden prompt --list",
+    "  rulden prompt ROLE [TASK_ID] [PR_NUMBER]",
+    "  rulden prompt implementation-pr [TASK_ID] PR_NUMBER",
+    "  rulden prompt completion-pr [TASK_ID] PR_NUMBER",
     "",
     "Behavior:",
     "  ROLE without TASK_ID reads the active task from docs/TASKS.md.",
@@ -101,7 +101,7 @@ export function parsePromptArgs(argv) {
   if (!SUPPORTED_PROMPT_ROLES.includes(role)) {
     fail(
       "UNKNOWN_PROMPT_ROLE",
-      `Unknown role: ${role}. Run: forge prompt --list`,
+      `Unknown role: ${role}. Run: rulden prompt --list`,
       { role },
     );
   }

@@ -1,6 +1,6 @@
-# Forge Prompt Templates
+# Rulden Prompt Templates
 
-Forge prompt templates standardize how an AI assistant participates in the Forge workflow.
+Rulden prompt templates standardize how an AI assistant participates in the Rulden workflow.
 
 Location:
 
@@ -60,7 +60,7 @@ Use recovery.md only when branch, task, artifact, PR, CI, or working-tree state 
 
 ## Boundaries
 
-Do not use templates to bypass Forge.
+Do not use templates to bypass Rulden.
 
 Do not:
 
@@ -79,13 +79,13 @@ Prompt templates guide reasoning. Operator scripts execute repeated local PR ope
 
 Use:
 
-    forge pr create-implementation -- --id TASK-XXXX --title "TASK-XXXX: Title"
-    forge pr watch -- --pr PR_NUMBER
-    forge pr merge-implementation -- --pr PR_NUMBER --id TASK-XXXX --branch task/TASK-XXXX-branch-name
-    forge pr create-completion -- --id TASK-XXXX --branch chore/complete-TASK-XXXX
-    forge pr watch -- --pr PR_NUMBER
-    forge pr merge-completion -- --pr PR_NUMBER --id TASK-XXXX --branch chore/complete-TASK-XXXX
-    forge task check -- --id TASK-XXXX
+    rulden pr create-implementation -- --id TASK-XXXX --title "TASK-XXXX: Title"
+    rulden pr watch -- --pr PR_NUMBER
+    rulden pr merge-implementation -- --pr PR_NUMBER --id TASK-XXXX --branch task/TASK-XXXX-branch-name
+    rulden pr create-completion -- --id TASK-XXXX --branch chore/complete-TASK-XXXX
+    rulden pr watch -- --pr PR_NUMBER
+    rulden pr merge-completion -- --pr PR_NUMBER --id TASK-XXXX --branch chore/complete-TASK-XXXX
+    rulden task check -- --id TASK-XXXX
 
 ## Out of scope
 
@@ -102,7 +102,7 @@ Prompt generation can be added as a separate task.
 
 ## Canonical ready_for_pr Board Format
 
-Forge completion uses `complete-task.mjs`, and that command expects a strict task board format before it can mark a task completed.
+Rulden completion uses `complete-task.mjs`, and that command expects a strict task board format before it can mark a task completed.
 
 Before completion, `docs/TASKS.md` must contain this canonical `Now` line:
 
@@ -134,7 +134,7 @@ The Reviewer prompt is responsible for setting this canonical format when it acc
 
 Use the local prompt generator to render a role template with task-specific values:
 
-    forge prompt ROLE TASK_ID [PR_NUMBER]
+    rulden prompt ROLE TASK_ID [PR_NUMBER]
 
 Supported roles:
 
@@ -148,10 +148,10 @@ Supported roles:
 
 Examples:
 
-    forge prompt planner TASK-0030
-    forge prompt builder TASK-0030
-    forge prompt implementation-pr TASK-0030 62
-    forge prompt completion-pr TASK-0030 63
+    rulden prompt planner TASK-0030
+    rulden prompt builder TASK-0030
+    rulden prompt implementation-pr TASK-0030 62
+    rulden prompt completion-pr TASK-0030 63
 
 The generator reads templates from `.forge/prompts/` and prints the rendered prompt to stdout.
 
@@ -163,15 +163,15 @@ It substitutes:
 - `{{BRANCH_NAME}}`
 - `{{PR_NUMBER}}`
 
-The generator does not modify repository files, create PRs, merge PRs, call AI APIs, or change Forge task state.
+The generator does not modify repository files, create PRs, merge PRs, call AI APIs, or change Rulden task state.
 
-Use it to reduce manual copy/paste, not to bypass the Forge lifecycle.
+Use it to reduce manual copy/paste, not to bypass the Rulden lifecycle.
 
 ## Prompt generator UX
 
-`forge prompt --help` prints usage, supported roles, active-task behavior, and examples.
+`rulden prompt --help` prints usage, supported roles, active-task behavior, and examples.
 
-`forge prompt --list` prints the supported roles:
+`rulden prompt --list` prints the supported roles:
 
     planner
     builder
@@ -183,44 +183,44 @@ Use it to reduce manual copy/paste, not to bypass the Forge lifecycle.
 
 Explicit usage remains supported:
 
-    forge prompt builder TASK-0032
-    forge prompt reviewer TASK-0032
-    forge prompt implementation-pr TASK-0032 66
-    forge prompt completion-pr TASK-0032 67
+    rulden prompt builder TASK-0032
+    rulden prompt reviewer TASK-0032
+    rulden prompt implementation-pr TASK-0032 66
+    rulden prompt completion-pr TASK-0032 67
 
 When `docs/TASKS.md` has exactly one active task in the `## Now` section, the task id can be omitted:
 
-    forge prompt builder
-    forge prompt tester
-    forge prompt reviewer
+    rulden prompt builder
+    rulden prompt tester
+    rulden prompt reviewer
 
 For PR roles, the task id can also be omitted while keeping the PR number:
 
-    forge prompt implementation-pr 66
-    forge prompt completion-pr 67
+    rulden prompt implementation-pr 66
+    rulden prompt completion-pr 67
 
 If there is no active task or the active task board is ambiguous, pass the task id explicitly.
 
 <!-- TASK-0033-FORGE-PROMPT-CLI:START -->
-## Forge prompt CLI command
+## Rulden prompt CLI command
 
 Preferred CLI usage:
 
-    forge prompt ROLE [TASK_ID] [PR_NUMBER]
-    forge prompt --help
-    forge prompt --list
+    rulden prompt ROLE [TASK_ID] [PR_NUMBER]
+    rulden prompt --help
+    rulden prompt --list
 
-When working from this repository without a global Forge install, use pnpm exec:
+When working from this repository without a global Rulden install, use pnpm exec:
 
-    pnpm -C tools/forge-validator exec forge prompt builder
-    pnpm -C tools/forge-validator exec forge prompt tester
-    pnpm -C tools/forge-validator exec forge prompt reviewer
-    pnpm -C tools/forge-validator exec forge prompt implementation-pr 68
-    pnpm -C tools/forge-validator exec forge prompt completion-pr 69
+    pnpm -C tools/forge-validator exec rulden prompt builder
+    pnpm -C tools/forge-validator exec rulden prompt tester
+    pnpm -C tools/forge-validator exec rulden prompt reviewer
+    pnpm -C tools/forge-validator exec rulden prompt implementation-pr 68
+    pnpm -C tools/forge-validator exec rulden prompt completion-pr 69
 
 The CLI command delegates to the lower-level script:
 
-    forge prompt ROLE [TASK_ID] [PR_NUMBER]
+    rulden prompt ROLE [TASK_ID] [PR_NUMBER]
 
 The script remains the source of truth for prompt rendering behavior.
 <!-- TASK-0033-FORGE-PROMPT-CLI:END -->

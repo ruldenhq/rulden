@@ -57,10 +57,10 @@ function fail(code, message, details = {}) {
 
 export function renderImplementationPrHelp() {
   return [
-    "Forge Implementation PR",
+    "Rulden Implementation PR",
     "",
     "Usage:",
-    '  forge pr create-implementation -- --id TASK-XXXX --title "TASK-XXXX: Implementation"',
+    '  rulden pr create-implementation -- --id TASK-XXXX --title "TASK-XXXX: Implementation"',
     "",
     "Options:",
     "  --repo-root PATH  Consumer repository root.",
@@ -557,11 +557,11 @@ export function renderImplementationPrBody({
     "",
     `Implementation PR for ${taskId}.`,
     "",
-    "This PR contains the task implementation and its Forge evidence chain.",
+    "This PR contains the task implementation and its Rulden evidence chain.",
     "",
     "## Verification",
     "",
-    "- Forge contract validation passed.",
+    "- Rulden contract validation passed.",
     "- Consumer project verification passed.",
     "",
     "## Artifacts",
@@ -750,7 +750,7 @@ export function renderImplementationPrResult(
   result,
 ) {
   return [
-    "Forge Implementation PR",
+    "Rulden Implementation PR",
     "",
     `Outcome: ${result.outcome}`,
     `Task: ${result.taskId}`,
