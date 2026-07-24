@@ -192,3 +192,42 @@ distribution, consumer, documentation, or public-beta gates.
 - Consequence: This decision does not claim that the repository has moved or
   become public, that trusted publishing is configured, or that
   `@ruldenhq/cli` has been published.
+
+## 2026-07-25 - TASK-0071 repository publication strategy
+
+### History and repository decision
+
+- Status: Accepted by Builder, pending independent Tester and Reviewer
+  evaluation.
+- Decision: Preserve and later transfer the existing repository to
+  `ruldenhq/rulden`.
+- Decision: Do not rewrite history under the evidence currently available.
+- Decision: Preserve historical commits, task evidence, pull requests, tags,
+  Releases, and Forge naming.
+- Context: The reachable history is compact, commit identities use GitHub
+  noreply addresses, and the repository-owned Gitleaks 8.30.1 full-history scan
+  returned `CLEAN` with zero findings.
+
+### Privacy decision
+
+- Decision: Preserve the historical personal-email reference in TASK-0070
+  review evidence.
+- Context: The address is not a credential or current security contact. It
+  records removal of an unverified contact from `SECURITY.md`.
+- Exception: An explicit non-disclosure request from the address owner would
+  require a separate controlled sanitation plan before public visibility.
+
+### Ownership and mutation boundary
+
+- Decision: GitHub organization control is confirmed for `ruldenhq`.
+- Decision: npm administration is not freshly confirmed because local
+  authentication returned `E401`.
+- Decision: Valid authenticated control of `@ruldenhq` is a mandatory
+  publication prerequisite.
+- Decision: Keep `.forge` as the version-1 compatibility namespace and defer
+  the `tools/forge-validator` rename.
+- Decision: TASK-0071 performs no repository transfer, visibility change, npm
+  publication, trusted-publisher configuration, release mutation, tag
+  mutation, or history rewrite.
+- Canonical runbook:
+  `docs/REPOSITORY_PUBLICATION_STRATEGY.md`.

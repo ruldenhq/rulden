@@ -1069,9 +1069,10 @@ reproducible targets.
 **Decision scope:** documentation, package contract, and downstream
 implementation planning.
 
-**Namespace recovery status:** the operator confirmed the `ruldenhq` GitHub
-organization and `@ruldenhq` npm scope; repository transfer and visibility
-remain unchanged.
+**Namespace recovery status:** authenticated administrator control of the
+`ruldenhq` GitHub organization was confirmed by TASK-0071. Fresh npm scope
+administration could not be confirmed because local npm authentication
+returned `E401`; repository transfer and visibility remain unchanged.
 
 **Publication status:** none.
 
