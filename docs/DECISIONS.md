@@ -162,3 +162,33 @@ distribution, consumer, documentation, or public-beta gates.
 - Decision: Do not create NOTICE, THIRD_PARTY_NOTICES.md, or mechanical source headers without a concrete attribution or redistribution requirement.
 - Decision: Temporarily close unsolicited external code contributions. The intended later model is inbound-equals-outbound plus DCO 1.1, without a CLA unless a concrete need emerges.
 - Evidence: The read-only Builder audit found zero blocker candidates, the full-history Gitleaks scan was clean, and the only production dependency is separately installed `yaml@2.9.0` under ISC.
+
+## 2026-07-24 - TASK-0069 public namespace recovery
+
+### Superseding namespace decision
+
+- Status: Accepted
+- Decision: Preserve the product name **Rulden**, hosted-product name
+  **Rulden Cloud**, and public binary `rulden`.
+- Decision: Supersede the unavailable `rulden/rulden`, `@rulden`, and
+  `@rulden/cli` namespace tuple with the operator-reserved
+  `ruldenhq/rulden`, `@ruldenhq`, and `@ruldenhq/cli` tuple.
+- Decision: Preserve version `0.7.0-beta.1`, Apache-2.0, Node.js
+  `>=24 <25`, `yaml@2.9.0`, public npm access, and the approved package
+  inventory and runtime behavior.
+- Context: The first TASK-0069 build failed closed because the original public
+  namespaces were unavailable. Its plan and blocked build report remain
+  immutable historical evidence.
+
+### Mutation boundary
+
+- Status: Accepted
+- Decision: TASK-0069 corrects local package, workflow, test, and current
+  documentation references only.
+- Decision: Repository transfer and public-readiness are deferred to a
+  separate future task.
+- Decision: npm trusted-publisher configuration and the first npm publication
+  are deferred to another separate future task.
+- Consequence: This decision does not claim that the repository has moved or
+  become public, that trusted publishing is configured, or that
+  `@ruldenhq/cli` has been published.

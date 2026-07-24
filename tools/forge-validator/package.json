@@ -1,5 +1,5 @@
 {
-  "name": "@rulden/cli",
+  "name": "@ruldenhq/cli",
   "version": "0.7.0-beta.1",
   "private": false,
   "type": "module",
@@ -33,11 +33,11 @@
   "description": "Local-first, evidence-gated workflow for governing AI-assisted software delivery.",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/rulden/rulden.git"
+    "url": "git+https://github.com/ruldenhq/rulden.git"
   },
   "homepage": "https://rulden.dev/",
   "bugs": {
-    "url": "https://github.com/rulden/rulden/issues"
+    "url": "https://github.com/ruldenhq/rulden/issues"
   },
   "keywords": [
     "ai-development",

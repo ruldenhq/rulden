@@ -203,25 +203,25 @@ The command intentionally does not create artifact reports, branches, commits, p
 
 ## Project-local beta installation
 
-TASK-0068 prepares `@rulden/cli@0.7.0-beta.1` as a publication-ready beta candidate. It does not publish the package.
+TASK-0069 corrects the unpublished beta candidate to `@ruldenhq/cli@0.7.0-beta.1`. It does not publish the package or transfer or expose the repository.
 
 After the separately approved controlled publication, install the exact beta as a project-local dependency.
 
 With npm:
 
-    npm install --save-exact @rulden/cli@0.7.0-beta.1
+    npm install --save-exact @ruldenhq/cli@0.7.0-beta.1
     npm exec -- rulden --version
     npm exec -- rulden --help
 
 With pnpm:
 
-    pnpm add --save-exact @rulden/cli@0.7.0-beta.1
+    pnpm add --save-exact @ruldenhq/cli@0.7.0-beta.1
     pnpm exec rulden --version
     pnpm exec rulden --help
 
 The supported public installation model is project-local. Global installation is not required.
 
-The beta requires Node.js `>=24 <25` and is intended for the `beta` dist-tag, not `latest`.
+The beta requires Node.js `>=24 <25` and is intended for the `beta` dist-tag, not `latest`. These installation commands become usable only after a separate trusted-publishing task verifies the first npm publication.
 
 ## Scaffold an artifact report
 
@@ -259,7 +259,7 @@ Validate an already edited artifact without writing:
 
     node tools/forge-validator/src/cli.mjs artifact finalize -- --id TASK-0015 --type build-report --attempt 1
 
-Historical v0.6.0 and v0.6.1 release evidence remains unchanged under the former Forge identity. Those releases do not define the public Rulden package installation contract. The current beta candidate is `@rulden/cli@0.7.0-beta.1`, exposed through the `rulden` binary.
+Historical v0.6.0 and v0.6.1 release evidence remains unchanged under the former Forge identity. Those releases do not define the public Rulden package installation contract. The current unpublished beta candidate is `@ruldenhq/cli@0.7.0-beta.1`, exposed through the `rulden` binary.
 
 Canonical external artifact selectors:
 

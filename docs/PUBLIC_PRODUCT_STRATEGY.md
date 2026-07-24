@@ -19,7 +19,7 @@ registration, repository renaming, package publication, or trademark filing.
 The recommended product model is:
 
 1. the self-contained Rulden open-source core distributed through
-   `@rulden/cli`;
+   `@ruldenhq/cli`;
 2. the optional Rulden Cloud control plane consuming stable public contracts;
 3. a project-local exact-version CLI installation with the `rulden` binary.
 
@@ -148,7 +148,7 @@ defect.
 
 ### Selected identity
 
-TASK-0066 selects the following complete identity system:
+TASK-0066 historically selected the following identity system:
 
 - open-source product: Rulden;
 - hosted product: Rulden Cloud;
@@ -159,12 +159,23 @@ TASK-0066 selects the following complete identity system:
 - proposed primary domain: `rulden.dev`;
 - proposed fallback domain: `getrulden.com`.
 
-The exact `.com` is registered. Direct point-in-time checks returned no exact
-public record for the npm package, scoped CLI package, PyPI project, crates.io
-crate, GitHub account, GitHub repository, or GitHub organization search.
+Those original public namespaces proved unavailable. TASK-0069 supersedes
+their current local targets with:
 
-No namespace, domain, handle, or trademark has been reserved. Formal legal
-clearance has not been performed.
+- proposed GitHub organization and repository: `ruldenhq/rulden`;
+- proposed npm scope: `@ruldenhq`;
+- proposed package: `@ruldenhq/cli`.
+
+The product remains Rulden, the hosted product remains Rulden Cloud, and the
+binary remains `rulden`.
+
+The exact `.com` is registered. TASK-0066's direct point-in-time checks returned
+no exact public record for its proposed npm package, scoped CLI package, PyPI
+project, crates.io crate, GitHub account, GitHub repository, or GitHub
+organization search. TASK-0069 records operator control of the replacement
+GitHub organization and npm scope only; it does not claim repository transfer,
+public visibility, package publication, domain or handle reservation, or
+formal legal clearance.
 
 ### Current-name retirement
 
@@ -200,7 +211,7 @@ This audit does not add a license. Before adoption:
 
 The first public package candidate is:
 
-- package: `@rulden/cli`;
+- package: `@ruldenhq/cli`;
 - version: `0.7.0-beta.1`;
 - dist-tag: `beta`;
 - binary: `rulden`;
@@ -213,23 +224,26 @@ The public package must not export `forge` as a compatibility binary. Internal
 repository wrappers may remain only until the implementation migration is
 complete.
 
-Node.js support may widen only after TASK-0069 proves additional versions and
-platforms. Historical v0.6.x releases remain unchanged.
+Node.js support may widen only after a separate compatibility task proves
+additional versions and platforms. Historical v0.6.x releases remain
+unchanged.
 ## Launch sequence
 
 1. Complete TASK-0067 ownership, attribution, and license review.
 2. Revalidate Rulden namespaces, domains, handles, and preliminary trademark
    surfaces.
-3. Implement `@rulden/cli`, the `rulden` binary, metadata, trusted publishing,
-   provenance, and recovery in TASK-0068.
-4. Verify clean npm and pnpm consumers on Linux, macOS, and Windows in
-   TASK-0069.
-5. Publish an explicitly approved exact beta.
-6. Migrate ForgePilot from the copied runtime to the exact public package.
-7. Complete public README, security, contribution, support, migration, and
+3. Complete the Rulden binary, metadata, and workflow preparation in TASK-0068.
+4. Correct local package and repository references to `@ruldenhq/cli` and
+   `ruldenhq/rulden` in TASK-0069.
+5. Transfer the repository and complete public-readiness in a separate task.
+6. Configure trusted publishing and publish an explicitly approved exact beta
+   in another separate task.
+7. Verify clean npm and pnpm consumers on Linux, macOS, and Windows.
+8. Migrate ForgePilot from the copied runtime to the exact public package.
+9. Complete public README, security, contribution, support, migration, and
    governance documentation.
-8. Perform a final public-visibility audit.
-9. Change visibility only through a separately approved launch task.
+10. Perform a final public-visibility audit.
+11. Change visibility only through a separately approved launch task.
 ## Non-goals of this audit
 
 TASK-0064 does not:

@@ -2,14 +2,17 @@
 
 ## Status
 
-TASK-0068 prepares `@rulden/cli@0.7.0-beta.1` as a publication-ready public
-beta candidate.
+TASK-0069 corrects the local public beta candidate to
+`@ruldenhq/cli@0.7.0-beta.1` and the future repository identity to
+`ruldenhq/rulden`.
 
-TASK-0068 does not publish the package, mutate the npm organization, register
-the trusted publisher, create a Git tag or GitHub Release, or change repository
-visibility.
+TASK-0069 does not transfer or expose the repository, publish the package,
+mutate the npm organization, register the trusted publisher, create a Git tag
+or GitHub Release, or change repository visibility.
 
-Controlled public publication is deferred to TASK-0070.
+Repository transfer and public-readiness are deferred to a separate future
+task. Trusted-publisher configuration and the first npm publication are
+deferred to another separate future task.
 
 Historical v0.6.0 and v0.6.1 GitHub Release evidence remains immutable under
 the former Forge identity. Those releases do not define the current public
@@ -20,7 +23,7 @@ Rulden package contract.
 The approved package contract is:
 
 - product: Rulden;
-- package: `@rulden/cli`;
+- package: `@ruldenhq/cli`;
 - candidate version: `0.7.0-beta.1`;
 - public binary: `rulden`;
 - license: Apache-2.0;
@@ -57,7 +60,7 @@ After a separately approved controlled publication, install the exact beta.
 
 With npm:
 
-    npm install --save-exact @rulden/cli@0.7.0-beta.1
+    npm install --save-exact @ruldenhq/cli@0.7.0-beta.1
     npm exec -- rulden --version
     npm exec -- rulden --help
     npm exec -- rulden validate "$(pwd)"
@@ -65,7 +68,7 @@ With npm:
 
 With pnpm:
 
-    pnpm add --save-exact @rulden/cli@0.7.0-beta.1
+    pnpm add --save-exact @ruldenhq/cli@0.7.0-beta.1
     pnpm exec rulden --version
     pnpm exec rulden --help
     pnpm exec rulden validate "$(pwd)"
@@ -90,7 +93,7 @@ Use separate destinations because both tools produce the same filename:
 
 Expected filename:
 
-    rulden-cli-0.7.0-beta.1.tgz
+    ruldenhq-cli-0.7.0-beta.1.tgz
 
 A locally generated candidate is verification evidence. It is not a published
 release and must not be presented as one.
@@ -121,7 +124,7 @@ The package inventory must not include a `forge` executable.
 
 Clean npm and pnpm consumers must prove that the packed candidate:
 
-- installs as `@rulden/cli@0.7.0-beta.1`;
+- installs as `@ruldenhq/cli@0.7.0-beta.1`;
 - exposes `node_modules/.bin/rulden`;
 - runs without `NODE_PATH`;
 - uses no package linking;
@@ -132,7 +135,8 @@ Clean npm and pnpm consumers must prove that the packed candidate:
 - provides help, validation, status, next, prompt, workflow, PR, and release
   routes applicable to the beta contract.
 
-TASK-0069 owns independent Linux, macOS, and Windows consumer proof.
+A separate future consumer-validation task owns independent Linux, macOS, and
+Windows proof after publication.
 
 ## Trusted publishing
 
@@ -143,7 +147,7 @@ The repository contains a minimal npm trusted-publishing workflow at:
 The workflow:
 
 - runs only through `workflow_dispatch`;
-- requires repository `rulden/rulden`;
+- requires repository `ruldenhq/rulden`;
 - requires a public repository;
 - requires `refs/heads/main`;
 - uses least-privilege job permissions;
@@ -164,11 +168,11 @@ Before the first publication, an authorized operator must:
 
 1. Revalidate the Rulden npm scope, package name, GitHub identity, domain,
    company-name, social-handle, and trademark risks.
-2. Create or confirm the `@rulden` npm organization and owner policy.
+2. Confirm the `@ruldenhq` npm organization and owner policy.
 3. Register the exact GitHub Actions trusted publisher for:
-   - repository `rulden/rulden`;
+   - repository `ruldenhq/rulden`;
    - workflow `.github/workflows/npm-publish.yml`;
-   - package `@rulden/cli`.
+   - package `@ruldenhq/cli`.
 4. Confirm that the repository is public.
 5. Confirm that the publishing commit is merged into `main`.
 6. Confirm that package version `0.7.0-beta.1` is not already present.
@@ -180,7 +184,7 @@ These operations are outside TASK-0068.
 
 The controlled workflow publishes the inspected tarball with:
 
-    npm publish "./rulden-cli-0.7.0-beta.1.tgz" \
+    npm publish "./ruldenhq-cli-0.7.0-beta.1.tgz" \
       --provenance \
       --access public \
       --tag beta
@@ -194,12 +198,12 @@ for the reviewed trusted-publishing workflow.
 
 Upgrade to an explicitly selected exact version:
 
-    npm install --save-exact @rulden/cli@NEW_VERSION
+    npm install --save-exact @ruldenhq/cli@NEW_VERSION
     npm exec -- rulden --version
 
 or:
 
-    pnpm add --save-exact @rulden/cli@NEW_VERSION
+    pnpm add --save-exact @ruldenhq/cli@NEW_VERSION
     pnpm exec rulden --version
 
 Do not silently replace a beta with an unreviewed `latest` version.
@@ -219,21 +223,21 @@ If publication succeeds but the beta is defective:
 
 Consumers can downgrade to another exact version:
 
-    npm install --save-exact @rulden/cli@OLDER_VERSION
+    npm install --save-exact @ruldenhq/cli@OLDER_VERSION
 
 or:
 
-    pnpm add --save-exact @rulden/cli@OLDER_VERSION
+    pnpm add --save-exact @ruldenhq/cli@OLDER_VERSION
 
 ## Uninstall
 
 With npm:
 
-    npm uninstall @rulden/cli
+    npm uninstall @ruldenhq/cli
 
 With pnpm:
 
-    pnpm remove @rulden/cli
+    pnpm remove @ruldenhq/cli
 
 No global executable is managed by this contract.
 
@@ -249,7 +253,7 @@ or:
 
     pnpm exec rulden --version
 
-Confirm that `@rulden/cli` is present in the current project's dependencies.
+Confirm that `@ruldenhq/cli` is present in the current project's dependencies.
 
 ### Unsupported Node.js version
 
@@ -257,12 +261,14 @@ The beta contract requires Node.js `>=24 <25`:
 
     node --version
 
-TASK-0069 may widen the supported range only after independent evidence.
+The supported range may widen only in a separate compatibility task backed by
+independent evidence.
 
 ### Registry package is unavailable
 
-TASK-0068 does not publish the package. Until TASK-0070 completes a controlled
-publication, public npm installation is expected to fail.
+TASK-0069 does not publish the package. Until a separate trusted-publishing
+task completes a controlled first publication, public npm installation is
+expected to fail.
 
 Do not work around this by adding a long-lived npm token or publishing manually.
 

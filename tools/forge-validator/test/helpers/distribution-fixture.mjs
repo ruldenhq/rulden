@@ -600,7 +600,7 @@ export async function installConsumer({
     const installedPackageRoot = path.join(
       consumerRoot,
       'node_modules',
-      '@rulden',
+      '@ruldenhq',
       'cli',
     );
 

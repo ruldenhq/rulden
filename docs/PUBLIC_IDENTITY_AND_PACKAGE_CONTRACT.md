@@ -1,6 +1,6 @@
 # Public Identity and Package Contract
 
-Status: accepted TASK-0066 decision; not public-launch authorization
+Status: accepted TASK-0066 product decision; public namespaces superseded by TASK-0069; not public-launch authorization
 Decision date: 2026-07-22
 Task: TASK-0066
 Planner baseline: `4521a79841330133d8a9d0e4dbe304224128e00b`
@@ -9,9 +9,9 @@ Planner baseline: `4521a79841330133d8a9d0e4dbe304224128e00b`
 
 The selected public identity recommendation is **Rulden**.
 
-The approved identity tuple is:
+The original TASK-0066 identity tuple was:
 
-| Surface | Selected value |
+| Surface | TASK-0066 selected value (historical) |
 |---|---|
 | Open-source core product | Rulden |
 | Future hosted product | Rulden Cloud |
@@ -27,6 +27,26 @@ The approved identity tuple is:
 This is an implementation-planning decision, not a claim that any namespace,
 domain, handle, company name, or trademark has been reserved or legally
 cleared.
+
+### TASK-0069 namespace recovery
+
+The original `rulden` GitHub and npm namespaces proved unavailable. TASK-0069
+supersedes only those public namespace values:
+
+| Surface | Current local target |
+|---|---|
+| Open-source core product | Rulden |
+| Future hosted product | Rulden Cloud |
+| GitHub organization | `ruldenhq` |
+| GitHub repository | `ruldenhq/rulden` |
+| npm scope | `@ruldenhq` |
+| npm package | `@ruldenhq/cli` |
+| CLI binary | `rulden` |
+| Candidate version | `0.7.0-beta.1` |
+
+The operator confirmed control of the `ruldenhq` GitHub organization and npm
+scope. TASK-0069 corrects local files only. It does not transfer or expose the
+repository, configure trusted publishing, or publish the package.
 
 The user selected Rulden after three naming rounds and an authoritative
 read-only package, GitHub, CLI, and RDAP preflight. A spoken-name test remains
@@ -617,10 +637,10 @@ or controlled delivery.
 |---|---|---|
 | Project Forge | Rulden | Internal codename becomes a historical/documentation alias. |
 | Forge product name | Rulden | Do not use Forge as the permanent public brand. |
-| `@local/forge-validator` | `@rulden/cli` | Replace during TASK-0068; no npm deprecation is required because the current package is not public. |
+| `@local/forge-validator` | `@ruldenhq/cli` | TASK-0068 performed the product migration; TASK-0069 corrects the unavailable namespace. No npm deprecation is required because neither candidate was published. |
 | binary `forge` | binary `rulden` | Public package exposes only `rulden`; do not publish a conflicting `forge` alias. |
 | ForgePilot hosted concept | Rulden Cloud | Rename or reposition only in a separate approved task. |
-| ForgePilot package consumer | exact `@rulden/cli` beta | Resume TASK-0014 only after publication and TASK-0069 consumer proof. |
+| ForgePilot package consumer | exact `@ruldenhq/cli` beta | Resume TASK-0014 only after a separately approved publication and consumer proof. |
 
 ### Compatibility aliases
 
@@ -659,12 +679,12 @@ The following remain immutable and retain their original names:
 
 ## 11. Public npm metadata contract
 
-TASK-0068 must implement the following target contract without inventing
-identity policy:
+TASK-0068 implemented the initial package contract. TASK-0069 corrects its
+unavailable namespace to the following current local target:
 
 ```json
 {
-  "name": "@rulden/cli",
+  "name": "@ruldenhq/cli",
   "version": "0.7.0-beta.1",
   "private": false,
   "type": "module",
@@ -672,11 +692,11 @@ identity policy:
   "license": "TASK-0067-SPDX-REQUIRED",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/rulden/rulden.git"
+    "url": "git+https://github.com/ruldenhq/rulden.git"
   },
   "homepage": "https://rulden.dev/",
   "bugs": {
-    "url": "https://github.com/rulden/rulden/issues"
+    "url": "https://github.com/ruldenhq/rulden/issues"
   },
   "keywords": [
     "ai-development",
@@ -770,16 +790,18 @@ separate accepted decision.
 
 ### Inventory verification
 
-TASK-0068 and TASK-0069 must verify:
+TASK-0068 and TASK-0069 must verify the local package contract through:
 
 1. `npm pack --dry-run --json`;
 2. packed tarball inventory;
 3. absence of excluded or sensitive files;
 4. checksum and integrity evidence;
-5. clean project-local npm installation;
-6. clean project-local pnpm installation;
-7. installed CLI help, version, validation, status, next, prompt, workflow, PR,
-   and release routes as applicable.
+5. local tarball installation fixtures;
+6. installed-fixture CLI help, version, validation, status, next, prompt,
+   workflow, PR, and release routes as applicable.
+
+A separate post-publication task must repeat installation and CLI verification
+from the public npm registry.
 
 ## 13. Installation and invocation contract
 
@@ -788,7 +810,7 @@ The supported beta path is an exact project-local development dependency.
 ### npm
 
 ```bash
-npm install --save-dev --save-exact @rulden/cli@0.7.0-beta.1
+npm install --save-dev --save-exact @ruldenhq/cli@0.7.0-beta.1
 npm exec -- rulden --version
 npm exec -- rulden --help
 npm exec -- rulden verify
@@ -797,7 +819,7 @@ npm exec -- rulden verify
 ### pnpm
 
 ```bash
-pnpm add --save-dev --save-exact @rulden/cli@0.7.0-beta.1
+pnpm add --save-dev --save-exact @ruldenhq/cli@0.7.0-beta.1
 pnpm exec rulden --version
 pnpm exec rulden --help
 pnpm exec rulden verify
@@ -815,9 +837,9 @@ Required properties:
 - no hosted account for normal local operation.
 
 Global installation is not part of the first-beta support contract. It may be
-documented later only after TASK-0069 cross-platform proof.
+documented later only after separate cross-platform proof.
 
-One-off floating execution such as unpinned `npx @rulden/cli` is not the
+One-off floating execution such as unpinned `npx @ruldenhq/cli` is not the
 recommended beta path.
 
 ## 14. Beta and stable version strategy
@@ -826,7 +848,7 @@ recommended beta path.
 
 - version: `0.7.0-beta.1`;
 - npm dist-tag: `beta`;
-- package: `@rulden/cli`;
+- package: `@ruldenhq/cli`;
 - binary: `rulden`;
 - publication access: public;
 - consumer policy: exact version only;
@@ -855,7 +877,7 @@ Promotion requires:
 - TASK-0067 ownership, attribution, and license decision;
 - TASK-0068 metadata, trusted publishing, and provenance implementation;
 - same-day Rulden namespace, domain, social, and trademark revalidation;
-- TASK-0069 clean npm and pnpm consumer proof;
+- clean public-registry npm and pnpm consumer proof in a separate future task;
 - Linux, macOS, and Windows verification;
 - ForgePilot exact-beta adoption;
 - public README, migration, security, contribution, support, and governance
@@ -892,7 +914,8 @@ Rationale:
 
 ### Expansion policy
 
-TASK-0069 must test supported operating systems and package managers.
+A separate compatibility task must test supported operating systems and
+package managers.
 
 The range may widen only to versions proven by the matrix. Candidate lines
 include Node.js 22 LTS and Node.js 26, but neither is promised by TASK-0066.
@@ -938,7 +961,7 @@ TASK-0066 does not perform:
 - immutable release rewriting;
 - ForgePilot modification.
 
-Next tasks:
+Original TASK-0066 sequence (historical):
 
 1. TASK-0067: ownership, attribution, and license decision.
 2. TASK-0068: implement Rulden package metadata, binary migration, trusted
@@ -949,13 +972,21 @@ Next tasks:
 The spoken-name test may supersede Rulden before TASK-0068 if it produces a
 materially negative result.
 
+TASK-0069 recovery supersedes the namespace-dependent parts of that sequence:
+
+1. TASK-0069 corrects local package, workflow, test, and documentation
+   references to `@ruldenhq/cli` and `ruldenhq/rulden`.
+2. A separate future task owns repository transfer and public-readiness.
+3. Another separate future task owns npm trusted-publisher configuration and
+   the first npm publication.
+
 ## 18. Revalidation gate
 
 Immediately before any reservation, rename, or publication, re-run in one
 session:
 
 - `npm view rulden`;
-- `npm view @rulden/cli`;
+- `npm view @ruldenhq/cli`;
 - npm close-name search;
 - GitHub exact account, organization, repository, and close-name search;
 - PyPI, crates.io, and pkg.go.dev exact checks;
@@ -1038,7 +1069,9 @@ reproducible targets.
 **Decision scope:** documentation, package contract, and downstream
 implementation planning.
 
-**Reservation status:** none.
+**Namespace recovery status:** the operator confirmed the `ruldenhq` GitHub
+organization and `@ruldenhq` npm scope; repository transfer and visibility
+remain unchanged.
 
 **Publication status:** none.
 

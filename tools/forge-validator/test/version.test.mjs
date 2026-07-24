@@ -25,7 +25,7 @@ const cliPath = path.join(
 test('package metadata defines the 0.7.0-beta.1 candidate contract', () => {
   const metadata = readPackageMetadata();
 
-  assert.equal(metadata.name, '@rulden/cli');
+  assert.equal(metadata.name, '@ruldenhq/cli');
   assert.equal(metadata.version, '0.7.0-beta.1');
   assert.equal(metadata.private, false);
   assert.equal(metadata.engines.node, '>=24 <25');
@@ -37,6 +37,15 @@ test('package metadata defines the 0.7.0-beta.1 candidate contract', () => {
 
   assert.deepEqual(metadata.bin, {
     rulden: './src/cli.mjs',
+  });
+
+  assert.deepEqual(metadata.repository, {
+    type: 'git',
+    url: 'git+https://github.com/ruldenhq/rulden.git',
+  });
+
+  assert.deepEqual(metadata.bugs, {
+    url: 'https://github.com/ruldenhq/rulden/issues',
   });
 });
 

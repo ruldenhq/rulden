@@ -181,18 +181,22 @@ A future publication workflow must be separately implemented and reviewed.
 - The absent root package files are an intentional layout fact.
 - Historical release names remain unchanged.
 - The hosted product is deferred and does not block an independent local core.
-- Node.js 24 is the explicit first-beta line. TASK-0069 must prove any widened range.
+- Node.js 24 is the explicit first-beta line. A separate compatibility task
+  must prove any widened range.
 
 ## Sequenced follow-up work
 
 1. Rulden identity decision completed by TASK-0066; external revalidation and reservation remain deferred.
 2. Ownership, attribution, license, and notice adoption in TASK-0067.
 3. Rulden package metadata, binary migration, trusted publishing, provenance, and recovery in TASK-0068.
-4. Cross-platform clean-consumer validation in TASK-0069.
-5. Controlled exact beta and external mutation approval in TASK-0070.
-6. ForgePilot exact-package adoption.
-7. Public repository documentation and governance.
-8. Final visibility readiness audit.
+4. Correct the unavailable public namespaces locally in TASK-0069.
+5. Transfer the repository and complete public-readiness in a separate task.
+6. Configure trusted publishing and perform the first npm publication in
+   another separate task.
+7. Cross-platform clean-consumer validation.
+8. ForgePilot exact-package adoption.
+9. Public repository documentation and governance.
+10. Final visibility readiness audit.
 
 ## Final readiness verdict
 
@@ -246,3 +250,29 @@ outside TASK-0068:
 
 The historical TASK-0064 audit baseline and v0.6.x evidence above remain
 unchanged. Current distribution rules are defined in `docs/DISTRIBUTION.md`.
+
+## TASK-0069 public namespace recovery update
+
+The original TASK-0069 release attempt failed closed before any external
+mutation because the `rulden/rulden` and `@rulden/cli` identities were
+unavailable. Its original plan and blocked build report remain immutable
+historical evidence.
+
+The recovery operator confirmed the replacement GitHub organization
+`ruldenhq` and npm scope `@ruldenhq`. TASK-0069 therefore corrects the local,
+unpublished candidate to:
+
+- future repository identity: `ruldenhq/rulden`;
+- package: `@ruldenhq/cli`;
+- version: `0.7.0-beta.1`;
+- binary: `rulden`;
+- license: Apache-2.0;
+- Node.js: `>=24 <25`;
+- production dependency: `yaml@2.9.0`;
+- package access: public.
+
+This does not close the public-launch gate. TASK-0069 does not transfer or
+expose the repository, configure npm trusted publishing, or publish the
+package. Repository transfer and public-readiness belong to a separate future
+task. Trusted-publisher configuration and the first npm publication belong to
+another separate future task.
