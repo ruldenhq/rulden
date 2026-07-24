@@ -1,0 +1,94 @@
+schema_version: 1
+
+id: TASK-0069
+title: "Correct public package and repository references to reserved ruldenhq identities"
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+
+goal: "Migrate current local package, workflow, documentation, and test references from the unavailable @rulden and rulden/rulden identities to the operator-reserved @ruldenhq and ruldenhq/rulden identities without performing any external mutation or changing the approved Rulden product contract."
+
+in_scope:
+  - Change the local npm package identity from @rulden/cli to @ruldenhq/cli.
+  - Change current GitHub repository references from rulden/rulden to ruldenhq/rulden.
+  - Update the repository-owned npm publishing workflow identity guards and package assertions while leaving the workflow undispatched.
+  - Update current README, distribution, identity, decision, strategy, launch-readiness, and dogfooding documentation to the corrected public identities.
+  - Update package metadata and relevant tests for the corrected scope, repository URLs, and generated tarball identity.
+  - Preserve the Rulden product name, rulden executable, 0.7.0-beta.1 version, Apache-2.0 license, Node.js >=24 <25 range, yaml@2.9.0 dependency, and public npm access.
+  - Record that repository transfer and public-readiness work are deferred to a separate future task.
+  - Record that trusted-publisher configuration and the first npm publication are deferred to a separate future task.
+  - Re-run canonical repository verification and npm package dry-run inspection without external mutation.
+  - Preserve TASK-0069 plan-001.md and build-report-001.md as truthful historical recovery evidence.
+
+out_of_scope:
+  - Transferring or renaming the GitHub repository or changing repository ownership.
+  - Changing GitHub repository visibility or claiming public-readiness.
+  - Publishing, staging, unpublishing, deprecating, or changing dist-tags for any npm package.
+  - Configuring, replacing, or removing an npm trusted publisher.
+  - Creating, reading, storing, rotating, or exposing tokens, secrets, or publication credentials.
+  - Dispatching, rerunning, or otherwise executing the npm publishing workflow.
+  - Creating a GitHub Release, Git tag, branch, commit, push, pull request, or merge.
+  - Changing the Rulden product name, rulden executable, 0.7.0-beta.1 version, Apache-2.0 license, Node.js >=24 <25 support range, yaml@2.9.0 dependency, public npm access, or approved package contents.
+  - Adding product features, widening runtime behavior, or unrelated refactoring.
+  - Modifying completed task contracts or completed task artifacts.
+  - Rewriting TASK-0069 plan-001.md or build-report-001.md.
+  - Rewriting historical Forge or Rulden release evidence.
+
+allowed_files:
+  - .forge/tasks/TASK-0069.yaml
+  - docs/TASKS.md
+  - .forge/artifacts/TASK-0069/plan-002.md
+  - .forge/artifacts/TASK-0069/build-report-002.md
+  - .forge/artifacts/TASK-0069/build-report-003.md
+  - .forge/artifacts/TASK-0069/test-report-001.md
+  - .forge/artifacts/TASK-0069/test-report-002.md
+  - .forge/artifacts/TASK-0069/review-report-001.md
+  - .github/workflows/npm-publish.yml
+  - README.md
+  - docs/DECISIONS.md
+  - docs/DISTRIBUTION.md
+  - docs/DOGFOODING_BACKLOG.md
+  - docs/PUBLIC_IDENTITY_AND_PACKAGE_CONTRACT.md
+  - docs/PUBLIC_LAUNCH_READINESS.md
+  - docs/PUBLIC_PRODUCT_STRATEGY.md
+  - tools/forge-validator/package.json
+  - tools/forge-validator/README.md
+  - tools/forge-validator/test/distribution-contract.test.mjs
+  - tools/forge-validator/test/helpers/distribution-fixture.mjs
+  - tools/forge-validator/test/version.test.mjs
+
+protected_files:
+  - .forge/artifacts/TASK-0069/plan-001.md
+  - .forge/artifacts/TASK-0069/build-report-001.md
+  - .github/workflows/forge-contracts.yml
+  - LICENSE
+  - tools/forge-validator/pnpm-lock.yaml
+  - tools/forge-validator/LICENSE
+  - tools/forge-validator/src/cli.mjs
+  - tools/forge-validator/src/version.mjs
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - completed TASK-0001..TASK-0068 contracts and artifacts
+
+acceptance_criteria:
+  - id: AC-01
+    description: "Package metadata identifies @ruldenhq/cli and repository ruldenhq/rulden while retaining version 0.7.0-beta.1, binary rulden, Apache-2.0, Node.js >=24 <25, yaml@2.9.0, public access, and the approved package inventory."
+  - id: AC-02
+    description: "The manual npm publishing workflow consistently guards and validates ruldenhq/rulden and @ruldenhq/cli while preserving least privilege, GitHub OIDC provenance, beta dist-tag behavior, and no token architecture."
+  - id: AC-03
+    description: "Current public documentation and installation examples use @ruldenhq/cli and ruldenhq/rulden, explicitly supersede the unavailable identities, and do not claim that repository transfer, public visibility, trusted-publisher configuration, or npm publication has occurred."
+  - id: AC-04
+    description: "Version and distribution tests assert @ruldenhq/cli, the ruldenhq-cli-0.7.0-beta.1.tgz package identity, the unchanged rulden executable, and the approved tarball inventory."
+  - id: AC-05
+    description: "Canonical repository verification and npm pack dry-run inspection pass for the corrected local @ruldenhq/cli@0.7.0-beta.1 candidate."
+  - id: AC-06
+    description: "TASK-0069 plan-001.md and build-report-001.md remain byte-for-byte unchanged as historical evidence, and completed TASK-0001..TASK-0068 contracts and artifacts remain unchanged."
+  - id: AC-07
+    description: "No repository transfer, visibility mutation, workflow dispatch, trusted-publisher configuration, npm publication, token creation, push, PR, merge, tag, or release occurs during TASK-0069."
+  - id: AC-08
+    description: "Current documentation explicitly defers repository transfer and public-readiness to one future task and trusted-publisher configuration plus first npm publication to a separate future task."
+
+required_checks:
+  - verify

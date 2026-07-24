@@ -54,12 +54,12 @@ test(
 
       assert.equal(
         path.basename(fixture.npmPack.tarball),
-        'rulden-cli-0.7.0-beta.1.tgz',
+        'ruldenhq-cli-0.7.0-beta.1.tgz',
       );
 
       assert.equal(
         path.basename(fixture.pnpmPack.tarball),
-        'rulden-cli-0.7.0-beta.1.tgz',
+        'ruldenhq-cli-0.7.0-beta.1.tgz',
       );
 
       const npmInventory = listTarballEntries(
@@ -104,7 +104,7 @@ test(
 
       assert.equal(
         consumer.installedMetadata.name,
-        '@rulden/cli',
+        '@ruldenhq/cli',
       );
 
       assert.equal(

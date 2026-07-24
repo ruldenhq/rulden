@@ -250,7 +250,7 @@ That approach would:
 
 ### Required remediation
 
-- implement the selected Rulden identity and `@rulden/cli` package contract;
+- implement the selected Rulden identity and `@ruldenhq/cli` package contract;
 - complete TASK-0067 ownership and licensing;
 - publish an explicitly approved exact public npm beta;
 - use trusted publishing and provenance;
@@ -262,15 +262,20 @@ That approach would:
 ### TASK-0066 identity contract
 
 TASK-0066 selects Rulden as the open-source product recommendation and
-`@rulden/cli` as the future exact public package.
+historically selected the unavailable `rulden/rulden`, `@rulden`, and
+`@rulden/cli` public namespace tuple.
+
+TASK-0069 supersedes that tuple with the current local targets
+`ruldenhq/rulden`, `@ruldenhq`, and `@ruldenhq/cli`. The product remains
+Rulden and the executable remains `rulden`.
 
 ForgePilot TASK-0014 remains blocked. It must not consume a guessed,
 unpublished, floating, private, or repository-backed dependency.
 
-After TASK-0068 publishes an exact beta and TASK-0069 verifies clean consumers,
-ForgePilot must restart planning against the exact approved version, beginning
-with `@rulden/cli@0.7.0-beta.1` or the later exact beta that actually passes the
-release gate.
+After separate trusted-publication and consumer-validation tasks publish and
+verify an exact beta, ForgePilot must restart planning against the exact
+approved version, beginning with `@ruldenhq/cli@0.7.0-beta.1` or the later exact
+beta that actually passes the release gate.
 
 No ForgePilot file, task, repository, or external setting is changed by
 TASK-0066.

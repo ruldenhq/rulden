@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] No active task.
+- [ ] `TASK-0069` — Correct public package and repository references to reserved ruldenhq identities (`ready_for_pr`).
 
 ## Next
 
-- [ ] Define the next task.
+- [ ] Prepare implementation PR for `TASK-0069`.
 
 ## Later
 
