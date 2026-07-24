@@ -1,0 +1,100 @@
+schema_version: 1
+
+id: TASK-0072
+title: "Execute private Rulden repository transfer and verify post-transfer state"
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+
+goal: "Safely transfer the existing private repository from puffynNeroun/ai-project-template to ruldenhq/rulden while preserving history, maintaining private visibility, and producing auditable pre-transfer and post-transfer evidence."
+
+in_scope:
+  - Perform a read-only preflight of the current GitHub repository, organization access, destination availability, repository topology, refs, tags, Releases, issues, pull requests, Actions, environments, Pages, and security-related configuration.
+  - Preserve the existing Git repository and its complete reachable history.
+  - Prepare a deterministic private-repository transfer runbook with an explicit operator approval checkpoint before external mutation.
+  - Create a local backup bundle or equivalent complete repository backup with checksum and documented recovery instructions before transfer.
+  - Execute the repository transfer only after separate explicit operator approval.
+  - Keep repository visibility private throughout the transfer.
+  - Verify the canonical repository identity after transfer as ruldenhq/rulden.
+  - Update the local origin only after the successful GitHub transfer is independently confirmed.
+  - Verify connectivity, fetch behavior, refs, branches, tags, Releases, issues, pull requests, workflows, environments, Pages, and security-related configuration after transfer.
+  - Document configuration differences, retained settings, missing settings, manual follow-up requirements, and fail-closed recovery steps.
+  - Preserve npm, release, package, source, workflow, and historical task state unless explicitly listed as documentation evidence.
+
+out_of_scope:
+  - Changing repository visibility to public.
+  - Publishing any npm package or release.
+  - Performing npm login, npm scope administration, trusted publishing configuration, or provenance publication.
+  - Publishing version 0.7.0-beta.1.
+  - Creating, moving, deleting, or rewriting Git tags or GitHub Releases.
+  - Rewriting Git history or creating a clean snapshot repository.
+  - Force-pushing any ref.
+  - Deleting source or destination branches.
+  - Renaming .forge or tools/forge-validator.
+  - Modifying package implementation, CLI implementation, tests, workflows, roles, license, SECURITY.md, or completed task evidence.
+  - Transferring the repository without a separate explicit operator approval after preflight and backup evidence are complete.
+  - Treating destination availability or organization access as confirmed without authenticated evidence from the current session.
+
+allowed_files:
+  - .forge/tasks/TASK-0072.yaml
+  - docs/TASKS.md
+  - docs/PRIVATE_REPOSITORY_TRANSFER_RUNBOOK.md
+  - docs/REPOSITORY_PUBLICATION_STRATEGY.md
+  - docs/PUBLIC_LAUNCH_READINESS.md
+  - .forge/artifacts/TASK-0072/plan-001.md
+  - .forge/artifacts/TASK-0072/build-report-001.md
+  - .forge/artifacts/TASK-0072/test-report-001.md
+  - .forge/artifacts/TASK-0072/review-report-001.md
+
+protected_files:
+  - .github/workflows/forge-contracts.yml
+  - .github/workflows/security-history-scan.yml
+  - .github/workflows/publish.yml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - tools/forge-validator/package.json
+  - tools/forge-validator/src
+  - tools/forge-validator/test
+  - package.json
+  - pnpm-lock.yaml
+  - SECURITY.md
+  - LICENSE
+  - completed TASK-0001..TASK-0071 contracts and artifacts
+  - existing Git tags and GitHub Releases
+
+acceptance_criteria:
+  - id: AC-01
+    description: The authenticated source repository identity, owner, private visibility, default branch, and exact main HEAD are recorded before transfer.
+  - id: AC-02
+    description: Current authenticated administrative access to the ruldenhq organization is verified before any transfer mutation.
+  - id: AC-03
+    description: The availability and state of ruldenhq/rulden are checked immediately before transfer.
+  - id: AC-04
+    description: A complete local repository backup is created before transfer with checksum, location, contents, and recovery instructions recorded.
+  - id: AC-05
+    description: Pre-transfer Git topology, reachable refs, branches, tags, and repository metadata are captured in auditable evidence.
+  - id: AC-06
+    description: A deterministic transfer runbook documents exact commands, expected results, failure boundaries, rollback limitations, and an explicit operator approval checkpoint.
+  - id: AC-07
+    description: The repository transfer is performed only after separate explicit operator approval.
+  - id: AC-08
+    description: The transferred repository remains private after transfer.
+  - id: AC-09
+    description: The post-transfer canonical GitHub repository is independently verified as ruldenhq/rulden.
+  - id: AC-10
+    description: The local origin is updated only after successful transfer verification and resolves to the new canonical repository.
+  - id: AC-11
+    description: Post-transfer history, branches, refs, tags, Releases, issues, pull requests, workflows, environments, Pages, and security-related configuration are checked against the pre-transfer inventory.
+  - id: AC-12
+    description: All retained settings, changed settings, unavailable settings, and required manual follow-up actions are documented.
+  - id: AC-13
+    description: No npm publication, public visibility change, tag mutation, Release mutation, force-push, or history rewrite occurs.
+  - id: AC-14
+    description: Canonical Rulden verification passes after all repository-local documentation and evidence changes.
+  - id: AC-15
+    description: Tester and Reviewer artifacts independently verify the transfer evidence, repository state, scope boundaries, and remaining blockers.
+
+required_checks:
+  - verify
