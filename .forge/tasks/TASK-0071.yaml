@@ -1,0 +1,104 @@
+schema_version: 1
+
+id: TASK-0071
+title: "Finalize Rulden repository publication and ownership strategy"
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+
+goal: "Produce an evidence-based, reviewable decision and operational runbook for publishing the existing Rulden repository under ruldenhq/rulden while preserving trustworthy history, confirming ownership boundaries, and preventing premature external mutations."
+
+in_scope:
+  - Confirm the current GitHub repository identity, visibility, default branch, permissions, releases, tags, open pull requests, environments, secrets, variables, and transfer-relevant state.
+  - Confirm authenticated administrative control of the ruldenhq GitHub organization and document the observed state of the intended ruldenhq/rulden repository name.
+  - Re-establish valid npm authentication through an operator-controlled process and verify ownership or administrative control of the @ruldenhq scope.
+  - Determine the authoritative registry state of @ruldenhq/cli without publishing, reserving, deprecating, or changing package access.
+  - Audit reachable Git history for secrets, commit author emails, personal data, private URLs, inappropriate artifacts, large files, archives, generated files, licensing risks, and publication-sensitive historical content.
+  - Classify the rememberfox00@gmail.com reference in TASK-0070 review evidence and make an explicit preserve, redact-current-tree, or controlled-history-sanitation decision.
+  - Decide between preserving the complete existing history, performing controlled history sanitation, or creating a clean public snapshot repository.
+  - Prefer preservation of the existing repository history unless concrete publication blockers justify sanitation or a clean snapshot.
+  - Define the canonical repository publication sequence, including pre-transfer checks, transfer prerequisites, visibility prerequisites, post-transfer verification, and rollback or recovery guidance.
+  - Define when GitHub private vulnerability reporting must be enabled and verified relative to repository transfer and public visibility.
+  - Confirm the version-1 compatibility policy that new and existing repositories continue to use the .forge protocol namespace unless a later dedicated migration task changes it.
+  - Confirm that tools/forge-validator remains the historical implementation path until a separate package-layout task evaluates rename impact.
+  - Record the final decisions in repository documentation and update the public launch readiness assessment.
+  - Produce complete Planner, Builder, Tester, and Reviewer evidence for TASK-0071.
+
+out_of_scope:
+  - Transferring or renaming the GitHub repository.
+  - Changing repository visibility.
+  - Creating a replacement public repository.
+  - Publishing any npm package or changing an npm dist-tag.
+  - Configuring npm trusted publishing or GitHub-to-npm OIDC.
+  - Creating a GitHub prerelease or release.
+  - Creating, deleting, or moving Git tags.
+  - Running git filter-repo, force-push, destructive rebase, reset --hard, or any other history rewrite.
+  - Removing or rewriting completed task contracts, completed task artifacts, historical releases, pull requests, or release evidence.
+  - Renaming the .forge namespace or implementing .rulden compatibility.
+  - Renaming tools/forge-validator or restructuring the package source tree.
+  - Refactoring CLI argument parsing, help generation, command behavior, or exit codes.
+  - Implementing the final repository transfer or npm publication workflow.
+  - Claiming legal trademark clearance, domain ownership, social handle ownership, or security channels that have not been verified.
+  - Adding credentials, access tokens, personal authentication material, or unredacted secret values to repository evidence.
+
+allowed_files:
+  - .forge/tasks/TASK-0071.yaml
+  - docs/TASKS.md
+  - docs/DECISIONS.md
+  - docs/PUBLIC_IDENTITY_AND_PACKAGE_CONTRACT.md
+  - docs/PUBLIC_LAUNCH_READINESS.md
+  - docs/REPOSITORY_PUBLICATION_STRATEGY.md
+  - .forge/artifacts/TASK-0071/plan-001.md
+  - .forge/artifacts/TASK-0071/build-report-001.md
+  - .forge/artifacts/TASK-0071/test-report-001.md
+  - .forge/artifacts/TASK-0071/review-report-001.md
+
+protected_files:
+  - .github/workflows/forge-contracts.yml
+  - .github/workflows/npm-publish.yml
+  - .github/workflows/pages.yml
+  - .github/workflows/security-history-scan.yml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - tools/forge-validator/package.json
+  - tools/forge-validator/src
+  - tools/forge-validator/test
+  - package.json
+  - pnpm-lock.yaml
+  - SECURITY.md
+  - LICENSE
+  - completed TASK-0001..TASK-0070 contracts and artifacts
+  - historical Git tags and GitHub Releases
+
+acceptance_criteria:
+  - id: AC-01
+    description: "The current GitHub repository state and authenticated administrative control of the ruldenhq organization are documented with reproducible evidence."
+  - id: AC-02
+    description: "Valid npm authentication and administrative control of the @ruldenhq scope are either confirmed with evidence or recorded as an explicit unresolved blocker with an exact remediation step."
+  - id: AC-03
+    description: "The registry state of @ruldenhq/cli is classified without publication, package creation, access mutation, or unsupported ownership claims."
+  - id: AC-04
+    description: "The reachable Git history audit covers secrets, commit identities, personal data, URLs, large objects, archives, generated artifacts, licensing, and historical publication-sensitive content."
+  - id: AC-05
+    description: "The personal email reference in TASK-0070 review evidence receives an explicit privacy decision and rationale."
+  - id: AC-06
+    description: "A preserve-history, controlled-sanitation, or clean-snapshot strategy is selected using documented decision criteria, consequences, and blockers."
+  - id: AC-07
+    description: "The strategy explicitly preserves completed task evidence, historical Forge releases, pull requests, tags, and commits unless a documented blocker requires otherwise."
+  - id: AC-08
+    description: "A repository publication runbook defines ordered pre-transfer, transfer, visibility, security-reporting, post-transfer, and recovery checks without executing them."
+  - id: AC-09
+    description: "The .forge version-1 compatibility namespace and deferred tools/forge-validator rename are recorded as explicit non-breaking decisions."
+  - id: AC-10
+    description: "Repository documentation clearly separates confirmed facts, accepted decisions, unresolved blockers, future mutation tasks, and claims that must not yet be made."
+  - id: AC-11
+    description: "No repository transfer, visibility change, npm publication, trusted-publisher configuration, release creation, tag mutation, or history rewrite occurs during TASK-0071."
+  - id: AC-12
+    description: "Rulden verification and contract validation pass after all TASK-0071 documentation and evidence changes."
+  - id: AC-13
+    description: "Independent Tester and Reviewer artifacts evaluate the evidence, decision consistency, publication safety, and absence of unintended mutations."
+
+required_checks:
+  - verify

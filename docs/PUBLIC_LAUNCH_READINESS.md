@@ -276,3 +276,46 @@ expose the repository, configure npm trusted publishing, or publish the
 package. Repository transfer and public-readiness belong to a separate future
 task. Trusted-publisher configuration and the first npm publication belong to
 another separate future task.
+
+## TASK-0071 repository publication strategy update
+
+TASK-0071 selects preservation and later transfer of the existing repository as
+the preferred publication strategy.
+
+Confirmed controls:
+
+- authenticated GitHub administration of the current private repository;
+- active administrator membership in the `ruldenhq` organization;
+- no visible destination repository conflict during the diagnostic;
+- no open pull requests;
+- historical tags and Releases remain present;
+- commit author identities use GitHub noreply addresses;
+- full reachable history passed the pinned Gitleaks 8.30.1 scan with zero
+  findings;
+- no large binary, archive, database, private-key, log, or backup blocker was
+  identified.
+
+Accepted decision:
+
+- preserve commits, PR history, tags, Releases, task artifacts, and historical
+  Forge naming;
+- do not rewrite history solely for the personal-email reference in TASK-0070
+  review evidence;
+- retain `.forge` as the version-1 compatibility namespace;
+- defer the `tools/forge-validator` rename.
+
+Remaining blockers:
+
+- local npm authentication returned `E401`;
+- authenticated administration of `@ruldenhq` must be re-established;
+- authenticated package-state verification remains incomplete;
+- private vulnerability reporting is not enabled or verified;
+- repository transfer has not occurred;
+- public visibility has not been approved;
+- trusted publishing and npm provenance are not configured externally;
+- public-registry and cross-platform consumer proof remains incomplete.
+
+The ordered publication and recovery runbook is defined in
+`docs/REPOSITORY_PUBLICATION_STRATEGY.md`.
+
+TASK-0071 does not execute any external mutation.
