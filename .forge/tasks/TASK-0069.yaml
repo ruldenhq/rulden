@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0069
 title: "Correct public package and repository references to reserved ruldenhq identities"
-status: ready_for_pr
+status: completed
 workflow: .forge/workflows/feature.yaml
 
 goal: "Migrate current local package, workflow, documentation, and test references from the unavailable @rulden and rulden/rulden identities to the operator-reserved @ruldenhq and ruldenhq/rulden identities without performing any external mutation or changing the approved Rulden product contract."
