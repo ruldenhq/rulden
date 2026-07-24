@@ -261,7 +261,7 @@ export function classifyStageRepositoryState(
       [
         `Task ${taskId} is in a partial ${stage} transition state.`,
         `Duplicate lifecycle board entries were found: ${duplicateLines.join(" | ")}.`,
-        `Recovery: reconcile .forge/tasks/${taskId}.yaml and docs/TASKS.md, remove duplicate lifecycle entries, preserve existing artifacts, run forge verify, then rerun forge task stage --id ${taskId} --stage ${stage}.`,
+        `Recovery: reconcile .forge/tasks/${taskId}.yaml and docs/TASKS.md, remove duplicate lifecycle entries, preserve existing artifacts, run rulden verify, then rerun rulden task stage --id ${taskId} --stage ${stage}.`,
       ].join(" "),
     );
   }
@@ -293,7 +293,7 @@ export function classifyStageRepositoryState(
     [
       `Task ${taskId} is in a partial ${stage} transition state.`,
       `Contract status is ${task.status}; source board match=${sourceBoardMatches}; target board match=${targetBoardMatches}.`,
-      `Recovery: reconcile .forge/tasks/${taskId}.yaml and docs/TASKS.md so both represent either the ${transition.fromStatus}/${transition.fromNext} source state or the ${transition.toStatus}/${transition.toNext} target state, preserve existing artifacts, run forge verify, then rerun forge task stage --id ${taskId} --stage ${stage}.`,
+      `Recovery: reconcile .forge/tasks/${taskId}.yaml and docs/TASKS.md so both represent either the ${transition.fromStatus}/${transition.fromNext} source state or the ${transition.toStatus}/${transition.toNext} target state, preserve existing artifacts, run rulden verify, then rerun rulden task stage --id ${taskId} --stage ${stage}.`,
     ].join(" "),
   );
 }
@@ -556,7 +556,7 @@ export async function stageTask({
       throw new Error(
         [
           `Task ${taskId} already records the ${stage} target state, but required evidence is incomplete or invalid.`,
-          `Recovery: create or repair the required append-only evidence, run forge verify, then rerun forge task stage --id ${taskId} --stage ${stage}.`,
+          `Recovery: create or repair the required append-only evidence, run rulden verify, then rerun rulden task stage --id ${taskId} --stage ${stage}.`,
           `Original diagnostic: ${error.message}`,
         ].join(" "),
         { cause: error },
@@ -640,7 +640,7 @@ export async function stageTask({
 export function renderStageResult(result) {
   if (result.alreadySatisfied) {
     return [
-      "Forge task stage already satisfied.",
+      "Rulden task stage already satisfied.",
       "",
       `Task: ${result.taskId}`,
       `Title: ${result.title}`,
@@ -652,7 +652,7 @@ export function renderStageResult(result) {
   }
 
   return [
-    "Forge task stage transitioned.",
+    "Rulden task stage transitioned.",
     "",
     `Task: ${result.taskId}`,
     `Title: ${result.title}`,

@@ -20,10 +20,10 @@ export function validateTaskId(taskId) {
 }
 
 export function renderHelp() {
-  return `Forge Post-Task Check
+  return `Rulden Post-Task Check
 
 Usage:
-  forge task check -- --id TASK-XXXX
+  rulden task check -- --id TASK-XXXX
   node tools/forge-validator/src/cli.mjs task check -- --id TASK-XXXX
 
 Options:
@@ -34,7 +34,7 @@ Description:
   Runs a read-only post-task validation pass after a completion PR has been
   merged. The command verifies that the repository is on main, the working tree
   is clean, the selected task is completed, the task board has no active task,
-  and Forge verification passes.
+  and Rulden verification passes.
 `;
 }
 
@@ -210,7 +210,7 @@ export function collectPostTaskCheckStatus(options) {
 
   checks.push(
     check(
-      "forge verify",
+      "rulden verify",
       verifyResult.exitCode === 0,
       verifyResult.exitCode === 0
         ? "verification passed"
@@ -234,7 +234,7 @@ export function collectPostTaskCheckStatus(options) {
 export function renderPostTaskCheckReport(status) {
   const lines = [];
 
-  lines.push("Forge Post-Task Check");
+  lines.push("Rulden Post-Task Check");
   lines.push("");
   lines.push("Current state:");
   lines.push(`- Task: ${status.taskId}`);

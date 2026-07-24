@@ -52,11 +52,11 @@ function createCommandRunner({ verifyStatus = 0 } = {}) {
     }
 
     if (args.some((value) => value.endsWith("cli.mjs")) && args.includes("next")) {
-      return { status: 0, stdout: "Forge Next\\n", stderr: "" };
+      return { status: 0, stdout: "Rulden Next\\n", stderr: "" };
     }
 
     if (args.some((value) => value.endsWith("cli.mjs")) && args.includes("status")) {
-      return { status: 0, stdout: "Forge Lifecycle Status\\n", stderr: "" };
+      return { status: 0, stdout: "Rulden Lifecycle Status\\n", stderr: "" };
     }
 
     if (command === "pnpm" && args.join(" ") === "-C tools/forge-validator verify") {
@@ -109,7 +109,7 @@ test("parseRunArgs rejects unknown runner", () => {
   assert.equal(parseRunArgs(["builder", "--id", "TASK-0050"]).kind, "error");
 });
 
-test("buildLogPath writes under forge operator temp directory", () => {
+test("buildLogPath writes under rulden operator temp directory", () => {
   const logPath = buildLogPath({
     logRoot: "/tmp",
     taskId: "TASK-0050",
@@ -119,7 +119,7 @@ test("buildLogPath writes under forge operator temp directory", () => {
 
   assert.equal(
     logPath,
-    "/tmp/forge-operator-runs/TASK-0050-verify-2026-01-02T03-04-05-000Z.log",
+    "/tmp/rulden-operator-runs/TASK-0050-verify-2026-01-02T03-04-05-000Z.log",
   );
 });
 
@@ -139,7 +139,7 @@ test("inspect runner reports state and writes a log without mutating tracked fil
   });
 
   assert.equal(status, 0);
-  assert.match(stdout.value, /Forge Operator Runner: inspect/);
+  assert.match(stdout.value, /Rulden Operator Runner: inspect/);
   assert.match(stdout.value, /Task status: approved/);
   assert.match(stdout.value, /Log path:/);
   assert.equal(stderr.value, "");

@@ -1,6 +1,6 @@
-# Forge Prompt Templates
+# Rulden Prompt Templates
 
-Reusable prompts for running the Forge workflow with an AI assistant.
+Reusable prompts for running the Rulden workflow with an AI assistant.
 
 Use these templates to keep AI work inside the controlled lifecycle:
 
@@ -41,6 +41,6 @@ Replace before use:
 - Respect out_of_scope.
 - Produce required artifacts.
 - Run required checks.
-- Do not bypass Forge lifecycle stages.
+- Do not bypass Rulden lifecycle stages.
 - Do not mark tasks completed early.
 - Do not create or merge PRs without explicit operator action.

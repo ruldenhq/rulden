@@ -5,8 +5,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/lib.sh"
 
 usage() {
-  echo "Preferred Forge command:"
-  echo '  forge task check -- --id TASK-XXXX'
+  echo "Preferred Rulden command:"
+  echo '  rulden task check -- --id TASK-XXXX'
   echo
   echo "Compatibility script:"
   echo "Usage: bash scripts/operator/post-task-check.sh TASK_ID"
@@ -28,11 +28,11 @@ git pull --ff-only origin main
 forge_require_clean_tree
 forge_require_task_status "$TASK_ID" "completed"
 
-forge_info "Forge status"
+forge_info "Rulden status"
 pnpm -C tools/forge-validator run status
 
 forge_info "Final verify"
-forge_run_compact_verify "/tmp/forge-${TASK_ID:-operator}-post-task-check-verify.log"
+forge_run_compact_verify "/tmp/rulden-${TASK_ID:-operator}-post-task-check-verify.log"
 
 forge_info "Prune deleted remote branches"
 git remote prune origin || true

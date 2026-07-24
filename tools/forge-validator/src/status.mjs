@@ -198,7 +198,7 @@ function formatSection(lines) {
 export function renderLifecycleStatus(status) {
   const lines = [];
 
-  lines.push('Forge Lifecycle Status');
+  lines.push('Rulden Lifecycle Status');
   lines.push('');
   lines.push(`Repository: ${status.repositoryRoot}`);
   lines.push(`Branch: ${status.git.branch}`);

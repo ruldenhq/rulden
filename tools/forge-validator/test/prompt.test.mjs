@@ -153,7 +153,7 @@ function commandRunnerFor(root, branch = "task/example") {
 test("prompt help and role list preserve the public contract", () => {
   assert.match(
     renderPromptHelp(),
-    /forge prompt ROLE \[TASK_ID\] \[PR_NUMBER\]/,
+    /rulden prompt ROLE \[TASK_ID\] \[PR_NUMBER\]/,
   );
 
   assert.deepEqual(
@@ -338,7 +338,7 @@ test("CLI help and list do not require a repository", () => {
     0,
   );
 
-  assert.match(helpOutput.value(), /Forge prompt generator/);
+  assert.match(helpOutput.value(), /Rulden prompt generator/);
   assert.match(listOutput.value(), /completion-pr/);
   assert.equal(stderr.value(), "");
 });

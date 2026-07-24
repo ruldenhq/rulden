@@ -1,0 +1,100 @@
+schema_version: 1
+
+id: TASK-0070
+title: "Make the local Rulden beta candidate public-ready"
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+
+goal: "Deliver a truthful, user-facing, locally verifiable Rulden beta candidate that can be safely exposed through a public GitHub repository before any repository transfer or npm publication occurs."
+
+in_scope:
+  - Replace active user-facing Forge product headings, messages, generated text, and command suggestions with Rulden and the rulden executable.
+  - Preserve historical Forge task artifacts, completed task contracts, and historical release evidence unchanged.
+  - Preserve the existing .forge v1 on-disk contract namespace and document it as a compatibility namespace rather than renaming or migrating it.
+  - Rewrite the root README and package README around public Rulden onboarding, exact installation, first use, command reference, requirements, and truthful prerelease status.
+  - Make exact global installation of @ruldenhq/cli@0.7.0-beta.1 a supported public path while retaining exact project-local installation as a supported alternative.
+  - Add an isolated global-prefix tarball consumer test that runs outside the source checkout and verifies rulden --version, rulden --help, and representative repository commands.
+  - Remove active references to puffynNeroun/ai-project-template, stale test counts, the internal Pixardia roadmap, and unsupported public claims from current onboarding surfaces.
+  - Update the GitHub Pages demo and current operator documentation to use Rulden, rulden, and ruldenhq/rulden.
+  - Add a truthful SECURITY.md, CHANGELOG.md, and docs/releases/v0.7.0-beta.1.md without claiming that repository transfer or npm publication has occurred.
+  - Pin third-party Actions used by required public CI and Pages workflows to reviewed immutable commit SHAs while preserving least-privilege permissions.
+  - Preserve @ruldenhq/cli, version 0.7.0-beta.1, the rulden binary, Apache-2.0, Node.js >=24 <25, yaml@2.9.0, public access, and the approved tarball inventory.
+  - Run canonical verification and npm pack dry-run inspection without external mutation.
+
+out_of_scope:
+  - Transferring, renaming, creating, deleting, or changing the visibility of a GitHub repository.
+  - Configuring GitHub rulesets, branch protection, environments, repository secrets, variables, Pages domains, or private vulnerability reporting settings.
+  - Configuring an npm trusted publisher or changing npm organization or package ownership.
+  - Publishing, staging, unpublishing, deprecating, or changing dist-tags for an npm package.
+  - Creating or exposing npm tokens, GitHub tokens, secrets, credentials, or signing material.
+  - Dispatching the npm publishing workflow.
+  - Creating a GitHub Release, Git tag, branch, commit, push, pull request, or merge.
+  - Changing the package name, package version, CLI executable, license, Node support range, yaml dependency, public access, or approved package inventory.
+  - Renaming or migrating the .forge namespace.
+  - Modifying completed task contracts, completed task artifacts, or historical release evidence.
+  - Adding unrelated product functionality or broad architectural refactoring.
+
+allowed_files:
+  - .forge/tasks/TASK-0070.yaml
+  - .forge/artifacts/TASK-0070/plan-001.md
+  - .forge/artifacts/TASK-0070/build-report-001.md
+  - .forge/artifacts/TASK-0070/test-report-001.md
+  - .forge/artifacts/TASK-0070/review-report-001.md
+  - docs/TASKS.md
+  - README.md
+  - SECURITY.md
+  - CHANGELOG.md
+  - docs
+  - .forge/README.md
+  - .forge/prompts
+  - .forge/roles
+  - scripts/operator
+  - tools/forge-validator/README.md
+  - tools/forge-validator/src
+  - tools/forge-validator/test
+  - .gitleaks.toml
+  - .github/workflows/forge-contracts.yml
+  - .github/workflows/pages.yml
+
+protected_files:
+  - tools/forge-validator/package.json
+  - tools/forge-validator/pnpm-lock.yaml
+  - tools/forge-validator/LICENSE
+  - LICENSE
+  - .github/workflows/npm-publish.yml
+  - .github/workflows/security-history-scan.yml
+  - .forge/project.yaml
+  - .forge/workflows
+  - .forge/tasks/task.template.yaml
+  - docs/releases/v0.2.0.md
+  - docs/releases/v0.2.1.md
+  - docs/releases/v0.2.2.md
+  - docs/releases/v0.3.0.md
+  - docs/releases/v0.4.0.md
+  - docs/releases/v0.5.0.md
+  - docs/releases/v0.6.0.md
+  - docs/releases/v0.6.1.md
+  - completed TASK-0001..TASK-0069 contracts and artifacts
+
+acceptance_criteria:
+  - id: AC-01
+    description: "Current user-facing runtime output, generated operator guidance, active scripts, current documentation, and the Pages demo consistently use Rulden and the rulden executable; remaining Forge references are limited to preserved historical evidence or an explicitly documented .forge v1 compatibility namespace."
+  - id: AC-02
+    description: "The root README and package README provide a truthful public quick start using npm install -g @ruldenhq/cli@0.7.0-beta.1, rulden --version, and rulden --help, while documenting exact project-local installation as a supported alternative."
+  - id: AC-03
+    description: "An isolated global-prefix tarball consumer test installs and runs the packed candidate outside the source checkout without relying on repository-local package resolution."
+  - id: AC-04
+    description: "Current onboarding surfaces contain no active puffynNeroun/ai-project-template links, stale 214-test baseline, internal Pixardia roadmap, unsupported global-installation denial, or false claims of repository transfer or npm publication."
+  - id: AC-05
+    description: "SECURITY.md, CHANGELOG.md, and docs/releases/v0.7.0-beta.1.md exist and truthfully distinguish the local beta candidate from external actions that have not yet occurred."
+  - id: AC-06
+    description: "Required public CI and Pages third-party Actions are pinned to reviewed immutable commit SHAs with least-privilege permissions preserved."
+  - id: AC-07
+    description: "Package identity, version, binary, license, Node range, yaml dependency, public access, and the approved 26-entry tarball inventory remain unchanged."
+  - id: AC-08
+    description: "Canonical verification and npm pack dry-run pass, and completed TASK-0001..TASK-0069 contracts, artifacts, and historical release evidence remain unchanged."
+  - id: AC-09
+    description: "No repository transfer, visibility mutation, workflow dispatch, npm trusted-publisher configuration, npm publication, token creation, branch, commit, push, pull request, merge, tag, release, or deployment occurs during TASK-0070."
+
+required_checks:
+  - verify

@@ -1,19 +1,19 @@
 # GitHub Pages Visual Demo
 
-Forge includes a first static visual demo for the lifecycle:
+Rulden includes a first static visual demo for the lifecycle:
 
     docs/pages-demo/index.html
 
-The demo is designed to help a GitHub visitor understand Forge without reading only Markdown documentation.
+The demo is designed to help a GitHub visitor understand Rulden without reading only Markdown documentation.
 
 ## What the Demo Shows
 
 The visual demo explains:
 
-- what Forge is;
+- what Rulden is;
 - how a task moves from definition to completion;
 - how task contracts and artifacts work under the hood;
-- why Forge makes AI-assisted development more scoped, reviewed, and verifiable.
+- why Rulden makes AI-assisted development more scoped, reviewed, and verifiable.
 
 
 ## Design Direction
@@ -22,7 +22,7 @@ The current Pages demo is designed as a premium product-art walkthrough rather t
 
 The main experience is a single light-palette delivery machine: a scoped input request feeds a connected process diagram, active signal paths, lifecycle nodes, terminal trace, emitted evidence artifacts, live inspector, and final proof rail.
 
-The interaction is intentionally explanatory. Selecting a stage or running the walkthrough updates the full system state at once so the viewer sees how Forge moves from task contract to plan, build, test, review, implementation PR, completion PR, and auditable final state.
+The interaction is intentionally explanatory. Selecting a stage or running the walkthrough updates the full system state at once so the viewer sees how Rulden moves from task contract to plan, build, test, review, implementation PR, completion PR, and auditable final state.
 
 The terminal and PR references are illustrative workflow evidence. They do not mean the static page executes commands, creates PRs, or automates delivery.
 
@@ -79,7 +79,7 @@ Then open:
 
 This is a static visual demo.
 
-It does not mean Forge currently includes:
+It does not mean Rulden currently includes:
 
 - autonomous agent runner;
 - SaaS dashboard;
@@ -91,4 +91,4 @@ It does not mean Forge currently includes:
 - authentication;
 - analytics.
 
-The demo presents the implemented Forge lifecycle and evidence model.
+The demo presents the implemented Rulden lifecycle and evidence model.

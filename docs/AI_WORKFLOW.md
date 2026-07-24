@@ -2,7 +2,7 @@
 
 ## Purpose and Boundaries
 
-This workflow explains how a bounded Forge task moves from proposal to a reviewed pull request. It is grounded in the current task contract, role contracts, workflow file, project manifest, and repository instructions.
+This workflow explains how a bounded Rulden task moves from proposal to a reviewed pull request. It is grounded in the current task contract, role contracts, workflow file, project manifest, and repository instructions.
 
 Agents may inspect files, propose plans, implement allowed changes, run configured checks, and produce stage reports only within the active task contract. They must not change protected files, expand the scope, add dependencies, modify workflows or validator code, or create runtime orchestration or persistent artifact storage unless a future approved task explicitly allows it.
 

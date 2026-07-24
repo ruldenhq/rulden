@@ -12,10 +12,10 @@ source "${SCRIPT_DIR}/lib.sh"
 
 usage() {
   cat <<'USAGE'
-Merge a completion pull request through the packaged Forge runtime.
+Merge a completion pull request through the packaged Rulden runtime.
 
-Preferred Forge command:
-  forge pr merge-completion -- --pr 124 --id TASK-XXXX --branch chore/complete-TASK-XXXX
+Preferred Rulden command:
+  rulden pr merge-completion -- --pr 124 --id TASK-XXXX --branch chore/complete-TASK-XXXX
 
 Compatibility script:
   bash scripts/operator/merge-completion-pr.sh 124 TASK-XXXX chore/complete-TASK-XXXX

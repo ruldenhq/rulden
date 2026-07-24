@@ -11,7 +11,7 @@ const stages = [
     terminalStatus: "scoping",
     proofs: ["scope"],
     logs: [
-      "$ forge task:new --id TASK-0026",
+      "$ rulden task new -- --id TASK-0026 --title \"Redesign the Pages demo\"",
       "created .forge/tasks/TASK-0026.yaml",
       "allowed files: docs/pages-demo/index.html, styles.css, app.js",
       "guardrails recorded: no SaaS, no agent-runner claims",
@@ -30,7 +30,7 @@ const stages = [
     terminalStatus: "planning",
     proofs: ["scope"],
     logs: [
-      "$ forge artifact:new --type plan --task TASK-0026",
+      "$ rulden artifact new -- --id TASK-0026 --type plan",
       "created .forge/artifacts/TASK-0026/plan-001.md",
       "story: input -> process -> evidence -> final proof",
       "status: READY_FOR_APPROVAL"
@@ -48,7 +48,7 @@ const stages = [
     terminalStatus: "building",
     proofs: ["scope"],
     logs: [
-      "$ forge task:stage --stage builder",
+      "$ rulden task stage -- --id TASK-0026 --stage builder",
       "updated docs/pages-demo/index.html",
       "updated docs/pages-demo/styles.css",
       "updated docs/pages-demo/app.js",
@@ -59,7 +59,7 @@ const stages = [
     title: "Test",
     state: "checks passing",
     owner: "Tester",
-    purpose: "Verify syntax and Forge contracts",
+    purpose: "Verify syntax and Rulden contracts",
     output: "test-report-001.md",
     gate: "Required checks pass",
     coreTitle: "Verification gate",
@@ -70,7 +70,7 @@ const stages = [
       "$ node --check docs/pages-demo/app.js",
       "JavaScript syntax passed",
       "$ pnpm -C tools/forge-validator verify",
-      "Forge contract validation passed"
+      "Rulden contract validation passed"
     ]
   },
   {
@@ -85,7 +85,7 @@ const stages = [
     terminalStatus: "reviewing",
     proofs: ["scope", "checks", "review"],
     logs: [
-      "$ forge task:stage --stage reviewer",
+      "$ rulden task stage -- --id TASK-0026 --stage reviewer",
       "read plan, build, and test evidence",
       "checked accuracy boundaries",
       "outcome: ACCEPT"
@@ -104,7 +104,7 @@ const stages = [
     proofs: ["scope", "checks", "review", "pr"],
     logs: [
       "maintainer opens implementation PR",
-      "GitHub checks: Forge Contracts passed",
+      "GitHub checks: Rulden Contracts passed",
       "review evidence linked in PR body",
       "implementation PR merged by maintainer"
     ]
@@ -121,7 +121,7 @@ const stages = [
     terminalStatus: "closing",
     proofs: ["scope", "checks", "review", "pr", "completion"],
     logs: [
-      "$ forge task:complete --id TASK-0026",
+      "$ rulden task complete -- --id TASK-0026",
       "task status: completed",
       "completion PR records lifecycle closeout",
       "task archive merged by maintainer"
@@ -139,7 +139,7 @@ const stages = [
     terminalStatus: "complete",
     proofs: ["scope", "checks", "review", "pr", "completion", "clean"],
     logs: [
-      "$ forge status",
+      "$ rulden status",
       "active task: none",
       "stored evidence: task, plan, build, test, review",
       "$ git status --short",

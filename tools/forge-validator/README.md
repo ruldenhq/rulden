@@ -1,211 +1,31 @@
 # Rulden CLI
 
-Rulden is a repository-native CLI for governing AI-assisted software delivery. It validates the current v1 `.forge` contracts for this repository. It checks `.forge/project.yaml`, `.forge/workflows/feature.yaml`, referenced role files, `.forge/tasks/task.template.yaml`, active `.forge/tasks/TASK-*.yaml` files, and existing live persistent stage artifacts under `.forge/artifacts/TASK-*/`.
+Rulden is a repository-native CLI for governing AI-assisted software delivery through persistent task contracts, lifecycle artifacts, validation, review evidence, and controlled pull-request operations.
 
-The validator is read-only. It does not execute project commands, run workflows, persist artifacts, mutate files, or act as a general YAML linter.
+## Candidate contract
 
-Existing live artifacts are validated strictly when present. The validator ignores `.forge/artifacts/README.md` and `.forge/artifacts/templates/` as live artifacts.
+- package: `@ruldenhq/cli`
+- version: `0.7.0-beta.1`
+- executable: `rulden`
+- Node.js: `>=24 <25`
+- dependency: `yaml@2.9.0`
+- license: Apache-2.0
 
-The validator also enforces status-aware artifact presence for fully valid active task contracts:
+This README describes the local beta candidate. Registry installation becomes available only after a separately approved npm publication task succeeds.
 
-| Task status | Required structurally valid artifact types |
-| --- | --- |
-| `proposed` | None |
-| `blocked` | None based only on status |
-| `approved` | `plan` |
-| `in_progress` | `plan` |
-| `ready_for_pr` | `plan`, `build_report`, `test_report`, `review_report` |
-| `completed` | `plan`, `build_report`, `test_report`, `review_report` |
+## Global installation
 
-Presence validation runs only for active task contracts that pass task-contract validation. Invalid task contracts report their own task-contract errors and do not receive secondary missing-artifact errors.
+After publication:
 
-Malformed artifacts still fail structural validation. For status-aware presence, the validator selects the latest existing attempt for each task and artifact type by highest numeric filename attempt. Attempt gaps are allowed, so `plan-003.md` is latest when `plan-001.md` and `plan-003.md` exist.
+    npm install -g @ruldenhq/cli@0.7.0-beta.1
+    rulden --version
+    rulden --help
 
-The latest existing attempt must be structurally valid to satisfy presence. A malformed latest attempt is not hidden by an earlier valid attempt and produces an invalid-latest-attempt presence error. A malformed earlier attempt still reports its structural error, while a later structurally valid attempt may satisfy presence.
+Expected version:
 
-`TASK-0001` and `TASK-0002` are explicit legacy completed-task exemptions because they predate persistent live artifacts. No retroactive artifacts are required or fabricated for them. This exemption does not apply to `TASK-0003` or later tasks.
+    0.7.0-beta.1
 
-Artifact outcomes do not affect presence decisions. For delivery-ready statuses, the validator separately requires the latest structurally valid `test_report` to have outcome `PASS` and the latest structurally valid `review_report` to have outcome `ACCEPT`. These delivery-ready outcome gates apply to `ready_for_pr` tasks and non-legacy `completed` tasks only.
-
-Delivery-ready outcome gates run only after the relevant latest artifact exists and is structurally valid. Missing artifacts and structurally invalid latest attempts are reported by the structural and presence checks, without secondary outcome errors.
-
-The validator also checks referenced artifact outcome chains for exact paths listed in `input_artifacts`. This is separate from latest-attempt delivery gates and does not require input artifacts to reference the latest attempts.
-
-| Referencing artifact type | Referenced artifact type | Required referenced outcome |
-| --- | --- | --- |
-| `build_report` | `plan` | `READY_FOR_APPROVAL` |
-| `test_report` | `plan` | `READY_FOR_APPROVAL` |
-| `test_report` | `build_report` | `READY_FOR_TEST` |
-| `review_report` | `plan` | `READY_FOR_APPROVAL` |
-| `review_report` | `build_report` | `READY_FOR_TEST` |
-| `review_report` | `test_report` | `PASS` |
-
-Referenced outcome-chain checks run only when both the referencing artifact and referenced artifact are structurally valid. Missing references and structurally invalid references are reported by the existing input and structural checks, without secondary referenced-outcome errors.
-
-The validator also checks retry chains for repeated test and review artifacts:
-
-- `test_report` attempt `1` is valid without a previous `test_report`.
-- `review_report` attempt `1` is valid without a previous `review_report`.
-- `test_report` attempt `N` greater than `1` requires `test_report` attempt `N-1` for the same task to exist and have outcome `FAIL`.
-- `review_report` attempt `N` greater than `1` requires `review_report` attempt `N-1` for the same task to exist and have outcome `REJECT`.
-
-Retry-chain checks apply only to `test_report` and `review_report` artifacts. Repeated `plan` and `build_report` attempts remain structurally validated, and `build_report` inputs remain referenced-outcome validated, but neither type is retry-chain validated. This is intentional policy: plan and build retry semantics are ambiguous today and may require future workflow or cross-artifact rules. Any future enforcement for `plan` or `build_report` retries must be introduced by a separate approved implementation task.
-
-Retry-chain checks do not infer retry chains from Git history or require input artifacts to reference latest attempts. They run only when the current artifact and the required previous artifact are structurally valid and belong to a valid task contract.
-
-The existing historical `.forge/artifacts/TASK-0004/test-report-002.md` artifact predates retry-chain enforcement and remains immutable compatibility evidence. It is narrowly exempt from retry-chain validation so completed artifacts do not need to be rewritten or fabricated.
-
-The validator does not enforce append-only Git history, human approval evidence, runtime orchestration, or automatic status transitions.
-
-## Install
-
-```bash
-pnpm -C tools/forge-validator install --frozen-lockfile
-```
-
-## Test
-
-```bash
-pnpm -C tools/forge-validator test
-```
-
-## Validate
-
-```bash
-pnpm -C tools/forge-validator validate
-```
-
-## Verify
-
-```bash
-pnpm -C tools/forge-validator verify
-```
-
-## Status
-
-The package also includes a read-only lifecycle status command.
-
-~~~bash
-pnpm -C tools/forge-validator run status
-~~~
-
-The status command reports:
-
-- current Git branch and working tree state;
-- current task board state from `docs/TASKS.md`;
-- active task detection from the Now section;
-- expected artifact presence for the selected task;
-- stale verification text matches in selected task artifacts.
-
-The command is read-only. It does not create files, edit artifacts, commit, push, create pull requests, merge, or release anything.
-
-A specific task can be checked with:
-
-~~~bash
-pnpm -C tools/forge-validator run status -- --task TASK-0010
-~~~
-
-## Exit Codes
-
-Validation exits `0` when the repository contracts are valid. It exits `1` when contract errors are found.
-
-## CI
-
-The repository workflow runs the same frozen install command and `verify` command documented above for pull requests targeting `main` and pushes to `main`.
-
-## Task scaffold command
-
-Create a new task scaffold with either supported form:
-
-~~~bash
-pnpm -C tools/forge-validator run task:new --id TASK-0012 --title "Example task title"
-pnpm -C tools/forge-validator run task:new -- --id TASK-0012 --title "Example task title"
-~~~
-
-The scaffold command creates:
-
-- `.forge/tasks/TASK-XXXX.yaml`
-- `.forge/artifacts/TASK-XXXX/`
-
-It also updates `docs/TASKS.md`:
-
-- `Now` becomes the new task in `proposed` status.
-- `Next` becomes `Run Planner for TASK-XXXX`.
-
-The command refuses to run when:
-
-- the task ID is invalid;
-- the title is empty;
-- `docs/TASKS.md` already has an active task;
-- the task contract already exists;
-- the artifact directory already exists.
-
-The command does not create branches, commits, pushes, pull requests, merges, releases, plans, build reports, test reports, or review reports.
-
-## Complete a task
-
-After a task implementation PR has been merged and the task is still marked as `ready_for_pr`, use the completion command to perform the final lifecycle board update.
-
-~~~bash
-pnpm -C tools/forge-validator run task:complete -- --id TASK-0013
-~~~
-
-The command updates:
-
-- `.forge/tasks/TASK-XXXX.yaml`
-- `docs/TASKS.md`
-
-It performs these lifecycle changes:
-
-- task contract status: `ready_for_pr` -> `completed`
-- task board Now: selected task -> `No active task`
-- task board Next: `Prepare PR for TASK-XXXX` -> `Define the next task`
-- task board Completed: selected task is inserted at the top
-
-The command refuses to run when:
-
-- the task ID is invalid
-- the task contract does not exist
-- the task is not `ready_for_pr`
-- `docs/TASKS.md` does not show the selected task as the active `ready_for_pr` task
-- `docs/TASKS.md` does not contain the expected `Prepare PR` next step
-
-The command intentionally does not create branches, commits, pushes, pull requests, merges, releases, or lifecycle reports.
-
-## Transition a task stage
-
-Use the stage transition command to update a task contract and `docs/TASKS.md` between lifecycle stages.
-
-~~~bash
-pnpm -C tools/forge-validator run task:stage -- --id TASK-0014 --stage planner
-pnpm -C tools/forge-validator run task:stage -- --id TASK-0014 --stage builder
-pnpm -C tools/forge-validator run task:stage -- --id TASK-0014 --stage tester
-pnpm -C tools/forge-validator run task:stage -- --id TASK-0014 --stage reviewer
-~~~
-
-Supported stages:
-
-- `planner`: `proposed` -> `approved`, Next becomes `Run Builder`
-- `builder`: `approved` -> `in_progress`, Next becomes `Run Tester`
-- `tester`: keeps `in_progress`, Next becomes `Run Reviewer`
-- `reviewer`: `in_progress` -> `ready_for_pr`, Next becomes `Prepare PR`
-
-The command refuses to run when:
-
-- the task ID is invalid
-- the stage name is invalid
-- the task contract does not exist
-- the task contract status does not match the requested transition
-- `docs/TASKS.md` does not show the expected current task line
-- `docs/TASKS.md` does not show the expected current Next step
-
-The command intentionally does not create artifact reports, branches, commits, pushes, pull requests, merges, releases, or task completion updates.
-
-## Project-local beta installation
-
-TASK-0069 corrects the unpublished beta candidate to `@ruldenhq/cli@0.7.0-beta.1`. It does not publish the package or transfer or expose the repository.
-
-After the separately approved controlled publication, install the exact beta as a project-local dependency.
+## Project-local installation
 
 With npm:
 
@@ -219,97 +39,131 @@ With pnpm:
     pnpm exec rulden --version
     pnpm exec rulden --help
 
-The supported public installation model is project-local. Global installation is not required.
+## Repository requirements
 
-The beta requires Node.js `>=24 <25` and is intended for the `beta` dist-tag, not `latest`. These installation commands become usable only after a separate trusted-publishing task verifies the first npm publication.
+A Rulden repository uses the version-1 `.forge` compatibility namespace and normally contains:
 
-## Scaffold an artifact report
+- `.forge/project.yaml`
+- `.forge/workflows/`
+- `.forge/roles/`
+- `.forge/prompts/`
+- `.forge/tasks/`
+- `.forge/artifacts/`
+- `docs/TASKS.md`
 
-Use the artifact scaffold command to create lifecycle artifact report files with valid frontmatter.
+The product and executable are Rulden. `.forge` remains the version-1 on-disk protocol namespace to avoid breaking existing repositories and historical evidence.
 
-~~~bash
-pnpm -C tools/forge-validator run artifact:new -- --id TASK-0015 --type plan
-pnpm -C tools/forge-validator run artifact:new -- --id TASK-0015 --type build-report
-pnpm -C tools/forge-validator run artifact:new -- --id TASK-0015 --type test-report
-pnpm -C tools/forge-validator run artifact:new -- --id TASK-0015 --type review-report
-~~~
+## Quick start
 
-## Safe artifact finalization
+Create a bounded task:
 
-Create the artifact scaffold first:
+    rulden task new -- --id TASK-0001 --title "Define the first change"
 
-    pnpm -C tools/forge-validator run artifact:new -- --id TASK-0015 --type build-report
+Generate the Planner prompt:
 
-Prepare a separate Markdown body file and replace only the scaffold body:
+    rulden prompt planner TASK-0001
 
-    node tools/forge-validator/src/cli.mjs artifact finalize -- --id TASK-0015 --type build-report --attempt 1 --body-file /tmp/build-body.md
+Inspect lifecycle state:
 
-Supported finalization types:
+    rulden status
+    rulden next
+
+Run repository validation:
+
+    rulden validate .
+
+Run the packaged verification route:
+
+    rulden verify
+
+Run the workflow smoke test:
+
+    rulden smoke
+
+## Command overview
+
+    rulden --help
+    rulden --version
+    rulden validate [REPOSITORY]
+    rulden verify
+    rulden smoke
+    rulden status
+    rulden next
+    rulden task new -- --id TASK-XXXX --title "Title"
+    rulden task stage -- --id TASK-XXXX --stage planner
+    rulden task stage -- --id TASK-XXXX --stage builder
+    rulden task stage -- --id TASK-XXXX --stage tester
+    rulden task stage -- --id TASK-XXXX --stage reviewer
+    rulden task complete -- --id TASK-XXXX
+    rulden task check -- --id TASK-XXXX
+    rulden artifact new -- --id TASK-XXXX --type plan
+    rulden artifact finalize -- --id TASK-XXXX --type plan --attempt 1 --body-file PATH
+    rulden prompt ROLE [TASK_ID] [PR_NUMBER]
+    rulden pr status
+    rulden pr watch -- --pr PR_NUMBER
+    rulden pr create-implementation -- --id TASK-XXXX --title "Title"
+    rulden pr merge-implementation -- --pr PR_NUMBER --id TASK-XXXX --branch BRANCH
+    rulden pr create-completion -- --id TASK-XXXX --branch BRANCH
+    rulden pr merge-completion -- --pr PR_NUMBER --id TASK-XXXX --branch BRANCH
+
+Use `rulden --help` for the authoritative command surface.
+
+## Lifecycle artifact requirements
+
+| Task status | Required artifact types |
+| --- | --- |
+| `proposed` | none |
+| `blocked` | none based only on status |
+| `approved` | `plan` |
+| `in_progress` | `plan` |
+| `ready_for_pr` | `plan`, `build_report`, `test_report`, `review_report` |
+| `completed` | `plan`, `build_report`, `test_report`, `review_report` |
+
+For delivery-ready states, the latest structurally valid test report must have outcome `PASS` and the latest structurally valid review report must have outcome `ACCEPT`.
+
+`TASK-0001` and `TASK-0002` remain narrow legacy completed-task exemptions because they predate persistent live artifacts.
+
+## Artifact selectors
+
+Canonical external selectors:
 
 - `plan`
 - `build-report`
 - `test-report`
 - `review-report`
 
-The body file must contain body Markdown only. Empty content, complete YAML artifacts, directories, missing paths, and the canonical scaffold placeholder are rejected.
+Legacy underscored selectors remain accepted as compatibility aliases. Internal metadata remains underscored.
 
-The command preserves the existing YAML front matter bytes and runs canonical repository validation. Failed replacement triggers restoration of the original artifact. Applying identical content is an idempotent successful no-op.
+## Safety properties
 
-Validate an already edited artifact without writing:
+The validator is read-only.
 
-    node tools/forge-validator/src/cli.mjs artifact finalize -- --id TASK-0015 --type build-report --attempt 1
+Lifecycle mutation commands use strict state checks. PR operator routes validate repository, branch, task, check, and pull-request identity before mutation.
 
-Historical v0.6.0 and v0.6.1 release evidence remains unchanged under the former Forge identity. Those releases do not define the public Rulden package installation contract. The current unpublished beta candidate is `@ruldenhq/cli@0.7.0-beta.1`, exposed through the `rulden` binary.
+The package does not publish itself, create credentials, transfer repositories, or bypass human approval.
 
-Canonical external artifact selectors:
+## Source-checkout development
 
-- `plan`
-- `build-report`
-- `test-report`
-- `review-report`
+From the Rulden repository:
 
-Legacy `build_report`, `test_report`, and `review_report` selectors remain accepted as compatibility aliases. Internal artifact metadata remains underscored.
+    pnpm -C tools/forge-validator install --frozen-lockfile
+    pnpm -C tools/forge-validator test
+    pnpm -C tools/forge-validator validate
+    pnpm -C tools/forge-validator verify
 
-The command creates files under:
+Run the source entry point directly:
 
-~~~text
-.forge/artifacts/TASK-XXXX/
-~~~
+    node tools/forge-validator/src/cli.mjs --version
+    node tools/forge-validator/src/cli.mjs --help
 
-The command refuses to run when:
+## Beta limitations
 
-- the task ID is invalid
-- the artifact type is invalid
-- the task contract does not exist
-- the artifact report already exists
-
-The command intentionally does not change task status, change `docs/TASKS.md`, create branches, create commits, push, create pull requests, merge pull requests, release, or complete tasks.
-
-## Run workflow smoke test
-
-Use the workflow smoke command to validate the full local Rulden lifecycle in a temporary fixture repository.
-
-Command:
-
-pnpm -C tools/forge-validator run workflow:smoke
-
-The smoke workflow performs this lifecycle:
-
-1. planner stage
-2. plan artifact
-3. builder stage
-4. build_report artifact
-5. tester stage
-6. test_report artifact
-7. reviewer stage
-8. review_report artifact
-9. task completion
-10. final board and task state assertions
-
-The command uses a temporary fixture repository and intentionally does not create Git branches, commits, pushes, pull requests, merges, or releases.
+- Node.js support is currently `>=24 <25`.
+- Public npm availability is not claimed until the publication task succeeds.
+- Public GitHub transfer and repository governance are separate tasks.
+- `.forge` remains the version-1 compatibility namespace.
+- Cross-platform public-registry consumer validation is a later release gate.
 
 ## License
 
-The package is licensed under Apache-2.0 as part of the Rulden open-source
-core. The repository root contains the authoritative `LICENSE` file and the
-ownership and attribution decision record.
+Apache-2.0. The package tarball includes `LICENSE`.

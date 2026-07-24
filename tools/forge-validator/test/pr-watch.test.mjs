@@ -57,7 +57,7 @@ test("parsePrWatchArgs supports help", () => {
 
 test("summarizeCheckRows classifies passing and skipped checks as passing terminal state", () => {
   const summary = summarizeCheckRows([
-    { name: "Verify Forge contracts", state: "SUCCESS", bucket: "pass", link: "https://example.test/pass" },
+    { name: "Verify Rulden contracts", state: "SUCCESS", bucket: "pass", link: "https://example.test/pass" },
     { name: "Optional skipped check", state: "SKIPPED", bucket: "skipped", link: "https://example.test/skipped" },
   ]);
 
@@ -74,7 +74,7 @@ test("summarizeCheckRows classifies passing and skipped checks as passing termin
 
 test("summarizeCheckRows classifies failing checks", () => {
   const summary = summarizeCheckRows([
-    { name: "Verify Forge contracts", state: "FAILURE", bucket: "fail", link: "https://example.test/fail" },
+    { name: "Verify Rulden contracts", state: "FAILURE", bucket: "fail", link: "https://example.test/fail" },
   ]);
 
   assert.equal(summary.failing, 1);
@@ -83,7 +83,7 @@ test("summarizeCheckRows classifies failing checks", () => {
 
 test("summarizeCheckRows classifies pending checks", () => {
   const summary = summarizeCheckRows([
-    { name: "Verify Forge contracts", state: "IN_PROGRESS", bucket: "pending", link: "https://example.test/pending" },
+    { name: "Verify Rulden contracts", state: "IN_PROGRESS", bucket: "pending", link: "https://example.test/pending" },
   ]);
 
   assert.equal(summary.pending, 1);
@@ -114,9 +114,9 @@ test("renderPrWatchReport renders passing state and next action", () => {
     errors: [],
   });
 
-  assert.match(report, /Forge PR Checks Watch/);
+  assert.match(report, /Rulden PR Checks Watch/);
   assert.match(report, /State: passing/);
-  assert.match(report, /Checks passed\. Inspect `forge pr status`/);
+  assert.match(report, /Checks passed\. Inspect `rulden pr status`/);
 });
 
 test("renderPrWatchReport renders failure state and next action", () => {
@@ -165,21 +165,21 @@ function checkResult(rows) {
 }
 
 const pendingCheck = {
-  name: "Forge Contracts",
+  name: "Rulden Contracts",
   state: "IN_PROGRESS",
   bucket: "pending",
   link: "https://example.test/pending",
 };
 
 const passingCheck = {
-  name: "Forge Contracts",
+  name: "Rulden Contracts",
   state: "SUCCESS",
   bucket: "pass",
   link: "https://example.test/pass",
 };
 
 const failingCheck = {
-  name: "Forge Contracts",
+  name: "Rulden Contracts",
   state: "FAILURE",
   bucket: "fail",
   link: "https://example.test/fail",
@@ -724,7 +724,7 @@ test("collectPrWatchStatus classifies cancelled checks as failed", async () => {
         checkCalls === 1
           ? [pendingCheck]
           : [{
-              name: "Forge Contracts",
+              name: "Rulden Contracts",
               state: "CANCELLED",
               bucket: "cancelled",
               link: "https://example.test/cancelled",

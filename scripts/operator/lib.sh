@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Shared helpers for local Forge operator scripts.
+# Shared helpers for local Rulden operator scripts.
 # These helpers intentionally stay small and shell-based.
 
 forge_die() {
@@ -212,7 +212,7 @@ forge_run_compact_command() {
     printf 'COMMAND_EXIT=%s\n' "$command_exit"
 
     grep -E '^[[:space:]]*ℹ (tests|pass|fail) ' "$log_file" | tail -3 || true
-    grep -E 'Forge contract validation (passed|failed)' "$log_file" | tail -1 || true
+    grep -E 'Rulden contract validation (passed|failed)' "$log_file" | tail -1 || true
 
     if [ "$command_exit" -ne 0 ]; then
         printf '\n== Compact failure log tail ==\n'
@@ -222,7 +222,7 @@ forge_run_compact_command() {
     return "$command_exit"
 }
 
-# Compact wrapper for the high-noise Forge verification command.
+# Compact wrapper for the high-noise Rulden verification command.
 forge_run_compact_verify() {
     local log_file="$1"
 
@@ -240,7 +240,7 @@ forge_run_compact_verify() {
     printf 'VERIFY_EXIT=%s\n' "$verify_exit"
 
     grep -E '^[[:space:]]*ℹ (tests|pass|fail) ' "$log_file" | tail -3 || true
-    grep -E 'Forge contract validation (passed|failed)' "$log_file" | tail -1 || true
+    grep -E 'Rulden contract validation (passed|failed)' "$log_file" | tail -1 || true
 
     if [ "$verify_exit" -ne 0 ]; then
         printf '\n== Compact verify failure log tail ==\n'
@@ -250,7 +250,7 @@ forge_run_compact_verify() {
     return "$verify_exit"
 }
 
-# Resolve a packaged Forge runtime module for source-checkout compatibility
+# Resolve a packaged Rulden runtime module for source-checkout compatibility
 # adapters. The consumer repository remains the current working directory;
 # this function only locates executable package code.
 forge_runtime_module() {
@@ -315,5 +315,5 @@ forge_runtime_module() {
   fi
 
   forge_die \
-    "Packaged Forge runtime module not found: ${module_name}"
+    "Packaged Rulden runtime module not found: ${module_name}"
 }

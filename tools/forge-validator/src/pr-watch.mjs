@@ -15,10 +15,10 @@ export function stripSeparator(args) {
 }
 
 export function renderHelp() {
-  return `Forge PR Checks Watch
+  return `Rulden PR Checks Watch
 
 Usage:
-  forge pr watch -- --pr <number>
+  rulden pr watch -- --pr <number>
   node tools/forge-validator/src/cli.mjs pr watch -- --pr <number>
 
 Required:
@@ -226,7 +226,7 @@ export function classifyCheckSummary(summary) {
 
 function nextActionForState(state, prNumber) {
   if (state === "passing") {
-    return "Checks passed. Inspect `forge pr status` for the next safe operator action.";
+    return "Checks passed. Inspect `rulden pr status` for the next safe operator action.";
   }
 
   if (state === "failing") {
@@ -271,7 +271,7 @@ export function renderPrWatchReport(result) {
       : "non-zero";
 
   const lines = [
-    "Forge PR Checks Watch",
+    "Rulden PR Checks Watch",
     "",
     "Current state:",
     `- PR: #${result.prNumber}`,
@@ -852,7 +852,7 @@ export async function main(rawArgs = process.argv.slice(2), options = {}) {
   }
 
   if (!parsed.ok) {
-    console.error("Forge PR Checks Watch");
+    console.error("Rulden PR Checks Watch");
     console.error("");
     console.error("Errors:");
 
@@ -882,7 +882,7 @@ export async function main(rawArgs = process.argv.slice(2), options = {}) {
     console.log(renderPrWatchReport(result));
     return result.state === "passing" ? 0 : 1;
   } catch (error) {
-    console.error("Forge PR Checks Watch");
+    console.error("Rulden PR Checks Watch");
     console.error("");
     console.error(`Unexpected error: ${error.message}`);
     return 1;

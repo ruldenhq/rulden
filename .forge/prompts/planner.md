@@ -1,4 +1,4 @@
-# Forge Planner Prompt
+# Rulden Planner Prompt
 
 You are the Planner for {{TASK_ID}}.
 

@@ -149,7 +149,7 @@ test('renderSmokeResult prints useful summary', async () => {
 
   const output = renderSmokeResult(result);
 
-  assert.match(output, /Forge workflow smoke passed/);
+  assert.match(output, /Rulden workflow smoke passed/);
   assert.match(output, /TASK-9006/);
   assert.match(output, /Rendered smoke workflow task/);
   assert.match(output, /planner/);

@@ -125,7 +125,7 @@ test(
 
       assert.match(
         source,
-        /Preferred Forge command:/,
+        /Preferred Rulden command:/,
       );
 
       assert.match(
@@ -220,7 +220,7 @@ test(
 
     assert.match(
       source,
-      /Preferred Forge command:/,
+      /Preferred Rulden command:/,
     );
 
     assert.match(

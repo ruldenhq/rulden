@@ -33,10 +33,10 @@ function stripSeparator(args) {
 
 export function renderHelp() {
   return [
-    "Forge Release Status",
+    "Rulden Release Status",
     "",
     "Usage:",
-    "  forge release status -- --tag TAG --target COMMIT --title \"Release title\"",
+    "  rulden release status -- --tag TAG --target COMMIT --title \"Release title\"",
     "",
     "Options:",
     "  --tag TAG        Required release tag, for example v0.4.0.",
@@ -306,7 +306,7 @@ export function renderReleaseStatus(status) {
   const release = status.githubRelease.release;
 
   const lines = [
-    "Forge Release Status",
+    "Rulden Release Status",
     "",
     "Current state:",
     `- Tag: ${status.tag}`,

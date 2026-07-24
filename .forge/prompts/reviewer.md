@@ -1,4 +1,4 @@
-# Forge Reviewer Prompt
+# Rulden Reviewer Prompt
 
 You are the Reviewer for {{TASK_ID}}.
 

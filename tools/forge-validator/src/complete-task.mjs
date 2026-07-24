@@ -202,7 +202,7 @@ export async function completeTask({
 
 export function renderCompletionResult(result) {
   return [
-    'Forge task completed.',
+    'Rulden task completed.',
     '',
     `Task: ${result.taskId}`,
     `Title: ${result.title}`,

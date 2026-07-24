@@ -96,7 +96,7 @@ function makeRunner({ branch = "main", dirty = false, verifyExitCode = 0 } = {})
       return {
         command: commandText,
         exitCode: verifyExitCode,
-        stdout: verifyExitCode === 0 ? "Forge contract validation passed.\n" : "",
+        stdout: verifyExitCode === 0 ? "Rulden contract validation passed.\n" : "",
         stderr: verifyExitCode === 0 ? "" : "verification failed\n",
       };
     }
@@ -271,7 +271,7 @@ test("collectPostTaskCheckStatus fails when verify fails", () => {
   });
 
   assert.equal(status.ok, false);
-  assert.equal(status.checks.find((item) => item.name === "forge verify").ok, false);
+  assert.equal(status.checks.find((item) => item.name === "rulden verify").ok, false);
 });
 
 test("renderPostTaskCheckReport renders next action for passing state", () => {
@@ -284,12 +284,12 @@ test("renderPostTaskCheckReport renders next action for passing state", () => {
 
   const report = renderPostTaskCheckReport(status);
 
-  assert.match(report, /Forge Post-Task Check/);
+  assert.match(report, /Rulden Post-Task Check/);
   assert.match(report, /State: passing/);
   assert.match(report, /Define the next task/);
 });
 
-test("forge task check help dispatches successfully through cli", () => {
+test("rulden task check help dispatches successfully through cli", () => {
   const cliPath = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
     "../src/cli.mjs",
@@ -300,5 +300,5 @@ test("forge task check help dispatches successfully through cli", () => {
   });
 
   assert.equal(result.status, 0);
-  assert.match(result.stdout, /Forge Post-Task Check/);
+  assert.match(result.stdout, /Rulden Post-Task Check/);
 });

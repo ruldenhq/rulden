@@ -5,8 +5,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/lib.sh"
 
 usage() {
-  echo "Preferred Forge command:"
-  echo '  forge pr watch -- --pr PR_NUMBER'
+  echo "Preferred Rulden command:"
+  echo '  rulden pr watch -- --pr PR_NUMBER'
   echo
   echo "Compatibility script:"
   echo "Usage: bash scripts/operator/check-pr.sh PR_NUMBER [--no-watch]"
@@ -38,7 +38,7 @@ forge_check_pr_ci "$PR_NUMBER" || true
 
 forge_info "Local sanity"
 git status --short --branch
-forge_run_compact_verify "/tmp/forge-${TASK_ID:-operator}-check-pr-verify.log"
+forge_run_compact_verify "/tmp/rulden-${TASK_ID:-operator}-check-pr-verify.log"
 
 echo
 echo "CHECK_PR_OK=1"

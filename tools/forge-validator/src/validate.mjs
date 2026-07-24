@@ -1144,11 +1144,11 @@ export async function runCli(argv = process.argv) {
   const result = await validateRepository(repositoryRoot);
 
   if (result.ok) {
-    console.log('Forge contract validation passed.');
+    console.log('Rulden contract validation passed.');
     return 0;
   }
 
-  console.error(`Forge contract validation failed with ${result.errors.length} error(s):`);
+  console.error(`Rulden contract validation failed with ${result.errors.length} error(s):`);
   for (const error of result.errors) {
     console.error(`- ${error}`);
   }

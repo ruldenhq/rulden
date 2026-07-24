@@ -34,7 +34,7 @@ async function writeFile(fixtureRoot, relativePath, content) {
   await fs.writeFile(absolutePath, content);
 }
 
-function taskBoard(nowLine = '- [ ] `TASK-0010` — Add Forge lifecycle status command (`in_progress`).') {
+function taskBoard(nowLine = '- [ ] `TASK-0010` — Add Rulden lifecycle status command (`in_progress`).') {
   return [
     '# Tasks',
     '',
@@ -98,7 +98,7 @@ test('parseTaskBoard returns board sections', () => {
 
   assert.equal(
     parsed.now[0],
-    '- [ ] `TASK-0010` — Add Forge lifecycle status command (`in_progress`).',
+    '- [ ] `TASK-0010` — Add Rulden lifecycle status command (`in_progress`).',
   );
   assert.equal(parsed.next[0], '- [ ] Run Tester for `TASK-0010`.');
   assert.equal(parsed.later[0], '- [ ] No later tasks.');
@@ -203,7 +203,7 @@ test('renderLifecycleStatus includes dirty state, task, artifacts, and stale sec
 
     const rendered = renderLifecycleStatus(status);
 
-    assert.match(rendered, /Forge Lifecycle Status/);
+    assert.match(rendered, /Rulden Lifecycle Status/);
     assert.match(rendered, /Working tree: dirty/);
     assert.match(rendered, /Active task: TASK-0010/);
     assert.match(rendered, /present \.forge\/artifacts\/TASK-0010\/plan-001\.md/);

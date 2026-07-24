@@ -1,8 +1,8 @@
-# Forge Demo
+# Rulden Demo
 
 For a visual walkthrough of the lifecycle, see [GitHub Pages Visual Demo](GITHUB_PAGES_DEMO.md).
 
-This demo shows how Forge guides a small AI-assisted development task through a safe, reviewable workflow.
+This demo shows how Rulden guides a small AI-assisted development task through a safe, reviewable workflow.
 
 The example is intentionally small:
 
@@ -12,7 +12,7 @@ The point is not the FAQ itself. The point is the delivery process around the ch
 
 ## What This Demo Shows
 
-Forge helps turn AI-assisted coding from a loose chat-driven process into a repository-backed workflow.
+Rulden helps turn AI-assisted coding from a loose chat-driven process into a repository-backed workflow.
 
 This demo shows:
 
@@ -43,24 +43,24 @@ Baseline checks should pass before starting new work:
 
 Expected baseline:
 
-    tests 214
-    pass 214
+    tests 557
+    pass 557
     fail 0
-    Forge contract validation passed
+    Rulden contract validation passed
 
 ## Demo Scenario
 
 Imagine you want to add a small FAQ section to a product README.
 
-Without Forge, the workflow might look like this:
+Without Rulden, the workflow might look like this:
 
 1. Ask an AI assistant to edit the README.
 2. Paste a large change.
-3. Forget the exact scope.
+3. Ruldent the exact scope.
 4. Skip a formal review.
 5. Merge because the text "looks fine."
 
-With Forge, the workflow becomes explicit:
+With Rulden, the workflow becomes explicit:
 
 1. Define a task contract.
 2. Approve a plan.
@@ -78,7 +78,7 @@ Create a task contract:
       --id TASK-XXXX \
       --title "Add README FAQ section"
 
-Forge creates:
+Rulden creates:
 
     .forge/tasks/TASK-XXXX.yaml
     .forge/artifacts/TASK-XXXX/
@@ -280,7 +280,7 @@ Complete the task:
 
     pnpm -C tools/forge-validator run task:complete -- --id TASK-XXXX
 
-Forge moves the task:
+Rulden moves the task:
 
     ready_for_pr -> completed
 
@@ -306,7 +306,7 @@ The repository returns to:
 
 ## What Artifacts Were Created
 
-For the demo task, Forge creates this evidence chain:
+For the demo task, Rulden creates this evidence chain:
 
     .forge/tasks/TASK-XXXX.yaml
     .forge/artifacts/TASK-XXXX/plan-001.md
@@ -326,9 +326,9 @@ Each artifact has structured frontmatter:
 
 These files make the workflow auditable.
 
-## What Forge Prevented
+## What Rulden Prevented
 
-Forge does not stop every mistake, but it reduces common AI-assisted development failure modes.
+Rulden does not stop every mistake, but it reduces common AI-assisted development failure modes.
 
 It helps prevent:
 
@@ -341,7 +341,7 @@ It helps prevent:
 - merging without a visible lifecycle trail;
 - forgetting to complete the task after implementation merge.
 
-Forge turns "the AI changed some files" into "this scoped task moved through defined delivery gates."
+Rulden turns "the AI changed some files" into "this scoped task moved through defined delivery gates."
 
 ## Commands Used in This Demo
 
@@ -379,17 +379,17 @@ Full verification:
 
     pnpm -C tools/forge-validator verify
 
-## Notes on the `forge` CLI
+## Notes on the `rulden` CLI
 
-Forge also exposes a packaged `forge` bin entrypoint with commands like:
+Rulden also exposes a packaged `rulden` bin entrypoint with commands like:
 
-    forge status
-    forge smoke
-    forge verify
-    forge task new -- --id TASK-XXXX --title "Task title"
-    forge task stage -- --id TASK-XXXX --stage planner
-    forge task complete -- --id TASK-XXXX
-    forge artifact new -- --id TASK-XXXX --type plan
+    rulden status
+    rulden smoke
+    rulden verify
+    rulden task new --id TASK-XXXX --title "Task title"
+    rulden task stage --id TASK-XXXX --stage planner
+    rulden task complete --id TASK-XXXX
+    rulden artifact new --id TASK-XXXX --type plan
 
 The package is not published to the public npm registry. Repository development uses the source-checkout commands shown here. Released consumers install a verified tarball as a project-local dependency; see `docs/DISTRIBUTION.md`.
 
@@ -417,4 +417,4 @@ After reading this demo:
 4. Run `pnpm -C tools/forge-validator verify`.
 5. Create a small task and move it through the lifecycle.
 
-Forge becomes useful when every change has a task, a plan, evidence, review, and completion.
+Rulden becomes useful when every change has a task, a plan, evidence, review, and completion.

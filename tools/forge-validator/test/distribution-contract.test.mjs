@@ -207,7 +207,7 @@ test(
 
       assert.match(
         validation.stdout,
-        /Forge contract validation passed\./,
+        /Rulden contract validation passed\./,
       );
 
       const smoke = requireSuccessfulCommand(
@@ -222,7 +222,7 @@ test(
 
       assert.match(
         smoke.stdout,
-        /Forge workflow smoke passed\./,
+        /Rulden workflow smoke passed\./,
       );
 
       const completionHelp = requireSuccessfulCommand(
@@ -239,7 +239,7 @@ test(
 
       assert.match(
         completionHelp.stdout,
-        /Forge Completion PR/,
+        /Rulden Completion PR/,
       );
 
       assert.match(
@@ -289,7 +289,7 @@ test(
             '--help',
           ],
           expected:
-            /Forge Implementation PR/,
+            /Rulden Implementation PR/,
         },
         {
           label:
@@ -300,7 +300,7 @@ test(
             '--help',
           ],
           expected:
-            /Forge PR Merge/,
+            /Rulden PR Merge/,
         },
         {
           label:
@@ -311,7 +311,7 @@ test(
             '--help',
           ],
           expected:
-            /Forge PR Merge/,
+            /Rulden PR Merge/,
         },
         {
           label:
@@ -321,7 +321,7 @@ test(
             '--help',
           ],
           expected:
-            /Forge prompt generator/,
+            /Rulden prompt generator/,
         },
       ];
 
@@ -350,7 +350,7 @@ test(
 
         assert.doesNotMatch(
           `${result.stdout}${result.stderr}`,
-          /Project Forge source checkout/,
+          /Project Rulden source checkout/,
         );
       }
 
@@ -433,7 +433,7 @@ test(
             'status',
           ],
           expected:
-            /Forge Lifecycle Status/,
+            /Rulden Lifecycle Status/,
           requiresRepositoryLine: true,
         },
         {
@@ -443,7 +443,7 @@ test(
             'next',
           ],
           expected:
-            /Forge Next/,
+            /Rulden Next/,
           requiresRepositoryLine: false,
         },
         {
@@ -454,7 +454,7 @@ test(
             'status',
           ],
           expected:
-            /Forge PR Status/,
+            /Rulden PR Status/,
           requiresRepositoryLine: false,
         },
       ];

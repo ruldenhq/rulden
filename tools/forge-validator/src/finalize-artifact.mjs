@@ -32,11 +32,11 @@ function readFlagValue(args, index, flag) {
 
 export function renderHelp() {
   return [
-    'Forge Artifact Finalize',
+    'Rulden Artifact Finalize',
     '',
     'Usage:',
-    '  forge artifact finalize -- --id TASK-XXXX --type TYPE --attempt N',
-    '  forge artifact finalize -- --id TASK-XXXX --type TYPE --attempt N --body-file PATH',
+    '  rulden artifact finalize -- --id TASK-XXXX --type TYPE --attempt N',
+    '  rulden artifact finalize -- --id TASK-XXXX --type TYPE --attempt N --body-file PATH',
     '',
     'Canonical types:',
     ...canonicalArtifactTypeSelectors.map(
@@ -451,10 +451,10 @@ export async function finalizeArtifact({
 
 export function renderFinalizeResult(result) {
   const headline = result.state === 'changed'
-    ? 'Forge artifact body finalized.'
+    ? 'Rulden artifact body finalized.'
     : result.state === 'unchanged'
-      ? 'Forge artifact finalization already satisfied.'
-      : 'Forge artifact validation passed.';
+      ? 'Rulden artifact finalization already satisfied.'
+      : 'Rulden artifact validation passed.';
 
   return [
     headline,
