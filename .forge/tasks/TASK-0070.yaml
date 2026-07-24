@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0070
 title: "Make the local Rulden beta candidate public-ready"
-status: ready_for_pr
+status: completed
 workflow: .forge/workflows/feature.yaml
 
 goal: "Deliver a truthful, user-facing, locally verifiable Rulden beta candidate that can be safely exposed through a public GitHub repository before any repository transfer or npm publication occurs."

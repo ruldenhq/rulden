@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0070` — Make the local Rulden beta candidate public-ready (`ready_for_pr`).
+- [ ] No active task.
 
 ## Next
 
-- [ ] Prepare PR for `TASK-0070`.
+- [ ] Define the next task.
 
 ## Later
 
@@ -14,6 +14,7 @@
 
 ## Completed
 
+- [x] `TASK-0070` — Make the local Rulden beta candidate public-ready (`completed`, 2026-07-24).
 - [x] `TASK-0069` — Correct public package and repository references to reserved ruldenhq identities (`completed`, 2026-07-24).
 - [x] `TASK-0068` — Migrate Forge package and CLI to the public Rulden identity (`completed`, 2026-07-24).
 - [x] `TASK-0067` — Resolve Rulden ownership, provenance, attribution, and licensing (`completed`, 2026-07-23).
