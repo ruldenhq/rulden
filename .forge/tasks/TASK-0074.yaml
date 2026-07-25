@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0074
 title: "Prepare Rulden npm release pipeline and first public installation flow"
-status: ready_for_pr
+status: completed
 workflow: .forge/workflows/feature.yaml
 
 goal: "Define and deliver Prepare Rulden npm release pipeline and first public installation flow."
