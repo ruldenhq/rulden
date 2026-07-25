@@ -1,0 +1,71 @@
+schema_version: 1
+
+id: TASK-0076
+title: "Execute Rulden v0.7.0-beta.1 release preparation"
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+
+goal: "Prepare Rulden v0.7.0-beta.1 for public beta release by validating release metadata, npm publication readiness, GitHub release readiness, and consumer installation verification."
+
+in_scope:
+  - Validate the v0.7.0-beta.1 release candidate metadata and release notes.
+  - Prepare the repository state required for creating the first public beta release.
+  - Verify npm package metadata, package contents, and publication readiness.
+  - Verify GitHub release metadata requirements and release checklist completion.
+  - Perform public consumer installation verification after publication steps are available.
+  - Update release documentation to reflect the real release state.
+  - Preserve existing Rulden Validator verification behavior.
+
+out_of_scope:
+  - Automatically creating branches, commits, pushes, pull requests, merges, or releases.
+  - Modifying completed task contracts or completed task artifacts.
+  - Rewriting previous task evidence.
+  - Adding unrelated features outside TASK-0076.
+  - Publishing npm packages without explicit release approval.
+  - Creating GitHub releases without explicit release approval.
+  - Changing package identity, ownership, or namespace.
+  - Migrating the internal .forge namespace.
+
+allowed_files:
+  - .forge/tasks/TASK-0076.yaml
+  - docs/TASKS.md
+  - .forge/artifacts/TASK-0076/plan-001.md
+  - .forge/artifacts/TASK-0076/build-report-001.md
+  - .forge/artifacts/TASK-0076/test-report-001.md
+  - .forge/artifacts/TASK-0076/review-report-001.md
+  - docs/releases/v0.7.0-beta.1.md
+  - README.md
+  - package.json
+  - pnpm-lock.yaml
+  - docs/PUBLIC_RELEASE_CHECKLIST.md
+
+protected_files:
+  - .github/workflows/forge-contracts.yml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - completed TASK-0001..TASK-0075 contracts and artifacts
+
+acceptance_criteria:
+  - id: AC-01
+    description: The v0.7.0-beta.1 release candidate metadata matches the intended public Rulden package identity.
+
+  - id: AC-02
+    description: Release documentation accurately reflects the current publication state without claiming unfinished external release operations.
+
+  - id: AC-03
+    description: npm package metadata, package contents, and installation workflow are validated before publication.
+
+  - id: AC-04
+    description: GitHub release requirements and public release checklist items are reviewed and validated.
+
+  - id: AC-05
+    description: Existing Rulden Validator verification still passes.
+
+  - id: AC-06
+    description: The task lifecycle artifacts are created and linked correctly.
+
+required_checks:
+  - verify
