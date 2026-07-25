@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0079
 title: "Artifact integrity hardening and evidence quality gates"
-status: ready_for_pr
+status: completed
 workflow: .forge/workflows/feature.yaml
 
 goal: "Make canonical repository validation reject unfinished scaffold bodies for new task artifacts while preserving historical completed evidence and shared finalization behavior."
