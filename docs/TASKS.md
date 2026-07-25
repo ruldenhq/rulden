@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0077` — Execute Rulden v0.7.0-beta.1 public beta release (`ready_for_pr`).
+- [ ] No active task.
 
 ## Next
 
-- [ ] Prepare PR for `TASK-0077`.
+- [ ] Define the next task.
 
 ## Later
 
@@ -14,6 +14,7 @@
 
 ## Completed
 
+- [x] `TASK-0077` — Execute Rulden v0.7.0-beta.1 public beta release (`completed`, 2026-07-25).
 - [x] `TASK-0076` — Execute Rulden v0.7.0-beta.1 release preparation (`completed`, 2026-07-25).
 - [x] `TASK-0075` — Finalize Rulden public launch surface and privacy sign-off (`completed`, 2026-07-25).
 - [x] `TASK-0074` — Prepare Rulden npm release pipeline and first public installation flow (`completed`, 2026-07-25).
