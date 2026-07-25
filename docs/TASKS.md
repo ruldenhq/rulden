@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0074` — Prepare Rulden npm release pipeline and first public installation flow (`ready_for_pr`).
+- [ ] No active task.
 
 ## Next
 
-- [ ] Prepare PR for `TASK-0074`.
+- [ ] Define the next task.
 
 ## Later
 
@@ -14,6 +14,7 @@
 
 ## Completed
 
+- [x] `TASK-0074` — Prepare Rulden npm release pipeline and first public installation flow (`completed`, 2026-07-25).
 - [x] `TASK-0073` — Prepare npm publisher control and define the trusted-publishing bootstrap (`completed`, 2026-07-25).
 - [x] `TASK-0072` — Execute private Rulden repository transfer and verify post-transfer state (`completed`, 2026-07-25).
 - [x] `TASK-0071` — Finalize Rulden repository publication and ownership strategy (`completed`, 2026-07-25).
