@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0073
 title: "Prepare npm publisher control and define the trusted-publishing bootstrap"
-status: ready_for_pr
+status: completed
 workflow: .forge/workflows/feature.yaml
 
 goal: "Establish auditable npm publisher control for the Rulden scope, document the first-publication bootstrap constraint for @ruldenhq/cli, and define a fail-closed trusted-publishing transition plan without publishing a package or changing external repository settings."
