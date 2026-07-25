@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0076
 title: "Execute Rulden v0.7.0-beta.1 release preparation"
-status: ready_for_pr
+status: completed
 workflow: .forge/workflows/feature.yaml
 
 goal: "Prepare Rulden v0.7.0-beta.1 for public beta release by validating release metadata, npm publication readiness, GitHub release readiness, and consumer installation verification."
