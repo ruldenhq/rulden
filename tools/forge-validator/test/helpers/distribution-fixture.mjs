@@ -26,6 +26,7 @@ export const expectedTarballEntries = Object.freeze([
   'package/LICENSE',
   'package/README.md',
   'package/package.json',
+  'package/src/artifact-body.mjs',
   'package/src/artifact-types.mjs',
   'package/src/cli.mjs',
   'package/src/complete-task.mjs',

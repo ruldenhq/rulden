@@ -22,15 +22,49 @@ const taskId = 'TASK-9999';
 const artifactRelativePath =
   '.forge/artifacts/TASK-9999/plan-001.md';
 
-function artifactSource(body = '# Final plan\n\nUseful evidence.\n') {
+const artifactFixtureMetadata = {
+  plan: {
+    artifactType: 'plan',
+    producingRole: 'planner',
+    outcome: 'READY_FOR_APPROVAL',
+  },
+  'build-report': {
+    artifactType: 'build_report',
+    producingRole: 'builder',
+    outcome: 'READY_FOR_TEST',
+  },
+  'test-report': {
+    artifactType: 'test_report',
+    producingRole: 'tester',
+    outcome: 'PASS',
+  },
+  'review-report': {
+    artifactType: 'review_report',
+    producingRole: 'reviewer',
+    outcome: 'ACCEPT',
+  },
+};
+
+function artifactSource({
+  taskId: artifactTaskId = taskId,
+  type = 'plan',
+  attempt = 1,
+  body = '# Final plan\n\nUseful evidence.\n',
+} = {}) {
+  const metadata = artifactFixtureMetadata[type];
+
+  if (!metadata) {
+    throw new Error(`Unsupported fixture artifact type: ${type}`);
+  }
+
   return [
     '---',
     'schema_version: 1',
-    `task_id: ${taskId}`,
-    'artifact_type: plan',
-    'attempt: 1',
-    'producing_role: planner',
-    'outcome: READY_FOR_APPROVAL',
+    `task_id: ${artifactTaskId}`,
+    `artifact_type: ${metadata.artifactType}`,
+    `attempt: ${attempt}`,
+    `producing_role: ${metadata.producingRole}`,
+    `outcome: ${metadata.outcome}`,
     'input_artifacts:',
     '  []',
     '---',
@@ -41,15 +75,24 @@ function artifactSource(body = '# Final plan\n\nUseful evidence.\n') {
 }
 
 async function makeFixture({
+  taskId: fixtureTaskId = taskId,
+  type = 'plan',
+  attempt = 1,
   body = '# Final plan\n\nUseful evidence.\n',
 } = {}) {
   const repositoryRoot = await fs.mkdtemp(
     path.join(os.tmpdir(), 'forge-finalize-artifact-'),
   );
 
+  const relativeArtifactPath = artifactPathFor({
+    taskId: fixtureTaskId,
+    type,
+    attempt,
+  });
+
   const artifactPath = path.join(
     repositoryRoot,
-    artifactRelativePath,
+    relativeArtifactPath,
   );
 
   await fs.mkdir(path.dirname(artifactPath), {
@@ -58,7 +101,12 @@ async function makeFixture({
 
   await fs.writeFile(
     artifactPath,
-    artifactSource(body),
+    artifactSource({
+      taskId: fixtureTaskId,
+      type,
+      attempt,
+      body,
+    }),
     'utf8',
   );
 
@@ -833,4 +881,256 @@ test('canonical and legacy finalize selectors resolve identical paths', () => {
       }),
     );
   }
+});
+
+test('TASK-0079 finalization replaces a scaffold after bounded pre-validation', async () => {
+  const fixture = await makeFixture({
+    taskId: 'TASK-0079',
+    type: 'test-report',
+    body: [
+      '# Test Report',
+      '',
+      '## Summary',
+      '',
+      'Scaffolded test report for TASK-0079.',
+      '',
+      '## Details',
+      '',
+      artifactScaffoldPlaceholder,
+      '',
+    ].join('\n'),
+  });
+
+  const bodyFile = await writeBody(
+    fixture.repositoryRoot,
+    [
+      '# Test Report',
+      '',
+      'Verified artifact integrity behavior.',
+      '',
+    ].join('\n'),
+    'final-body.md',
+  );
+
+  const expectedBodyError = [
+    'Contract error in',
+    '.forge/artifacts/TASK-0079/test-report-001.md:',
+    'Artifact body still contains the canonical scaffold placeholder.',
+  ].join(' ');
+
+  let validationCalls = 0;
+
+  const result = await finalizeArtifact({
+    repositoryRoot: fixture.repositoryRoot,
+    taskId: 'TASK-0079',
+    type: 'test-report',
+    attempt: 1,
+    bodyFile,
+    validateRepositoryFn: async () => {
+      validationCalls += 1;
+
+      return validationCalls === 1
+        ? {
+            ok: false,
+            errors: [expectedBodyError],
+          }
+        : passingValidation();
+    },
+  });
+
+  const artifact = await fs.readFile(
+    fixture.artifactPath,
+    'utf8',
+  );
+
+  assert.equal(validationCalls, 2);
+  assert.equal(result.state, 'changed');
+  assert.match(
+    artifact,
+    /Verified artifact integrity behavior/,
+  );
+  assert.doesNotMatch(
+    artifact,
+    /canonical scaffold placeholder/,
+  );
+});
+
+test('TASK-0079 bounded pre-validation does not hide unrelated repository errors', async () => {
+  const fixture = await makeFixture({
+    taskId: 'TASK-0079',
+    type: 'test-report',
+    body: [
+      '# Test Report',
+      '',
+      artifactScaffoldPlaceholder,
+      '',
+    ].join('\n'),
+  });
+
+  const original = await fs.readFile(
+    fixture.artifactPath,
+    'utf8',
+  );
+
+  const bodyFile = await writeBody(
+    fixture.repositoryRoot,
+    '# Test Report\n\nValid replacement evidence.\n',
+    'valid-replacement.md',
+  );
+
+  const expectedBodyError = [
+    'Contract error in',
+    '.forge/artifacts/TASK-0079/test-report-001.md:',
+    'Artifact body still contains the canonical scaffold placeholder.',
+  ].join(' ');
+
+  let writes = 0;
+
+  await assert.rejects(
+    () => finalizeArtifact({
+      repositoryRoot: fixture.repositoryRoot,
+      taskId: 'TASK-0079',
+      type: 'test-report',
+      attempt: 1,
+      bodyFile,
+      writeFileFn: async () => {
+        writes += 1;
+      },
+      validateRepositoryFn: async () => ({
+        ok: false,
+        errors: [
+          expectedBodyError,
+          'Contract error in docs/TASKS.md: unrelated repository failure.',
+        ],
+      }),
+    }),
+    /Pre-finalization repository validation failed/,
+  );
+
+  assert.equal(writes, 0);
+
+  assert.equal(
+    await fs.readFile(fixture.artifactPath, 'utf8'),
+    original,
+  );
+});
+
+test('TASK-0079 rejects canonical scaffold summary residue from body-file', async () => {
+  const fixture = await makeFixture({
+    taskId: 'TASK-0079',
+    type: 'test-report',
+    body: '# Test Report\n\nInitial content.\n',
+  });
+
+  const bodyFile = await writeBody(
+    fixture.repositoryRoot,
+    'Scaffolded test report for TASK-0079.\n',
+    'bad-body.md',
+  );
+
+  await assert.rejects(
+    () => finalizeArtifact({
+      repositoryRoot: fixture.repositoryRoot,
+      taskId: 'TASK-0079',
+      type: 'test-report',
+      attempt: 1,
+      bodyFile,
+      validateRepositoryFn: async () => passingValidation(),
+    }),
+    /canonical scaffold summary/,
+  );
+});
+
+test('TASK-0079 validation-only mode rejects canonical scaffold summary residue', async () => {
+  const fixture = await makeFixture({
+    taskId: 'TASK-0079',
+    type: 'test-report',
+    body: 'Scaffolded test report for TASK-0079.\n',
+  });
+
+  await assert.rejects(
+    () => finalizeArtifact({
+      repositoryRoot: fixture.repositoryRoot,
+      taskId: 'TASK-0079',
+      type: 'test-report',
+      attempt: 1,
+      validateRepositoryFn: async () => passingValidation(),
+    }),
+    /canonical scaffold summary/,
+  );
+});
+
+test('TASK-0079 accepts finalized artifact body content', async () => {
+  const fixture = await makeFixture({
+    taskId: 'TASK-0079',
+    type: 'test-report',
+    body: '# Test Report\n\nInitial content.\n',
+  });
+
+  const bodyFile = await writeBody(
+    fixture.repositoryRoot,
+    [
+      '# Test Report',
+      '',
+      'Implemented artifact integrity validation.',
+      '',
+    ].join('\n'),
+    'valid-body.md',
+  );
+
+  const finalizeResult = await finalizeArtifact({
+    repositoryRoot: fixture.repositoryRoot,
+    taskId: 'TASK-0079',
+    type: 'test-report',
+    attempt: 1,
+    bodyFile,
+    validateRepositoryFn: async () => passingValidation(),
+  });
+
+  const artifact = await fs.readFile(
+    fixture.artifactPath,
+    'utf8',
+  );
+
+  assert.equal(finalizeResult.state, 'changed');
+
+  assert.match(
+    artifact,
+    /Implemented artifact integrity validation/,
+  );
+});
+
+test('TASK-0078 keeps historical artifact body compatibility', async () => {
+  const fixture = await makeFixture({
+    taskId: 'TASK-0078',
+    type: 'test-report',
+    body: '# Test Report\n\nHistorical evidence.\n',
+  });
+
+  const bodyFile = await writeBody(
+    fixture.repositoryRoot,
+    'Scaffolded test report for TASK-0078.\n',
+    'legacy-body.md',
+  );
+
+  const finalizeResult = await finalizeArtifact({
+    repositoryRoot: fixture.repositoryRoot,
+    taskId: 'TASK-0078',
+    type: 'test-report',
+    attempt: 1,
+    bodyFile,
+    validateRepositoryFn: async () => passingValidation(),
+  });
+
+  const artifact = await fs.readFile(
+    fixture.artifactPath,
+    'utf8',
+  );
+
+  assert.equal(finalizeResult.state, 'changed');
+
+  assert.match(
+    artifact,
+    /Scaffolded test report for TASK-0078/,
+  );
 });

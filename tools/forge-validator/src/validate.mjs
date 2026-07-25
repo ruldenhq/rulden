@@ -3,6 +3,11 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseDocument } from 'yaml';
 
+import {
+  shouldValidateArtifactBody,
+  validateArtifactBody,
+} from './artifact-body.mjs';
+
 const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const defaultRepositoryRoot = path.resolve(packageDir, '..', '..');
 
@@ -800,7 +805,12 @@ async function parseArtifactFile(repositoryRoot, artifactPath, errors) {
     return null;
   }
 
-  return metadata;
+  const body = lines.slice(closingIndex + 1).join('\n');
+
+  return {
+    metadata,
+    body,
+  };
 }
 
 function validateArtifactKeySet(metadata, artifactPath, errors) {
@@ -932,8 +942,8 @@ async function validateArtifact(repositoryRoot, artifactPath, artifactFileSet, e
     return null;
   }
 
-  const metadata = await parseArtifactFile(repositoryRoot, artifactPath, errors);
-  if (!metadata) {
+  const parsedArtifact = await parseArtifactFile(repositoryRoot, artifactPath, errors);
+  if (!parsedArtifact) {
     return {
       taskId: pathInfo.taskId,
       artifactType: parsedFilename.definition.type,
@@ -942,6 +952,22 @@ async function validateArtifact(repositoryRoot, artifactPath, artifactFileSet, e
       path: artifactPath,
       structurallyValid: false,
     };
+  }
+
+  const { metadata, body } = parsedArtifact;
+
+  if (shouldValidateArtifactBody(pathInfo.taskId)) {
+    try {
+      validateArtifactBody({
+        body,
+        taskId: pathInfo.taskId,
+        artifactType: parsedFilename.definition.type,
+      });
+    } catch (error) {
+      errors.push(
+        `Contract error in ${artifactPath}: ${error.message}`,
+      );
+    }
   }
 
   validateArtifactKeySet(metadata, artifactPath, errors);
