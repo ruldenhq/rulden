@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] No active task.
+- [ ] `TASK-0078` — Post-release stabilization and Rulden v0.7.0-beta.1 dogfooding (`ready_for_pr`).
 
 ## Next
 
-- [ ] Define the next task.
+- [ ] Prepare PR for `TASK-0078`.
 
 ## Later
 
