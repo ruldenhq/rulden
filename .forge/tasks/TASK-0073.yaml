@@ -1,0 +1,106 @@
+schema_version: 1
+
+id: TASK-0073
+title: "Prepare npm publisher control and define the trusted-publishing bootstrap"
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+
+goal: "Establish auditable npm publisher control for the Rulden scope, document the first-publication bootstrap constraint for @ruldenhq/cli, and define a fail-closed trusted-publishing transition plan without publishing a package or changing external repository settings."
+
+in_scope:
+  - Record authenticated npm evidence for the current user without storing passwords, OTP values, recovery codes, session tokens, or .npmrc contents.
+  - Confirm the authenticated npm user's ownership role in the ruldenhq organization and membership in the organization developers team.
+  - Confirm account email verification and the effective account-level two-factor authentication mode using redacted evidence.
+  - Record the current public registry response for @ruldenhq/cli and the authenticated user's accessible ruldenhq package inventory.
+  - Distinguish package absence, package visibility, package-name reservation, and publication rights without treating an unpublished package name as permanently reserved.
+  - Verify the current npm CLI version and document the minimum CLI and account prerequisites for npm trusted-publisher administration using current official npm documentation.
+  - Verify and document whether npm trusted publishing can be configured before the first publication of @ruldenhq/cli.
+  - Evaluate official first-publication bootstrap options, including their credential exposure, two-factor authentication, provenance, approval, cleanup, and recovery properties.
+  - Select a recommended bootstrap procedure or record a fail-closed blocker when no procedure satisfies the approved security policy.
+  - Define the exact future trusted-publisher identity for ruldenhq/rulden, the publish workflow filename, the intended GitHub environment, and the required GitHub Actions permissions without applying those settings.
+  - Define explicit operator approval checkpoints for any future npm credential creation, GitHub secret creation, package publication, trusted-publisher configuration, or credential revocation.
+  - Document rollback and recovery boundaries before any irreversible npm registry publication.
+  - Produce Planner, Builder, Tester, and Reviewer evidence for the bounded documentation and decision work.
+  - Preserve the current package version, repository visibility, Git history, release state, workflow implementation, and npm registry state.
+
+out_of_scope:
+  - Publishing @ruldenhq/cli or any other npm package.
+  - Creating version 0.7.0-beta.1 or any placeholder version in the npm registry.
+  - Running npm publish locally or through GitHub Actions.
+  - Creating, printing, storing, rotating, or revoking an npm automation token or granular access token.
+  - Requesting or recording an npm password, OTP value, recovery code, session token, or .npmrc authentication entry.
+  - Configuring, modifying, or deleting an npm trusted publisher.
+  - Creating or modifying GitHub Actions secrets, variables, environments, protection rules, or repository settings.
+  - Changing repository visibility.
+  - Modifying .github/workflows/npm-publish.yml or any other workflow.
+  - Updating the globally installed npm CLI.
+  - Changing package name, version, binary, engines, license, repository URL, homepage, files inventory, or publish access metadata.
+  - Fixing packaged CLI caller-repository behavior or expanding installed-package lifecycle coverage.
+  - Performing the public-readiness and privacy audit planned for the following task.
+  - Creating Git tags, GitHub Releases, branches, commits, pushes, pull requests, or merges automatically.
+  - Rewriting Git history, force-pushing refs, deleting branches, or modifying completed task evidence.
+  - Renaming .forge or tools/forge-validator.
+  - Treating a registry E404 response alone as proof of permanent package-name reservation.
+
+allowed_files:
+  - .forge/tasks/TASK-0073.yaml
+  - docs/TASKS.md
+  - docs/NPM_TRUSTED_PUBLISHING_BOOTSTRAP.md
+  - .forge/artifacts/TASK-0073/plan-001.md
+  - .forge/artifacts/TASK-0073/build-report-001.md
+  - .forge/artifacts/TASK-0073/test-report-001.md
+  - .forge/artifacts/TASK-0073/review-report-001.md
+
+protected_files:
+  - .github/workflows/npm-publish.yml
+  - .github/workflows/forge-contracts.yml
+  - .github/workflows/pages.yml
+  - .github/workflows/security-history-scan.yml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - tools/forge-validator/package.json
+  - tools/forge-validator/pnpm-lock.yaml
+  - tools/forge-validator/src
+  - tools/forge-validator/test
+  - README.md
+  - SECURITY.md
+  - LICENSE
+  - CHANGELOG.md
+
+acceptance_criteria:
+  - id: AC-01
+    description: Redacted evidence confirms the authenticated npm username, verified email state, and effective two-factor authentication mode without exposing authentication secrets.
+  - id: AC-02
+    description: Evidence confirms the authenticated user is an owner of the ruldenhq npm organization and records the visible organization team membership.
+  - id: AC-03
+    description: Evidence records the current @ruldenhq/cli registry response and accessible organization package inventory without overstating package-name reservation.
+  - id: AC-04
+    description: The exact installed npm CLI version and the current official trusted-publisher administration prerequisites are documented with primary-source references.
+  - id: AC-05
+    description: The documentation explicitly determines whether a trusted publisher can be configured before the first publication of @ruldenhq/cli.
+  - id: AC-06
+    description: Official first-publication bootstrap options are compared by credential scope, two-factor authentication behavior, provenance, approval gates, cleanup requirements, failure modes, and reversibility.
+  - id: AC-07
+    description: A recommended bootstrap procedure is selected with explicit security rationale, or the task records a fail-closed blocker and the evidence required to resolve it.
+  - id: AC-08
+    description: The intended future trusted-publisher identity records GitHub owner ruldenhq, repository rulden, workflow npm-publish.yml, the selected GitHub environment policy, and required least-privilege permissions.
+  - id: AC-09
+    description: The procedure contains separate explicit approval checkpoints before credential creation, GitHub secret configuration, first npm publication, trusted-publisher configuration, and credential revocation.
+  - id: AC-10
+    description: Rollback documentation distinguishes reversible pre-publication configuration from irreversible publication of an npm package version.
+  - id: AC-11
+    description: No npm package, version, dist-tag, owner, collaborator, team, token, trusted publisher, GitHub environment, secret, repository setting, tag, Release, or visibility state is changed.
+  - id: AC-12
+    description: No password, OTP value, recovery code, npm token, session credential, or .npmrc authentication content is committed or copied into task evidence.
+  - id: AC-13
+    description: The final repository diff contains only files explicitly allowed by TASK-0073.
+  - id: AC-14
+    description: Canonical Rulden verification and git diff checks pass after all task-local documentation and evidence changes.
+  - id: AC-15
+    description: Tester and Reviewer artifacts independently verify the external-state evidence, security boundaries, bootstrap conclusion, absence of publication, and remaining release blockers.
+
+required_checks:
+  - verify
