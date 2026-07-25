@@ -1,0 +1,57 @@
+schema_version: 1
+
+id: TASK-0075
+title: "Finalize Rulden public launch surface and privacy sign-off"
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+
+goal: "Define and deliver Finalize Rulden public launch surface and privacy sign-off."
+
+in_scope:
+  - Add missing public community documentation required for open-source readiness.
+  - Improve README and contributor-facing documentation for public users.
+  - Add a final public release readiness checklist document.
+  - Review public-facing documentation for privacy and identity consistency.
+  - Preserve existing Rulden Validator verification behavior.
+
+out_of_scope:
+  - Automatically creating branches, commits, pushes, pull requests, merges, or releases.
+  - Modifying completed task contracts or completed task artifacts.
+  - Rewriting previous task evidence.
+  - Adding unrelated features outside TASK-0075.
+
+allowed_files:
+  - .forge/tasks/TASK-0075.yaml
+  - docs/TASKS.md
+  - README.md
+  - CONTRIBUTING.md
+  - SUPPORT.md
+  - CODE_OF_CONDUCT.md
+  - docs/PUBLIC_RELEASE_CHECKLIST.md
+  - tools/forge-validator/README.md
+  - .forge/artifacts/TASK-0075/plan-001.md
+  - .forge/artifacts/TASK-0075/build-report-001.md
+  - .forge/artifacts/TASK-0075/test-report-001.md
+  - .forge/artifacts/TASK-0075/review-report-001.md
+
+protected_files:
+  - .github/workflows/forge-contracts.yml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - completed TASK-0001..TASK-0074 contracts and artifacts
+
+acceptance_criteria:
+  - id: AC-01
+    description: The approved scope for TASK-0075 is implemented.
+  - id: AC-02
+    description: Tests or verification evidence cover the implemented behavior.
+  - id: AC-03
+    description: Existing Rulden Validator verification still passes.
+  - id: AC-04
+    description: The task lifecycle artifacts are created and linked correctly.
+
+required_checks:
+  - verify
