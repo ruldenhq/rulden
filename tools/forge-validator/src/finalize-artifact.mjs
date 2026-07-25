@@ -1,9 +1,11 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import {
+  validateArtifactBody,
+} from './artifact-body.mjs';
 
 import {
-  artifactScaffoldPlaceholder,
   validateTaskId,
 } from './scaffold-artifact.mjs';
 import {
@@ -195,33 +197,49 @@ export function splitArtifactSource(source) {
   };
 }
 
-export function validateBodyText(body) {
-  if (typeof body !== 'string' || body.trim() === '') {
-    throw new Error('Artifact body must contain non-whitespace Markdown content.');
-  }
-
-  if (/^---(?:\r?\n|$)/.test(body.trimStart())) {
-    throw new Error(
-      'Body file must contain Markdown body content only, not YAML front matter.',
-    );
-  }
-
-  if (body.includes(artifactScaffoldPlaceholder)) {
-    throw new Error(
-      'Artifact body still contains the canonical scaffold placeholder.',
-    );
-  }
-
-  return body;
+export function validateBodyText(
+  body,
+  {
+    taskId,
+    artifactType,
+  } = {},
+) {
+  return validateArtifactBody({
+    body,
+    taskId,
+    artifactType,
+  });
 }
 
-export function normalizeBody(body, newline = '\n') {
-  validateBodyText(body);
+export function normalizeBody(
+  body,
+  newline = '\n',
+  validationContext = {},
+) {
+  validateBodyText(body, validationContext);
 
   const normalizedNewlines = body.replace(/\r\n?/g, '\n');
   const withoutTrailingNewlines = normalizedNewlines.replace(/\n+$/g, '');
 
   return `${withoutTrailingNewlines.replace(/\n/g, newline)}${newline}`;
+}
+
+function artifactBodyContractError({
+  artifactPath,
+  body,
+  taskId,
+  artifactType,
+}) {
+  try {
+    validateBodyText(body, {
+      taskId,
+      artifactType,
+    });
+
+    return null;
+  } catch (error) {
+    return `Contract error in ${artifactPath}: ${error.message}`;
+  }
 }
 
 function validationError(phase, validation) {
@@ -241,12 +259,29 @@ async function requireValidRepository({
   repositoryRoot,
   validateRepositoryFn,
   phase,
+  allowedErrors = [],
 }) {
   const validation = await validateRepositoryFn(repositoryRoot);
 
-  if (!validation?.ok) {
-    throw validationError(phase, validation);
+  if (validation?.ok) {
+    return;
   }
+
+  const errors = Array.isArray(validation?.errors)
+    ? validation.errors
+    : null;
+
+  const allowedErrorSet = new Set(allowedErrors);
+
+  if (
+    errors
+    && errors.length > 0
+    && errors.every((error) => allowedErrorSet.has(error))
+  ) {
+    return;
+  }
+
+  throw validationError(phase, validation);
 }
 
 async function readTargetArtifact({
@@ -322,6 +357,9 @@ export async function finalizeArtifact({
   validateFinalizeType(type);
 
   const numericAttempt = validateAttempt(attempt);
+  const artifactType =
+    resolveArtifactType(type).artifactType;
+
   const relativeArtifactPath = artifactPathFor({
     taskId,
     type,
@@ -340,7 +378,10 @@ export async function finalizeArtifact({
   const parsedArtifact = splitArtifactSource(originalSource);
 
   if (!bodyFile) {
-    validateBodyText(parsedArtifact.body);
+    validateBodyText(parsedArtifact.body, {
+      taskId,
+      artifactType,
+    });
 
     await requireValidRepository({
       repositoryRoot,
@@ -369,6 +410,10 @@ export async function finalizeArtifact({
   const normalizedBody = normalizeBody(
     body,
     parsedArtifact.newline,
+    {
+      taskId,
+      artifactType,
+    },
   );
 
   const candidateSource = [
@@ -378,10 +423,21 @@ export async function finalizeArtifact({
     normalizedBody,
   ].join('');
 
+  const allowedPreValidationError =
+    artifactBodyContractError({
+      artifactPath: relativeArtifactPath,
+      body: parsedArtifact.body,
+      taskId,
+      artifactType,
+    });
+
   await requireValidRepository({
     repositoryRoot,
     validateRepositoryFn,
     phase: 'Pre-finalization repository validation',
+    allowedErrors: allowedPreValidationError
+      ? [allowedPreValidationError]
+      : [],
   });
 
   if (candidateSource === originalSource) {

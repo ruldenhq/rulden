@@ -1924,3 +1924,157 @@ test('review reports must reference a test report', async () => {
     await assertInvalid(fixtureRoot, /review_report artifacts must reference at least one test_report artifact/);
   });
 });
+
+
+test('TASK-0079 canonical validation rejects empty artifact bodies', async () => {
+  await withFixture(async (fixtureRoot) => {
+    const taskId = 'TASK-0079';
+
+    await writeTask(
+      fixtureRoot,
+      taskId,
+      'proposed',
+    );
+
+    await writeArtifact(
+      fixtureRoot,
+      artifactPath(taskId, 'plan'),
+      planMetadata({
+        task_id: taskId,
+        attempt: 1,
+      }),
+      '   \n',
+    );
+
+    await assertInvalid(
+      fixtureRoot,
+      /non-whitespace Markdown content/,
+    );
+  });
+});
+
+test('TASK-0079 canonical validation rejects scaffold placeholder residue', async () => {
+  await withFixture(async (fixtureRoot) => {
+    const taskId = 'TASK-0079';
+
+    await writeTask(
+      fixtureRoot,
+      taskId,
+      'proposed',
+    );
+
+    await writeArtifact(
+      fixtureRoot,
+      artifactPath(taskId, 'plan'),
+      planMetadata({
+        task_id: taskId,
+        attempt: 1,
+      }),
+      [
+        '# Plan',
+        '',
+        'Replace this section with task-specific evidence before committing final work.',
+        '',
+      ].join('\n'),
+    );
+
+    await assertInvalid(
+      fixtureRoot,
+      /canonical scaffold placeholder/,
+    );
+  });
+});
+
+test('TASK-0079 canonical validation rejects scaffold summary residue', async () => {
+  await withFixture(async (fixtureRoot) => {
+    const taskId = 'TASK-0079';
+
+    await writeTask(
+      fixtureRoot,
+      taskId,
+      'proposed',
+    );
+
+    await writeArtifact(
+      fixtureRoot,
+      artifactPath(taskId, 'plan'),
+      planMetadata({
+        task_id: taskId,
+        attempt: 1,
+      }),
+      'Scaffolded plan for TASK-0079.\n',
+    );
+
+    await assertInvalid(
+      fixtureRoot,
+      /canonical scaffold summary/,
+    );
+  });
+});
+
+test('TASK-0079 canonical validation accepts finalized artifact body content', async () => {
+  await withFixture(async (fixtureRoot) => {
+    const taskId = 'TASK-0079';
+
+    await writeTask(
+      fixtureRoot,
+      taskId,
+      'proposed',
+    );
+
+    await writeArtifact(
+      fixtureRoot,
+      artifactPath(taskId, 'plan'),
+      planMetadata({
+        task_id: taskId,
+        attempt: 1,
+      }),
+      [
+        '# Plan',
+        '',
+        'Implemented and verified artifact integrity validation.',
+        '',
+      ].join('\n'),
+    );
+
+    const result = await validateRepository(
+      fixtureRoot,
+    );
+
+    assert.deepEqual(result, {
+      ok: true,
+      errors: [],
+    });
+  });
+});
+
+test('TASK-0078 canonical validation preserves historical scaffold summary compatibility', async () => {
+  await withFixture(async (fixtureRoot) => {
+    const taskId = 'TASK-0078';
+
+    await writeTask(
+      fixtureRoot,
+      taskId,
+      'proposed',
+    );
+
+    await writeArtifact(
+      fixtureRoot,
+      artifactPath(taskId, 'plan'),
+      planMetadata({
+        task_id: taskId,
+        attempt: 1,
+      }),
+      'Scaffolded plan for TASK-0078.\n',
+    );
+
+    const result = await validateRepository(
+      fixtureRoot,
+    );
+
+    assert.deepEqual(result, {
+      ok: true,
+      errors: [],
+    });
+  });
+});
