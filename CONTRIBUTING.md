@@ -1,6 +1,7 @@
 # Contributing to Rulden
 
 Rulden is currently preparing its first public beta.
+The project is transitioning toward an open contribution model. Until that process is formally enabled, maintainers may limit implementation pull requests to invited contributors.
 
 ## Current policy
 

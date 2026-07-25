@@ -14,7 +14,9 @@ The repository currently contains the local beta candidate:
 - Node.js: `>=24 <25`
 - license: Apache-2.0
 
-TASK-0070 prepares the local candidate for public exposure. It does not publish the package, transfer the repository, configure trusted publishing, or claim that those external steps are complete.
+The repository has completed the preparation stages for public release.
+
+Remaining release actions such as npm publication and trusted publishing activation are controlled external release operations and are intentionally separate from repository implementation changes.
 
 ## Install
 
@@ -164,6 +166,9 @@ The beta candidate:
 - [Distribution contract](docs/DISTRIBUTION.md)
 - [Public identity and package contract](docs/PUBLIC_IDENTITY_AND_PACKAGE_CONTRACT.md)
 - [Visual walkthrough](docs/pages-demo/index.html)
+- [Support](SUPPORT.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Public release checklist](docs/PUBLIC_RELEASE_CHECKLIST.md)
 
 Historical v0.6.0 and v0.6.1 release evidence remains unchanged under the former Forge identity. Historical names describe past releases and do not define the current Rulden package contract.
 

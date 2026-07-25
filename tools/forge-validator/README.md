@@ -167,3 +167,9 @@ Run the source entry point directly:
 ## License
 
 Apache-2.0. The package tarball includes `LICENSE`.
+
+## Additional documentation
+
+- Repository contribution guide: `../../CONTRIBUTING.md`
+- Security policy: `../../SECURITY.md`
+- Support: `../../SUPPORT.md`
