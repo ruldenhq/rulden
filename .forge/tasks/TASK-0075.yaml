@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0075
 title: "Finalize Rulden public launch surface and privacy sign-off"
-status: ready_for_pr
+status: completed
 workflow: .forge/workflows/feature.yaml
 
 goal: "Define and deliver Finalize Rulden public launch surface and privacy sign-off."
