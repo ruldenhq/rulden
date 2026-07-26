@@ -5,6 +5,12 @@ import { fileURLToPath } from "node:url";
 
 import { completeTask } from "./complete-task.mjs";
 import { validateRepository } from "./validate.mjs";
+import {
+  isTransientGithubFailure,
+  retryOperatorOperation,
+  retryOperatorOperationSync,
+  renderOperatorRetryError,
+} from "./operator-retry.mjs";
 
 const SHA_PATTERN = /^[0-9a-f]{40}$/;
 
@@ -553,6 +559,9 @@ function runCheckedCommand({
         command,
         args,
         status: result.status,
+        stdout: result.stdout ?? "",
+        stderr: result.stderr ?? "",
+        error: result.error,
       },
     );
   }
@@ -823,31 +832,45 @@ function discoverPullRequests({
   commandRunner,
   repositoryRoot,
   branchName,
+  retryOptions = {},
 }) {
-  const source = runCheckedCommand({
-    commandRunner,
-    repositoryRoot,
-    command: "gh",
-    args: [
-      "pr",
-      "list",
-      "--state",
-      "all",
-      "--head",
-      branchName,
-      "--json",
-      [
-        "number",
-        "state",
-        "isDraft",
-        "headRefName",
-        "headRefOid",
-        "baseRefName",
-        "url",
-        "mergedAt",
-      ].join(","),
-    ],
-  });
+  const source =
+    retryOperatorOperationSync({
+      ...retryOptions,
+      operationName:
+        "Completion pull-request discovery",
+      shouldRetry:
+        isTransientGithubFailure,
+      mutationState:
+        "none",
+      recoveryRecommendation:
+        "Confirm GitHub availability and rerun completion PR discovery.",
+      operation: () =>
+        runCheckedCommand({
+          commandRunner,
+          repositoryRoot,
+          command: "gh",
+          args: [
+            "pr",
+            "list",
+            "--state",
+            "all",
+            "--head",
+            branchName,
+            "--json",
+            [
+              "number",
+              "state",
+              "isDraft",
+              "headRefName",
+              "headRefOid",
+              "baseRefName",
+              "url",
+              "mergedAt",
+            ].join(","),
+          ],
+        }),
+    });
 
   let pullRequests;
 
@@ -882,6 +905,7 @@ export function discoverCompletionPrState({
   taskId,
   branchName = completionBranchForTask(taskId),
   commandRunner = defaultCommandRunner,
+  retryOptions = {},
 }) {
   validateTaskId(taskId);
   validateCompletionBranchName(
@@ -1037,7 +1061,8 @@ export function discoverCompletionPrState({
     commandRunner,
     repositoryRoot,
     branchName,
-  });
+    retryOptions,
+});
 
   const classification = classifyCompletionPrState({
     taskId,
@@ -1414,6 +1439,113 @@ function renderCompletionPrBody({
   ].join("\n");
 }
 
+function normalizeCompletionCommandResult(
+  result,
+) {
+  if (
+    !result
+    || typeof result !== "object"
+  ) {
+    return {
+      status: 1,
+      stdout: "",
+      stderr: "",
+      error: new Error(
+        "Command runner returned an invalid result.",
+      ),
+    };
+  }
+
+  return {
+    status: Number.isInteger(
+      result.status,
+    )
+      ? result.status
+      : 1,
+    stdout: result.stdout ?? "",
+    stderr: result.stderr ?? "",
+    error: result.error,
+  };
+}
+
+function runRawCompletionCommand({
+  commandRunner,
+  repositoryRoot,
+  command,
+  args,
+}) {
+  try {
+    return normalizeCompletionCommandResult(
+      commandRunner(
+        command,
+        args,
+        {
+          cwd: repositoryRoot,
+        },
+      ),
+    );
+  } catch (error) {
+    return {
+      status: 1,
+      stdout: "",
+      stderr: "",
+      error,
+    };
+  }
+}
+
+function completionCreateFailure({
+  createArgs,
+  createResult,
+}) {
+  return new CompletionPrStateError(
+    "PULL_REQUEST_CREATE_FAILED",
+    commandFailureMessage(
+      "gh",
+      createArgs,
+      createResult,
+    ),
+    {
+      operation:
+        "Completion pull-request creation",
+      command: "gh",
+      args: createArgs,
+      status: createResult.status,
+      stdout: createResult.stdout,
+      stderr: createResult.stderr,
+      error: createResult.error,
+      result: createResult,
+    },
+  );
+}
+
+function completionVisibilityFailure({
+  branchName,
+}) {
+  return new CompletionPrStateError(
+    "PULL_REQUEST_NOT_DISCOVERABLE_YET",
+    "The completion pull request is not visible yet.",
+    {
+      operation:
+        "Completion PR rediscovery",
+      command: "gh",
+      args: [
+        "pr",
+        "list",
+        "--state",
+        "all",
+        "--head",
+        branchName,
+      ],
+      status: null,
+      stdout: "",
+      stderr:
+        "GitHub has not exposed the pull request yet.",
+    },
+  );
+}
+
+
 export async function executeCompletionPr({
   repositoryRoot,
   taskId,
@@ -1422,6 +1554,7 @@ export async function executeCompletionPr({
   discoverStateFn = discoverCompletionPrState,
   completeTaskFn = completeTask,
   verifyRepositoryFn = verifyCompletionRepository,
+  retryOptions = {},
 } = {}) {
   validateTaskId(taskId);
   validateCompletionBranchName(
@@ -1429,11 +1562,12 @@ export async function executeCompletionPr({
     branchName,
   );
 
-  let state = discoverStateFn({
+  let state = await discoverStateFn({
     repositoryRoot,
     taskId,
     branchName,
     commandRunner,
+    retryOptions,
   });
 
   if (isTerminalCompletionState(state)) {
@@ -1533,11 +1667,12 @@ export async function executeCompletionPr({
 
     localVerificationPassed = true;
 
-    state = discoverStateFn({
+    state = await discoverStateFn({
       repositoryRoot,
       taskId,
       branchName,
       commandRunner,
+      retryOptions,
     });
   }
 
@@ -1586,11 +1721,12 @@ export async function executeCompletionPr({
       ],
     });
 
-    state = discoverStateFn({
+    state = await discoverStateFn({
       repositoryRoot,
       taskId,
       branchName,
       commandRunner,
+      retryOptions,
     });
   }
 
@@ -1621,41 +1757,111 @@ export async function executeCompletionPr({
     }),
   ];
 
-  const createResult = commandRunner(
-    "gh",
-    createArgs,
-    {
-      cwd: repositoryRoot,
-    },
-  );
+  const createResult =
+    runRawCompletionCommand({
+      commandRunner,
+      repositoryRoot,
+      command: "gh",
+      args: createArgs,
+    });
 
-  const recoveredState = discoverStateFn({
-    repositoryRoot,
-    taskId,
-    branchName,
-    commandRunner,
-  });
+  const createError = (
+    createResult.error
+    || createResult.status !== 0
+  )
+    ? completionCreateFailure({
+      createArgs,
+      createResult,
+    })
+    : null;
 
-  if (isTerminalCompletionState(recoveredState)) {
+  const rediscover = async () =>
+    discoverStateFn({
+      repositoryRoot,
+      taskId,
+      branchName,
+      commandRunner,
+      retryOptions,
+    });
+
+  let recoveredState;
+
+  if (
+    createError
+    && !isTransientGithubFailure(
+      createError,
+    )
+  ) {
+    recoveredState =
+      await rediscover();
+  } else {
+    recoveredState =
+      await retryOperatorOperation({
+        ...retryOptions,
+        operationName:
+          "Completion PR rediscovery",
+
+        shouldRetry(error) {
+          return (
+            error?.code
+              === "PULL_REQUEST_NOT_DISCOVERABLE_YET"
+            || isTransientGithubFailure(
+              error,
+            )
+          );
+        },
+
+        mutationState:
+          "pull-request creation may have occurred",
+
+        recoveryRecommendation:
+          "Inspect GitHub for an existing pull request from the exact completion branch before rerunning creation.",
+
+        async operation() {
+          const candidate =
+            await rediscover();
+
+          if (
+            isTerminalCompletionState(
+              candidate,
+            )
+          ) {
+            return candidate;
+          }
+
+          throw completionVisibilityFailure({
+            branchName,
+          });
+        },
+      });
+  }
+
+  if (
+    isTerminalCompletionState(
+      recoveredState,
+    )
+  ) {
     return completionExecutionResult(
       recoveredState,
     );
   }
 
-  if (createResult.status !== 0) {
-    fail(
-      "PULL_REQUEST_CREATE_FAILED",
-      commandFailureMessage(
-        "gh",
-        createArgs,
-        createResult,
-      ),
-    );
+  if (createError) {
+    throw createError;
   }
 
   fail(
     "PULL_REQUEST_NOT_DISCOVERABLE",
     "GitHub reported PR creation success, but the completion PR could not be rediscovered.",
+  );
+}
+
+
+export function renderCompletionPrError(
+  error,
+) {
+  return renderOperatorRetryError(
+    error,
   );
 }
 
@@ -1746,7 +1952,12 @@ if (isCompletionPrDirectExecution()) {
       process.exitCode = exitCode;
     },
     (error) => {
-      console.error(error.message);
+      console.error(
+        renderCompletionPrError(
+          error,
+        ),
+      );
+
       process.exitCode = 1;
     },
   );

@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import {
+  OperatorRetryError,
+} from "../src/operator-retry.mjs";
 
 import {
   CompletionPrStateError,
@@ -12,6 +15,7 @@ import {
   resolveCompletionRepositoryRoot,
   validateCompletionInventory,
   verifyCompletionRepository,
+  renderCompletionPrError,
 } from "../src/completion-pr.mjs";
 
 const TASK_ID = "TASK-0061";
@@ -1136,3 +1140,528 @@ test("fresh executor does not mutate when verification fails", async () => {
 
   assert.deepEqual(commands, []);
 });
+
+test(
+  "completion discovery retries a transient GitHub CLI failure",
+  () => {
+    const fixture =
+      createDiscoveryRunner();
+
+    let githubCalls = 0;
+    const delays = [];
+
+    function runner(
+      command,
+      args,
+      options,
+    ) {
+      if (
+        command === "gh"
+        && args[0] === "pr"
+        && args[1] === "list"
+      ) {
+        githubCalls += 1;
+
+        if (githubCalls === 1) {
+          return {
+            status: 1,
+            stdout: "",
+            stderr:
+              "HTTP 503 Service Unavailable",
+          };
+        }
+      }
+
+      return fixture.runner(
+        command,
+        args,
+        options,
+      );
+    }
+
+    const result =
+      discoverCompletionPrState({
+        repositoryRoot: "/repo",
+        taskId: TASK_ID,
+        branchName: BRANCH,
+        commandRunner: runner,
+        retryOptions: {
+          maxAttempts: 3,
+          delayMs: 10,
+
+          sleep(milliseconds) {
+            delays.push(
+              milliseconds,
+            );
+          },
+        },
+      });
+
+    assert.equal(
+      result.classification.kind,
+      "PREPARED_LOCAL",
+    );
+
+    assert.equal(githubCalls, 2);
+    assert.deepEqual(delays, [10]);
+  },
+);
+
+test(
+  "completion discovery does not retry authentication failure",
+  () => {
+    const fixture =
+      createDiscoveryRunner();
+
+    let githubCalls = 0;
+
+    assert.throws(
+      () =>
+        discoverCompletionPrState({
+          repositoryRoot: "/repo",
+          taskId: TASK_ID,
+          branchName: BRANCH,
+
+          retryOptions: {
+            maxAttempts: 3,
+            delayMs: 0,
+
+            sleep() {
+              throw new Error(
+                "Authentication failure must not retry.",
+              );
+            },
+          },
+
+          commandRunner(
+            command,
+            args,
+            options,
+          ) {
+            if (
+              command === "gh"
+              && args[0] === "pr"
+              && args[1] === "list"
+            ) {
+              githubCalls += 1;
+
+              return {
+                status: 1,
+                stdout: "",
+                stderr:
+                  "HTTP 401: authentication required; run gh auth login",
+              };
+            }
+
+            return fixture.runner(
+              command,
+              args,
+              options,
+            );
+          },
+        }),
+      (error) => (
+        error instanceof
+          CompletionPrStateError
+        && error.code
+          === "DISCOVERY_COMMAND_FAILED"
+      ),
+    );
+
+    assert.equal(githubCalls, 1);
+  },
+);
+
+test(
+  "completion creation waits for delayed pull-request visibility without duplicating mutation",
+  async () => {
+    const states = [
+      {
+        repositoryRoot: "/repo",
+        taskId: TASK_ID,
+        branchName: BRANCH,
+        currentBranch: BRANCH,
+        verifyCommand: "pnpm test",
+        allowedAdditionalFiles: [],
+        classification: {
+          kind: "REMOTE_MATCH",
+        },
+      },
+      {
+        repositoryRoot: "/repo",
+        taskId: TASK_ID,
+        branchName: BRANCH,
+        currentBranch: BRANCH,
+        verifyCommand: "pnpm test",
+        allowedAdditionalFiles: [],
+        classification: {
+          kind: "REMOTE_MATCH",
+        },
+      },
+      {
+        repositoryRoot: "/repo",
+        taskId: TASK_ID,
+        branchName: BRANCH,
+        currentBranch: BRANCH,
+        verifyCommand: "pnpm test",
+        allowedAdditionalFiles: [],
+        classification: {
+          kind: "OPEN_PR",
+          pullRequest: {
+            number: 180,
+            url:
+              "https://example.test/pr/180",
+          },
+        },
+      },
+    ];
+
+    let createCalls = 0;
+    let discoveryCalls = 0;
+    let sleepCalls = 0;
+
+    const result =
+      await executeCompletionPr({
+        repositoryRoot: "/repo",
+        taskId: TASK_ID,
+        branchName: BRANCH,
+
+        discoverStateFn() {
+          discoveryCalls += 1;
+
+          const state =
+            states.shift();
+
+          assert.ok(
+            state,
+            "Unexpected discovery call",
+          );
+
+          return state;
+        },
+
+        async verifyRepositoryFn() {},
+
+        retryOptions: {
+          maxAttempts: 3,
+          delayMs: 0,
+
+          sleep() {
+            sleepCalls += 1;
+          },
+        },
+
+        commandRunner(
+          command,
+          args,
+        ) {
+          if (
+            command === "git"
+            && args.join(" ")
+              === "status --porcelain=v1 --untracked-files=all"
+          ) {
+            return {
+              status: 0,
+              stdout: "",
+              stderr: "",
+            };
+          }
+
+          if (
+            command === "gh"
+            && args[0] === "pr"
+            && args[1] === "create"
+          ) {
+            createCalls += 1;
+
+            return {
+              status: 0,
+              stdout:
+                "https://example.test/pr/180\n",
+              stderr: "",
+            };
+          }
+
+          throw new Error(
+            `Unexpected command: ${command} ${args.join(" ")}`,
+          );
+        },
+      });
+
+    assert.equal(result.prNumber, 180);
+    assert.equal(createCalls, 1);
+    assert.equal(discoveryCalls, 3);
+    assert.equal(sleepCalls, 1);
+    assert.deepEqual(states, []);
+  },
+);
+
+test(
+  "ambiguous transient creation failure recovers an existing pull request",
+  async () => {
+    const states = [
+      {
+        repositoryRoot: "/repo",
+        taskId: TASK_ID,
+        branchName: BRANCH,
+        currentBranch: BRANCH,
+        verifyCommand: "pnpm test",
+        allowedAdditionalFiles: [],
+        classification: {
+          kind: "REMOTE_MATCH",
+        },
+      },
+      {
+        repositoryRoot: "/repo",
+        taskId: TASK_ID,
+        branchName: BRANCH,
+        currentBranch: BRANCH,
+        verifyCommand: "pnpm test",
+        allowedAdditionalFiles: [],
+        classification: {
+          kind: "OPEN_PR",
+          pullRequest: {
+            number: 181,
+            url:
+              "https://example.test/pr/181",
+          },
+        },
+      },
+    ];
+
+    let createCalls = 0;
+
+    const result =
+      await executeCompletionPr({
+        repositoryRoot: "/repo",
+        taskId: TASK_ID,
+        branchName: BRANCH,
+
+        discoverStateFn() {
+          const state =
+            states.shift();
+
+          assert.ok(
+            state,
+            "Unexpected discovery call",
+          );
+
+          return state;
+        },
+
+        async verifyRepositoryFn() {},
+
+        retryOptions: {
+          maxAttempts: 3,
+          delayMs: 0,
+          sleep() {},
+        },
+
+        commandRunner(
+          command,
+          args,
+        ) {
+          if (
+            command === "git"
+            && args.join(" ")
+              === "status --porcelain=v1 --untracked-files=all"
+          ) {
+            return {
+              status: 0,
+              stdout: "",
+              stderr: "",
+            };
+          }
+
+          if (
+            command === "gh"
+            && args[0] === "pr"
+            && args[1] === "create"
+          ) {
+            createCalls += 1;
+
+            return {
+              status: 1,
+              stdout: "",
+              stderr:
+                "HTTP 503 Service Unavailable",
+            };
+          }
+
+          throw new Error(
+            `Unexpected command: ${command} ${args.join(" ")}`,
+          );
+        },
+      });
+
+    assert.equal(result.prNumber, 181);
+    assert.equal(createCalls, 1);
+    assert.deepEqual(states, []);
+  },
+);
+
+test(
+  "deterministic creation failure is not retried",
+  async () => {
+    const states = [
+      {
+        repositoryRoot: "/repo",
+        taskId: TASK_ID,
+        branchName: BRANCH,
+        currentBranch: BRANCH,
+        verifyCommand: "pnpm test",
+        allowedAdditionalFiles: [],
+        classification: {
+          kind: "REMOTE_MATCH",
+        },
+      },
+      {
+        repositoryRoot: "/repo",
+        taskId: TASK_ID,
+        branchName: BRANCH,
+        currentBranch: BRANCH,
+        verifyCommand: "pnpm test",
+        allowedAdditionalFiles: [],
+        classification: {
+          kind: "REMOTE_MATCH",
+        },
+      },
+    ];
+
+    let createCalls = 0;
+    let discoveryCalls = 0;
+    let sleepCalls = 0;
+
+    await assert.rejects(
+      () =>
+        executeCompletionPr({
+          repositoryRoot: "/repo",
+          taskId: TASK_ID,
+          branchName: BRANCH,
+
+          discoverStateFn() {
+            discoveryCalls += 1;
+
+            const state =
+              states.shift();
+
+            assert.ok(
+              state,
+              "Unexpected discovery call",
+            );
+
+            return state;
+          },
+
+          async verifyRepositoryFn() {},
+
+          retryOptions: {
+            maxAttempts: 3,
+            delayMs: 0,
+
+            sleep() {
+              sleepCalls += 1;
+            },
+          },
+
+          commandRunner(
+            command,
+            args,
+          ) {
+            if (
+              command === "git"
+              && args.join(" ")
+                === "status --porcelain=v1 --untracked-files=all"
+            ) {
+              return {
+                status: 0,
+                stdout: "",
+                stderr: "",
+              };
+            }
+
+            if (
+              command === "gh"
+              && args[0] === "pr"
+              && args[1] === "create"
+            ) {
+              createCalls += 1;
+
+              return {
+                status: 1,
+                stdout: "",
+                stderr:
+                  "HTTP 401: authentication required; run gh auth login",
+              };
+            }
+
+            throw new Error(
+              `Unexpected command: ${command} ${args.join(" ")}`,
+            );
+          },
+        }),
+      (error) => (
+        error instanceof
+          CompletionPrStateError
+        && error.code
+          === "PULL_REQUEST_CREATE_FAILED"
+      ),
+    );
+
+    assert.equal(createCalls, 1);
+    assert.equal(discoveryCalls, 2);
+    assert.equal(sleepCalls, 0);
+    assert.deepEqual(states, []);
+  },
+);
+
+test(
+  "completion CLI renderer exposes exhausted retry diagnostics",
+  () => {
+    const rendered =
+      renderCompletionPrError(
+        new OperatorRetryError(
+          "OPERATOR_RETRY_EXHAUSTED",
+          "Completion PR rediscovery failed after 2/2 attempts.",
+          {
+            operation:
+              "Completion PR rediscovery",
+            attempts: 2,
+            maxAttempts: 2,
+            command: "gh",
+            args: [
+              "pr",
+              "list",
+            ],
+            status: 1,
+            stderr:
+              "HTTP 503 Service Unavailable",
+            mutationState:
+              "pull-request creation may have occurred",
+            recoveryRecommendation:
+              "Inspect the exact completion branch PR.",
+          },
+        ),
+      );
+
+    assert.match(
+      rendered,
+      /OPERATOR_RETRY_EXHAUSTED/,
+    );
+
+    assert.match(
+      rendered,
+      /Attempts: 2\/2/,
+    );
+
+    assert.match(
+      rendered,
+      /pull-request creation may have occurred/,
+    );
+
+    assert.match(
+      rendered,
+      /Inspect the exact completion branch PR/,
+    );
+  },
+);

@@ -24,6 +24,13 @@ import {
   verifyOperatorRepository,
 } from "./operator-command.mjs";
 
+import {
+  isTransientGithubFailure,
+  retryOperatorOperation,
+  retryOperatorOperationSync,
+  renderOperatorRetryError,
+} from "./operator-retry.mjs";
+
 const MERGE_KINDS = Object.freeze([
   "implementation",
   "completion",
@@ -559,6 +566,7 @@ export function readMergePullRequest({
   repositoryRoot,
   pullRequestNumber,
   commandRunner = defaultCommandRunner,
+  retryOptions = {},
 }) {
   const normalizedNumber =
     validatePositiveInteger(
@@ -566,24 +574,37 @@ export function readMergePullRequest({
       "Pull request number",
     );
 
-  const result = runCheckedCommand(
-    "gh",
-    [
-      "pr",
-      "view",
-      String(normalizedNumber),
-      "--json",
-      MERGE_PR_FIELDS,
-    ],
-    {
-      cwd: repositoryRoot,
-      commandRunner,
-      errorCode:
-        "PULL_REQUEST_DISCOVERY_FAILED",
-      errorLabel:
-        "Pull-request discovery",
-    },
-  );
+  const result =
+    retryOperatorOperationSync({
+      ...retryOptions,
+      operationName:
+        "Merge pull-request discovery",
+      shouldRetry:
+        isTransientGithubFailure,
+      mutationState:
+        "none",
+      recoveryRecommendation:
+        "Confirm GitHub availability and rerun pull-request discovery.",
+      operation: () =>
+        runCheckedCommand(
+          "gh",
+          [
+            "pr",
+            "view",
+            String(normalizedNumber),
+            "--json",
+            MERGE_PR_FIELDS,
+          ],
+          {
+            cwd: repositoryRoot,
+            commandRunner,
+            errorCode:
+              "PULL_REQUEST_DISCOVERY_FAILED",
+            errorLabel:
+              "Pull-request discovery",
+          },
+        ),
+    });
 
   return normalizeMergePullRequest(
     parsePullRequestJson(
@@ -903,6 +924,7 @@ export function discoverMergePrState({
   taskId,
   branchName,
   commandRunner = defaultCommandRunner,
+  retryOptions = {},
 }) {
   const normalizedKind =
     validateMergeKind(mergeKind);
@@ -961,6 +983,7 @@ export function discoverMergePrState({
       repositoryRoot,
       pullRequestNumber,
       commandRunner,
+      retryOptions,
     });
 
   const boardState =
@@ -1276,6 +1299,64 @@ function validateMergedPullRequest({
   };
 }
 
+function createMergeCommandFailure({
+  pullRequestNumber,
+  mergeResult,
+}) {
+  const args = [
+    "pr",
+    "merge",
+    String(pullRequestNumber),
+    "--merge",
+  ];
+
+  return new MergePrError(
+    "PULL_REQUEST_MERGE_FAILED",
+    `Pull-request merge failed with exit code ${mergeResult.status}.`,
+    {
+      operation:
+        "Pull-request merge",
+      command: "gh",
+      args,
+      status:
+        mergeResult.status,
+      stdout:
+        mergeResult.stdout,
+      stderr:
+        mergeResult.stderr,
+      error:
+        mergeResult.error,
+      mergeResult,
+    },
+  );
+}
+
+function createMergeVisibilityFailure({
+  pullRequestNumber,
+}) {
+  return new MergePrError(
+    "PULL_REQUEST_MERGE_NOT_VISIBLE_YET",
+    "The merged pull-request state is not visible yet.",
+    {
+      operation:
+        "Post-merge pull-request rediscovery",
+      command: "gh",
+      args: [
+        "pr",
+        "view",
+        String(pullRequestNumber),
+        "--json",
+        MERGE_PR_FIELDS,
+      ],
+      status: null,
+      stdout: "",
+      stderr:
+        "GitHub still reports a non-merged pull-request state.",
+    },
+  );
+}
+
+
 export async function executeMergePr({
   repositoryRoot,
   mergeKind,
@@ -1291,6 +1372,7 @@ export async function executeMergePr({
     verifyOperatorRepository,
   synchronizeMain =
     synchronizeMergedMain,
+  retryOptions = {},
 }) {
   const state = await discoverState({
     repositoryRoot,
@@ -1299,6 +1381,7 @@ export async function executeMergePr({
     taskId,
     branchName,
     commandRunner,
+    retryOptions,
   });
 
   runCheckedCommand(
@@ -1331,6 +1414,7 @@ export async function executeMergePr({
       pullRequestNumber:
         state.pullRequestNumber,
       commandRunner,
+      retryOptions,
     });
 
   validateRefreshedOpenPullRequest({
@@ -1353,29 +1437,98 @@ export async function executeMergePr({
     repositoryRoot,
   });
 
-  const refreshedAfterMerge =
-    await readPullRequest({
-      repositoryRoot,
+  const mergeError = (
+    mergeResult.error
+    || mergeResult.status !== 0
+  )
+    ? createMergeCommandFailure({
       pullRequestNumber:
         state.pullRequestNumber,
-      commandRunner,
-    });
+      mergeResult,
+    })
+    : null;
+
+  let refreshedAfterMerge;
+
+  if (
+    mergeError === null
+    || isTransientGithubFailure(
+      mergeError,
+    )
+  ) {
+    refreshedAfterMerge =
+      await retryOperatorOperation({
+        ...retryOptions,
+        operationName:
+          "Post-merge pull-request rediscovery",
+
+        shouldRetry(error) {
+          return (
+            error?.code
+              === "PULL_REQUEST_MERGE_NOT_VISIBLE_YET"
+            || isTransientGithubFailure(
+              error,
+            )
+          );
+        },
+
+        mutationState:
+          "pull-request merge may have occurred",
+
+        recoveryRecommendation:
+          "Inspect the exact pull request in GitHub before rerunning the merge operator.",
+
+        async operation() {
+          const candidate =
+            await readPullRequest({
+              repositoryRoot,
+              pullRequestNumber:
+                state.pullRequestNumber,
+              commandRunner,
+
+              retryOptions: {
+                ...retryOptions,
+                maxAttempts: 1,
+                delayMs: 0,
+                sleep() {},
+              },
+            });
+
+          if (
+            candidate.state === "MERGED"
+          ) {
+            return candidate;
+          }
+
+          throw createMergeVisibilityFailure({
+            pullRequestNumber:
+              state.pullRequestNumber,
+          });
+        },
+      });
+  } else {
+    refreshedAfterMerge =
+      await readPullRequest({
+        repositoryRoot,
+        pullRequestNumber:
+          state.pullRequestNumber,
+        commandRunner,
+        retryOptions,
+      });
+  }
 
   let raceRecovered = false;
 
-  if (
-    mergeResult.error
-    || mergeResult.status !== 0
-  ) {
+  if (mergeError !== null) {
     if (
       refreshedAfterMerge.state
       !== "MERGED"
     ) {
       fail(
         "PULL_REQUEST_MERGE_FAILED",
-        `Pull-request merge failed with exit code ${mergeResult.status}.`,
+        mergeError.message,
         {
-          mergeResult,
+          ...mergeError.details,
           pullRequest:
             refreshedAfterMerge,
         },
@@ -1458,15 +1611,12 @@ export function renderMergePrResult(
   ].join("\n");
 }
 
-function renderMergePrError(error) {
-  if (
-    error instanceof MergePrError
-    || error instanceof OperatorCommandError
-  ) {
-    return `ERROR: ${error.message}`;
-  }
-
-  return `ERROR: ${error?.message ?? String(error)}`;
+export function renderMergePrError(
+  error,
+) {
+  return renderOperatorRetryError(
+    error,
+  );
 }
 
 export async function runMergePrCli(
