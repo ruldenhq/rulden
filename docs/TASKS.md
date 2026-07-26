@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] No active task.
+- [ ] `TASK-0081` — Reconcile public beta state and establish the Rulden 1.0 readiness baseline (`ready_for_pr`).
 
 ## Next
 
-- [ ] Define the next task.
+- [ ] Prepare PR for `TASK-0081`.
 
 ## Later
 

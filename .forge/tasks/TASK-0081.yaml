@@ -1,0 +1,106 @@
+schema_version: 1
+
+id: TASK-0081
+title: "Reconcile public beta state and establish the Rulden 1.0 readiness baseline"
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+
+goal: "Create one authoritative, evidence-backed baseline of Rulden public-beta and 1.0 readiness by reconciling local repository state, GitHub state, npm registry state, release evidence, CLI contract gaps, security gates, platform support, and external-consumer validation without changing runtime behavior or performing a release."
+
+in_scope:
+  - Record the exact live Git repository baseline, including branch, HEAD, remotes, working-tree state, local and remote main identity, relevant TASK-0080 commits, tags, and recent release history.
+  - Record the exact GitHub repository state, including canonical owner and name, visibility, default branch, repository description, homepage, TASK-0080 pull requests, checks, tags, and GitHub Releases.
+  - Record the exact npm registry state for @ruldenhq/cli, clearly separating confirmed publication, missing publication, ownership, scope configuration, trusted-publishing prerequisites, and evidence that still requires authorized remote verification.
+  - Reconcile the difference between the existing v0.7.0-beta.1 Git tag and GitHub Release, the private repository visibility, and the absence of @ruldenhq/cli from the public npm registry.
+  - Re-run and record the canonical Node 24 verification result, actual test count, contract validation result, post-task check result, and npm tarball inventory.
+  - Audit package metadata, bin mapping, files inventory, Node engines, repository metadata, publishConfig, release workflows, OIDC permissions, provenance configuration, dist-tag behavior, and post-publish verification gaps.
+  - Build a public CLI contract matrix covering parser behavior, help behavior, documentation, exit codes, stdout, stderr, machine-readable markers, aliases, and examples.
+  - Document the confirmed decision-logic divergence between local-only rulden next and GitHub-aware rulden pr status, including offline behavior, optional remote enrichment, shared state collection, failure semantics, and regression risks.
+  - Document TASK-0080 follow-up risks, including nested retry amplification, retry ownership boundaries, diagnostic redaction, output truncation, control-character handling, and exact mutation-at-most-once guarantees.
+  - Confirm the current .forge compatibility policy and document whether any .rulden migration is required before 1.0 without implementing a namespace rename.
+  - Build an evidence-based clean-room installation and platform-support matrix for Linux, macOS, Windows native, WSL, Node versions, global installation, npx, local tarball installation, and published-registry installation.
+  - Build an evidence-based external-consumer matrix that distinguishes self-dogfooding, historical consumer evidence, current independent consumer workflows, and unsupported claims.
+  - Audit the public onboarding, recovery documentation, security-reporting channel, open-source files, GitHub Actions permissions, history scanning, dependency policy, repository metadata, and public support claims.
+  - Classify every material finding as confirmed, partially confirmed, unconfirmed, blocked, P0, P1, or P2.
+  - Produce a dependency-ordered roadmap of bounded follow-up tasks required before a public beta, 1.0 release rehearsal, and stable 1.0.0 release.
+  - Establish docs/RELEASE_READINESS_1_0.md as the authoritative current readiness record and reconcile or supersede conflicting readiness language in docs/PUBLIC_LAUNCH_READINESS.md.
+  - Run canonical verification and validate all TASK-0081 lifecycle artifacts.
+
+out_of_scope:
+  - Changing runtime source code, CLI behavior, retry behavior, parser behavior, tests, package metadata, or GitHub Actions workflows.
+  - Making the GitHub repository public.
+  - Changing repository settings, branch protection, required checks, secrets, environments, organization settings, or trusted-publisher configuration.
+  - Publishing @ruldenhq/cli, changing npm ownership, changing npm dist-tags, or creating an npm release.
+  - Creating or changing Git tags, GitHub Releases, pull requests, merges, or remote branches as part of the audit implementation.
+  - Claiming that v0.7.0-beta.1 is publicly available when the public npm package and public repository are not both independently verified.
+  - Implementing a .rulden namespace, renaming .forge, renaming tools/forge-validator, or performing a broad legacy Forge rename.
+  - Refactoring files solely because of file size or stylistic preference.
+  - Editing or deleting completed TASK-0001 through TASK-0080 contracts or lifecycle artifacts.
+  - Rewriting historical evidence to make prior release tasks appear stronger than their recorded artifacts.
+  - Declaring platform support, consumer readiness, npm ownership, provenance, or security readiness without reproducible evidence.
+  - Releasing Rulden 1.0.0.
+
+allowed_files:
+  - .forge/tasks/TASK-0081.yaml
+  - docs/TASKS.md
+  - docs/RELEASE_READINESS_1_0.md
+  - docs/PUBLIC_LAUNCH_READINESS.md
+  - .forge/artifacts/TASK-0081/plan-001.md
+  - .forge/artifacts/TASK-0081/build-report-001.md
+  - .forge/artifacts/TASK-0081/test-report-001.md
+  - .forge/artifacts/TASK-0081/review-report-001.md
+
+protected_files:
+  - .github/workflows/forge-contracts.yml
+  - .github/workflows/npm-publish.yml
+  - .github/workflows/pages.yml
+  - .github/workflows/security-history-scan.yml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - tools/forge-validator/package.json
+  - tools/forge-validator/pnpm-lock.yaml
+  - tools/forge-validator/src
+  - tools/forge-validator/test
+  - completed TASK-0001..TASK-0080 contracts and artifacts
+
+acceptance_criteria:
+  - id: AC-01
+    description: The readiness record identifies the exact live branch, HEAD, remotes, local and remote main identity, working-tree state, TASK-0080 implementation and completion commits, and relevant tags using reproducible command evidence.
+  - id: AC-02
+    description: The readiness record identifies the exact GitHub repository visibility, default branch, repository metadata, TASK-0080 pull-request state, required checks, tags, and GitHub Releases using read-only remote evidence.
+  - id: AC-03
+    description: The readiness record identifies whether @ruldenhq/cli exists in the public npm registry and separately classifies package publication, scope ownership, package ownership, trusted-publishing configuration, and any evidence unavailable to the current operator.
+  - id: AC-04
+    description: The v0.7.0-beta.1 state is described truthfully as separate Git tag, GitHub Release, repository-visibility, and npm-publication facts without calling the product publicly installable unless registry installation is verified.
+  - id: AC-05
+    description: Node 24 canonical verification, the actual test count, contract validation, TASK-0080 post-task validation, git diff checking, and npm tarball inventory are recorded with exact exit results.
+  - id: AC-06
+    description: Package identity, binary mapping, files inventory, Node engines, canonical URLs, author metadata, publishConfig, OIDC permissions, provenance configuration, beta dist-tag behavior, and stable-release pipeline gaps are classified.
+  - id: AC-07
+    description: A complete public-command matrix records parser, help, documentation, examples, exit codes, stdout, stderr, aliases, and machine-readable output expectations, including the confirmed status, next, and pr status --help failures.
+  - id: AC-08
+    description: The confirmed next and pr status decision divergence is documented with bounded alternatives for local-only operation, optional remote enrichment, shared decision logic, GitHub failure behavior, and regression coverage.
+  - id: AC-09
+    description: TASK-0080 follow-up analysis records retry ownership, the confirmed nested retry amplification risk, mutation-at-most-once boundaries, diagnostic redaction and truncation requirements, and the minimum regression surface.
+  - id: AC-10
+    description: The readiness record states the current .forge compatibility policy, legacy Forge naming policy, migration status, and whether any namespace work is a 1.0 blocker without implementing a rename.
+  - id: AC-11
+    description: Installation, platform, Node-version, and external-consumer matrices distinguish confirmed, partially confirmed, unconfirmed, and blocked evidence without unsupported compatibility claims.
+  - id: AC-12
+    description: Security and open-source readiness covers LICENSE, SECURITY.md, private vulnerability reporting, support channels, history scanning, workflow permissions, dependency policy, repository metadata, author history, private URLs, binary files, and personal-data risks.
+  - id: AC-13
+    description: All material findings are assigned P0, P1, or P2 severity with concrete evidence, user impact, minimal corrective action, regression surface, dependencies, and release-gate effect.
+  - id: AC-14
+    description: docs/RELEASE_READINESS_1_0.md is the single authoritative current readiness record, while docs/PUBLIC_LAUNCH_READINESS.md no longer presents a conflicting current status.
+  - id: AC-15
+    description: The final roadmap is dependency ordered, uses bounded task scopes, and separates public-beta publication, operator hardening, CLI contract stabilization, clean-room validation, external dogfooding, beta stabilization, release rehearsal, and stable 1.0 release.
+  - id: AC-16
+    description: TASK-0081 performs no runtime, workflow, registry, repository-setting, visibility, tag, release, pull-request, merge, or publication mutation.
+  - id: AC-17
+    description: TASK-0081 plan, build report, test report, and review report contain task-specific evidence, are correctly linked, contain no scaffold residue, and pass canonical Rulden validation.
+
+required_checks:
+  - verify
