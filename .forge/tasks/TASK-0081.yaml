@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0081
 title: "Reconcile public beta state and establish the Rulden 1.0 readiness baseline"
-status: ready_for_pr
+status: completed
 workflow: .forge/workflows/feature.yaml
 
 goal: "Create one authoritative, evidence-backed baseline of Rulden public-beta and 1.0 readiness by reconciling local repository state, GitHub state, npm registry state, release evidence, CLI contract gaps, security gates, platform support, and external-consumer validation without changing runtime behavior or performing a release."
