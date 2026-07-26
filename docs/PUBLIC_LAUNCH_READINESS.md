@@ -1,3 +1,13 @@
+> **Current-status notice - TASK-0081**
+>
+> This document is retained as historical release-readiness evidence.
+> It is superseded for current decisions by
+> [`RELEASE_READINESS_1_0.md`](RELEASE_READINESS_1_0.md).
+>
+> Do not use statements below as proof that Rulden is publicly installable,
+> publicly visible, or ready for stable 1.0 unless the newer readiness document
+> records current reproducible evidence.
+
 # Public Launch Readiness
 
 Status: **NOT READY FOR PUBLIC LAUNCH**
