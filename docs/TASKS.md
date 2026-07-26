@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0080` — Harden completion PR operator reliability, recovery, and diagnostics (`ready_for_pr`).
+- [ ] No active task.
 
 ## Next
 
-- [ ] Prepare PR for `TASK-0080`.
+- [ ] Define the next task.
 
 ## Later
 
@@ -14,6 +14,7 @@
 
 ## Completed
 
+- [x] `TASK-0080` — Harden completion PR operator reliability, recovery, and diagnostics (`completed`, 2026-07-26).
 - [x] `TASK-0079` — Artifact integrity hardening and evidence quality gates (`completed`, 2026-07-26).
 - [x] `TASK-0078` — Post-release stabilization and Rulden v0.7.0-beta.1 dogfooding (`completed`, 2026-07-25).
 - [x] `TASK-0077` — Execute Rulden v0.7.0-beta.1 public beta release (`completed`, 2026-07-25).

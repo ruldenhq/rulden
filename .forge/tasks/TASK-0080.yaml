@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0080
 title: "Harden completion PR operator reliability, recovery, and diagnostics"
-status: ready_for_pr
+status: completed
 workflow: .forge/workflows/feature.yaml
 
 goal: "Harden completion PR creation and merge operators with bounded recovery for explicitly classified transient GitHub discovery failures while preserving fail-closed safety, idempotency, and actionable diagnostics."
