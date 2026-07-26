@@ -1,17 +1,22 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import {
+  OperatorRetryError,
+} from "../src/operator-retry.mjs";
 
 import {
   MergePrError,
   executeMergePr,
   normalizeMergePullRequest,
   parseMergePrArgs,
+  readMergePullRequest,
   renderMergePrHelp,
   renderMergePrResult,
   runMergePrCli,
   validateCompletionMergeInventory,
   validateMergePrSnapshot,
   validatePostMergeState,
+  renderMergePrError,
 } from "../src/merge-pr.mjs";
 
 const TASK_ID = "TASK-0062";
@@ -1059,6 +1064,461 @@ test(
     assert.equal(
       stderr.value(),
       "",
+    );
+  },
+);
+test(
+  "merge pull-request discovery retries a transient GitHub failure",
+  () => {
+    let calls = 0;
+    const delays = [];
+
+    const result =
+      readMergePullRequest({
+        repositoryRoot:
+          "/tmp/consumer",
+        pullRequestNumber: 127,
+
+        retryOptions: {
+          maxAttempts: 3,
+          delayMs: 5,
+
+          sleep(milliseconds) {
+            delays.push(
+              milliseconds,
+            );
+          },
+        },
+
+        commandRunner(
+          command,
+          args,
+        ) {
+          assert.equal(command, "gh");
+          assert.equal(args[0], "pr");
+          assert.equal(args[1], "view");
+
+          calls += 1;
+
+          if (calls === 1) {
+            return commandResult({
+              status: 1,
+              stderr:
+                "HTTP 502 Bad Gateway",
+            });
+          }
+
+          return commandResult({
+            stdout: JSON.stringify({
+              number: 127,
+              title:
+                `${TASK_ID}: Implementation`,
+              url:
+                "https://example.test/pull/127",
+              state: "OPEN",
+              isDraft: false,
+              headRefName:
+                IMPLEMENTATION_BRANCH,
+              headRefOid: HEAD,
+              baseRefName: "main",
+              mergeable: "MERGEABLE",
+              mergeStateStatus:
+                "CLEAN",
+              mergeCommit: null,
+              mergedAt: null,
+              files: [
+                {
+                  path:
+                    "tools/forge-validator/src/merge-pr.mjs",
+                },
+              ],
+              commits: [
+                {
+                  oid: HEAD,
+                },
+              ],
+            }),
+          });
+        },
+      });
+
+    assert.equal(result.number, 127);
+    assert.equal(result.state, "OPEN");
+    assert.equal(calls, 2);
+    assert.deepEqual(delays, [5]);
+  },
+);
+
+test(
+  "merge pull-request discovery does not retry authentication failure",
+  () => {
+    let calls = 0;
+
+    assert.throws(
+      () =>
+        readMergePullRequest({
+          repositoryRoot:
+            "/tmp/consumer",
+          pullRequestNumber: 127,
+
+          retryOptions: {
+            maxAttempts: 3,
+            delayMs: 0,
+
+            sleep() {
+              throw new Error(
+                "Authentication failure must not retry.",
+              );
+            },
+          },
+
+          commandRunner() {
+            calls += 1;
+
+            return commandResult({
+              status: 1,
+              stderr:
+                "HTTP 401: authentication required; run gh auth login",
+            });
+          },
+        }),
+      (error) => (
+        error?.code
+          === "PULL_REQUEST_DISCOVERY_FAILED"
+      ),
+    );
+
+    assert.equal(calls, 1);
+  },
+);
+
+test(
+  "successful merge waits for delayed merged-state visibility without repeating merge",
+  async () => {
+    let readCount = 0;
+    let mergeCalls = 0;
+    let sleepCalls = 0;
+
+    const result =
+      await executeMergePr({
+        repositoryRoot:
+          "/tmp/consumer",
+        mergeKind:
+          "implementation",
+        pullRequestNumber: 127,
+        taskId: TASK_ID,
+        branchName:
+          IMPLEMENTATION_BRANCH,
+
+        async discoverState() {
+          return executionState();
+        },
+
+        async verifyRepository() {},
+
+        async readPullRequest() {
+          readCount += 1;
+
+          if (readCount < 3) {
+            return pullRequest();
+          }
+
+          return mergedPullRequest();
+        },
+
+        async synchronizeMain() {
+          return {
+            localMainHead:
+              MAIN_HEAD,
+          };
+        },
+
+        retryOptions: {
+          maxAttempts: 3,
+          delayMs: 0,
+
+          async sleep() {
+            sleepCalls += 1;
+          },
+        },
+
+        commandRunner(
+          command,
+          args,
+        ) {
+          if (
+            command === "gh"
+            && args[1] === "checks"
+          ) {
+            return commandResult();
+          }
+
+          if (
+            command === "gh"
+            && args[1] === "merge"
+          ) {
+            mergeCalls += 1;
+            return commandResult();
+          }
+
+          throw new Error(
+            `Unexpected command: ${command} ${args.join(" ")}`,
+          );
+        },
+      });
+
+    assert.equal(
+      result.outcome,
+      "MERGED",
+    );
+
+    assert.equal(
+      result.raceRecovered,
+      false,
+    );
+
+    assert.equal(readCount, 3);
+    assert.equal(mergeCalls, 1);
+    assert.equal(sleepCalls, 1);
+  },
+);
+
+test(
+  "ambiguous transient merge failure recovers delayed merged state",
+  async () => {
+    let readCount = 0;
+    let mergeCalls = 0;
+    let sleepCalls = 0;
+
+    const result =
+      await executeMergePr({
+        repositoryRoot:
+          "/tmp/consumer",
+        mergeKind:
+          "implementation",
+        pullRequestNumber: 127,
+        taskId: TASK_ID,
+        branchName:
+          IMPLEMENTATION_BRANCH,
+
+        async discoverState() {
+          return executionState();
+        },
+
+        async verifyRepository() {},
+
+        async readPullRequest() {
+          readCount += 1;
+
+          if (readCount < 3) {
+            return pullRequest();
+          }
+
+          return mergedPullRequest();
+        },
+
+        async synchronizeMain() {
+          return {
+            localMainHead:
+              MAIN_HEAD,
+          };
+        },
+
+        retryOptions: {
+          maxAttempts: 3,
+          delayMs: 0,
+
+          async sleep() {
+            sleepCalls += 1;
+          },
+        },
+
+        commandRunner(
+          command,
+          args,
+        ) {
+          if (
+            command === "gh"
+            && args[1] === "checks"
+          ) {
+            return commandResult();
+          }
+
+          if (
+            command === "gh"
+            && args[1] === "merge"
+          ) {
+            mergeCalls += 1;
+
+            return commandResult({
+              status: 1,
+              stderr:
+                "HTTP 503 Service Unavailable",
+            });
+          }
+
+          throw new Error(
+            `Unexpected command: ${command} ${args.join(" ")}`,
+          );
+        },
+      });
+
+    assert.equal(
+      result.outcome,
+      "MERGED_RACE_RECOVERED",
+    );
+
+    assert.equal(
+      result.raceRecovered,
+      true,
+    );
+
+    assert.equal(readCount, 3);
+    assert.equal(mergeCalls, 1);
+    assert.equal(sleepCalls, 1);
+  },
+);
+
+test(
+  "deterministic merge failure does not poll merged-state visibility",
+  async () => {
+    let readCount = 0;
+    let mergeCalls = 0;
+    let sleepCalls = 0;
+    let synchronized = false;
+
+    await assert.rejects(
+      () =>
+        executeMergePr({
+          repositoryRoot:
+            "/tmp/consumer",
+          mergeKind:
+            "implementation",
+          pullRequestNumber: 127,
+          taskId: TASK_ID,
+          branchName:
+            IMPLEMENTATION_BRANCH,
+
+          async discoverState() {
+            return executionState();
+          },
+
+          async verifyRepository() {},
+
+          async readPullRequest() {
+            readCount += 1;
+            return pullRequest();
+          },
+
+          async synchronizeMain() {
+            synchronized = true;
+
+            return {
+              localMainHead:
+                MAIN_HEAD,
+            };
+          },
+
+          retryOptions: {
+            maxAttempts: 3,
+            delayMs: 0,
+
+            async sleep() {
+              sleepCalls += 1;
+            },
+          },
+
+          commandRunner(
+            command,
+            args,
+          ) {
+            if (
+              command === "gh"
+              && args[1] === "checks"
+            ) {
+              return commandResult();
+            }
+
+            if (
+              command === "gh"
+              && args[1] === "merge"
+            ) {
+              mergeCalls += 1;
+
+              return commandResult({
+                status: 1,
+                stderr:
+                  "HTTP 401: authentication required; run gh auth login",
+              });
+            }
+
+            throw new Error(
+              `Unexpected command: ${command} ${args.join(" ")}`,
+            );
+          },
+        }),
+      (error) => (
+        error instanceof MergePrError
+        && error.code
+          === "PULL_REQUEST_MERGE_FAILED"
+      ),
+    );
+
+    assert.equal(readCount, 2);
+    assert.equal(mergeCalls, 1);
+    assert.equal(sleepCalls, 0);
+    assert.equal(synchronized, false);
+  },
+);
+
+test(
+  "merge CLI renderer exposes exhausted retry diagnostics",
+  () => {
+    const rendered =
+      renderMergePrError(
+        new OperatorRetryError(
+          "OPERATOR_RETRY_EXHAUSTED",
+          "Post-merge rediscovery failed after 3/3 attempts.",
+          {
+            operation:
+              "Post-merge pull-request rediscovery",
+            attempts: 3,
+            maxAttempts: 3,
+            command: "gh",
+            args: [
+              "pr",
+              "view",
+              "127",
+            ],
+            status: 1,
+            stderr:
+              "HTTP 502 Bad Gateway",
+            mutationState:
+              "pull-request merge may have occurred",
+            recoveryRecommendation:
+              "Inspect the exact pull request before rerunning merge.",
+          },
+        ),
+      );
+
+    assert.match(
+      rendered,
+      /OPERATOR_RETRY_EXHAUSTED/,
+    );
+
+    assert.match(
+      rendered,
+      /Post-merge pull-request rediscovery/,
+    );
+
+    assert.match(
+      rendered,
+      /pull-request merge may have occurred/,
+    );
+
+    assert.match(
+      rendered,
+      /Inspect the exact pull request before rerunning merge/,
     );
   },
 );

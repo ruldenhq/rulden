@@ -1,0 +1,78 @@
+schema_version: 1
+
+id: TASK-0080
+title: "Harden completion PR operator reliability, recovery, and diagnostics"
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+
+goal: "Harden completion PR creation and merge operators with bounded recovery for explicitly classified transient GitHub discovery failures while preserving fail-closed safety, idempotency, and actionable diagnostics."
+
+in_scope:
+  - Add reusable deterministic bounded-retry support for read-only GitHub pull-request discovery and post-mutation rediscovery.
+  - Apply retries only to explicitly classified transient GitHub transport, service-availability, or delayed-visibility failures.
+  - Preserve exact validation of task status, branch topology, local and remote HEADs, pull-request identity, checks, mergeability, and changed-file inventory.
+  - Preserve idempotent reuse of prepared completion branches, matching remote branches, existing open pull requests, and already-merged pull requests.
+  - Improve operator failures so diagnostics identify the operation stage, command, exit status, relevant stdout and stderr, retry attempts, mutation state, and recovery recommendation.
+  - Add deterministic regression tests using injected command results and injected retry timing without real GitHub requests or wall-clock delays.
+  - Review official completion operator branch-context behavior and add a fallback only when a reproducible official execution path requires one.
+  - Preserve the existing public Rulden CLI syntax and lifecycle state-machine behavior.
+  - Run focused tests and the canonical verify command.
+
+out_of_scope:
+  - Blindly retrying every failed command.
+  - Retrying dirty-worktree, wrong-branch, changed-HEAD, invalid-contract, failed-check, authentication, authorization, merge-conflict, or other deterministic safety failures.
+  - Treating a manually created detached diagnostic worktree as proof of a production operator defect without a reproducible official operator path.
+  - Introducing new public CLI commands.
+  - Changing the artifact contract format or workflow schema.
+  - Redesigning unrelated Rulden architecture.
+  - Performing real network integration tests.
+  - Automatically creating commits, pushes, pull requests, merges, releases, or tags.
+  - Modifying completed TASK-0001 through TASK-0079 contracts or artifacts.
+
+allowed_files:
+  - .forge/tasks/TASK-0080.yaml
+  - docs/TASKS.md
+  - .forge/artifacts/TASK-0080/plan-001.md
+  - .forge/artifacts/TASK-0080/build-report-001.md
+  - .forge/artifacts/TASK-0080/test-report-001.md
+  - .forge/artifacts/TASK-0080/review-report-001.md
+  - tools/forge-validator/src/completion-pr.mjs
+  - tools/forge-validator/src/merge-pr.mjs
+  - tools/forge-validator/src/operator-retry.mjs
+  - tools/forge-validator/test/create-completion-pr.test.mjs
+  - tools/forge-validator/test/merge-pr.test.mjs
+  - tools/forge-validator/test/operator-retry.test.mjs
+  - tools/forge-validator/test/distribution-contract.test.mjs
+  - tools/forge-validator/test/helpers/distribution-fixture.mjs
+
+protected_files:
+  - .github/workflows/forge-contracts.yml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - completed TASK-0001..TASK-0079 contracts and artifacts
+
+acceptance_criteria:
+  - id: AC-01
+    description: Read-only GitHub pull-request discovery retries a bounded number of times after an explicitly classified transient failure and succeeds when a later attempt returns valid state.
+  - id: AC-02
+    description: Deterministic validation, safety, authentication, authorization, failed-check, mergeability, and repository-state failures are not retried.
+  - id: AC-03
+    description: Completion PR creation and merge recovery rediscover the exact pull request state after an ambiguous or delayed GitHub result without creating duplicate pull requests, commits, pushes, or merges.
+  - id: AC-04
+    description: An exhausted operator failure reports the operation stage, command, exit status, relevant stdout and stderr, attempt count, mutation state, and a concrete recovery recommendation.
+  - id: AC-05
+    description: Existing fail-closed checks for dirty trees, branch topology, task status, local and remote HEAD identity, pull-request identity, changed-file inventory, checks, and mergeability remain enforced.
+  - id: AC-06
+    description: Official completion operator branch-context behavior is covered by regression evidence, and no detached-HEAD fallback is added unless an official reproducible path requires it.
+  - id: AC-07
+    description: Retry and recovery tests are deterministic, perform no real network calls, and perform no real delay.
+  - id: AC-08
+    description: Focused tests and the canonical Rulden verify command pass.
+  - id: AC-09
+    description: TASK-0080 lifecycle artifacts are structurally valid and linked through the required artifact chain.
+
+required_checks:
+  - verify
