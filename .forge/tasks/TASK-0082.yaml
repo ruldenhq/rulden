@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0082
 title: "Harden retry composition and diagnostic output safety"
-status: ready_for_pr
+status: completed
 workflow: .forge/workflows/feature.yaml
 
 goal: "Eliminate confirmed nested retry amplification in completion pull-request recovery, codify a single retry owner for completion and merge operator operations, and ensure retry diagnostics are centrally redacted, bounded, control-character safe, and actionable without changing public CLI commands or mutation-at-most-once guarantees."
