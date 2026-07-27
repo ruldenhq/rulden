@@ -381,48 +381,79 @@ TASK-0081 does not select or implement the final syntax.
 
 ### Nested retry amplification
 
-Completion PR rediscovery has an outer retry operation while invoking
-discovery with the same retry options. Discovery can retry internally.
+TASK-0082 Builder implementation removes the confirmed multiplicative retry
+composition.
 
-A three-attempt outer loop combined with a three-attempt inner loop can execute
-up to nine read-only GitHub calls.
+The completion post-create recovery loop remains the single multi-attempt retry
+owner. Every nested completion discovery call now receives a derived policy
+with:
 
-Merge PR polling explicitly sets inner discovery to one attempt. Completion PR
-rediscovery lacks the equivalent boundary.
+- `maxAttempts: 1`;
+- `delayMs: 0`;
+- a no-op `sleep`.
 
-Risk:
+Merge post-mutation recovery uses the same shared single-attempt policy instead
+of maintaining an independent inline version.
 
-- excessive GitHub calls;
-- longer delays;
-- rate-limit pressure;
-- misleading attempt metadata;
-- violation of the intended no-amplification guarantee.
+Regression evidence asserts:
 
-The create mutation remains designed to execute at most once, but retry
-composition requires focused correction and integration tests.
+- delayed completion visibility performs three total discovery calls, including
+  the initial pre-mutation discovery, while creating the pull request exactly
+  once;
+- each post-create nested discovery receives `maxAttempts: 1`;
+- delayed and ambiguous merge recovery perform three total PR reads, including
+  the pre-merge identity read, while invoking merge exactly once;
+- each post-merge nested discovery receives `maxAttempts: 1`;
+- nested no-op sleeps do not increment outer retry delay counters;
+- deterministic authentication failures remain fail-fast.
+
+This closes the implementation portion of P1-11. Independent Tester and Reviewer evidence now passes, including the adversarial actionable-output boundary correction.
 
 ### Diagnostic exposure
 
-Operator errors can include:
+TASK-0082 Builder implementation introduces
+`operator-diagnostics.mjs` as the shared safety boundary for retry diagnostics
+rendered by completion and merge operator paths.
 
-- command;
-- arguments;
-- stdout;
-- stderr;
-- exit status;
-- nested cause;
-- mutation state.
+The boundary now provides:
 
-No central policy proves:
+- ANSI CSI, OSC, and common escape-sequence removal;
+- CRLF and CR normalization;
+- visible escaping of unsafe C0 and DEL control characters;
+- bearer and basic authorization-header redaction;
+- GitHub token-family redaction;
+- npm token redaction;
+- credential-bearing URL redaction;
+- sensitive flag and key-value assignment redaction;
+- deterministic field truncation;
+- deterministic total rendered-output truncation.
 
-- secret redaction;
-- private URL redaction;
-- output truncation;
-- control-character escaping;
-- debug-only raw evidence;
-- deterministic diagnostic size.
+Current limits are:
 
-This is a P1 public-operability and security gap.
+- command: 512 characters;
+- command argument: 512 characters;
+- ordinary structured text field: 2,048 characters;
+- stdout: 4,096 characters;
+- stderr: 4,096 characters;
+- total rendered retry diagnostic: 12,288 characters.
+
+Redaction occurs before truncation. Transient classification uses complete
+ANSI-normalized evidence before public details are sanitized, so terminal
+formatting cannot prevent an otherwise valid `HTTP 503` classification.
+
+Builder verification recorded:
+
+- diagnostic and retry unit tests passing;
+- completion and merge recovery suites passing;
+- independent package installation and distribution-contract testing passing;
+- canonical verification passing with 604 tests and zero failures.
+
+The implemented scope is intentionally limited to structured retry diagnostics
+used by completion and merge operator workflows. Repository-wide logging,
+non-retry CLI diagnostics, parser/help parity, and machine-readable output
+contracts remain open.
+
+This closes the implementation portion of P1-12. Independent Tester and Reviewer evidence now passes, including the adversarial actionable-output boundary correction.
 
 ## 13. Namespace policy
 
@@ -665,8 +696,8 @@ and release-gate effect.
 | P1-08 | P1 | Only `github-pages` environment exists | Release approvals and environment controls are absent | Add protected release environment | Publish workflow and OIDC permissions | TASK-0084, TASK-0085 | Public beta |
 | P1-09 | P1 | Help matrix shows rejection or command execution | Users cannot safely discover syntax | Normalize parser and help for every command | Entire CLI dispatch and documentation | TASK-0083 | Public beta |
 | P1-10 | P1 | `next` is local-only; `pr status` has separate remote logic | Operator can receive contradictory actions | Share recommendation engine with optional remote enrichment | Local state, GitHub failure behavior, rendering | TASK-0083 | Public beta |
-| P1-11 | P1 | Completion rediscovery passes retry options into nested discovery | Up to nine read calls and misleading attempt counts | Assign one retry owner and cap inner discovery at one | Completion creation and recovery tests | TASK-0082 | Public beta |
-| P1-12 | P1 | Diagnostics render raw command result fields | Secrets or private output could be exposed or oversized | Centralize redaction, truncation, and escaping | All operator errors and logs | TASK-0082 | Public beta |
+| P1-11 | P1 | Completion rediscovery previously allowed nested multi-attempt discovery | Multiplicative read calls and misleading attempt counts | Builder implemented one retry owner and single-attempt nested discovery; Tester and Reviewer passed | Completion and merge call-count and retry-policy tests | TASK-0082 | Public beta |
+| P1-12 | P1 | Retry diagnostics previously rendered raw command-result fields | Secrets, terminal controls, or oversized output could be exposed | Builder implemented shared redaction, escaping, and bounded rendering; Tester and Reviewer passed | Retry diagnostics for completion and merge operator paths | TASK-0082 | Public beta |
 | P1-13 | P1 | SECURITY.md says private reporting is unverified | Researchers have no safe intake route | Enable and test private vulnerability reporting | SECURITY.md and repository security settings | TASK-0084 | Public beta |
 | P1-14 | P1 | Registry package is unavailable | Real clean-room installation cannot run | Test the exact published package outside source checkout | Global, local, npx, PATH, repository discovery | TASK-0086, TASK-0088 | Public beta |
 | P1-15 | P1 | No current macOS or Windows-native proof | Compatibility claims could mislead users | Execute clean runners on declared platforms | Paths, shells, process spawning, Git and gh behavior | TASK-0088 | Stable 1.0 |
@@ -852,3 +883,18 @@ It is not yet a public beta and is not ready for stable 1.0.0.
 
 The next implementation task should close retry-composition and
 diagnostic-safety gaps before publication work proceeds.
+
+### TASK-0082 final review evidence
+
+TASK-0082 final Reviewer verification confirms:
+
+- one multi-attempt retry owner per logical completion or merge recovery operation;
+- single-attempt nested discovery without multiplicative retry composition;
+- pull-request creation and merge mutation at most once;
+- shared secret redaction, ANSI removal, control-character escaping, and deterministic truncation;
+- mandatory actionable fields preserved under adversarial maximum-size output;
+- 85 focused tests passing;
+- 604 canonical tests passing;
+- Rulden contract validation passing.
+
+The retry-composition and structured retry-diagnostic findings are closed. Unrelated parser, help-parity, CLI-wide diagnostic, exit-code, and machine-readable-output work remains open.

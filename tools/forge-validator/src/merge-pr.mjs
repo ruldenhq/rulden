@@ -25,6 +25,7 @@ import {
 } from "./operator-command.mjs";
 
 import {
+  singleAttemptRetryOptions,
   isTransientGithubFailure,
   retryOperatorOperation,
   retryOperatorOperationSync,
@@ -1486,12 +1487,10 @@ export async function executeMergePr({
                 state.pullRequestNumber,
               commandRunner,
 
-              retryOptions: {
-                ...retryOptions,
-                maxAttempts: 1,
-                delayMs: 0,
-                sleep() {},
-              },
+              retryOptions:
+                singleAttemptRetryOptions(
+                  retryOptions,
+                ),
             });
 
           if (

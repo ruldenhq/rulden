@@ -1216,8 +1216,27 @@ test(
 
         async verifyRepository() {},
 
-        async readPullRequest() {
+        async readPullRequest(options) {
           readCount += 1;
+
+          if (readCount > 1) {
+            assert.equal(
+              options.retryOptions.maxAttempts,
+              1,
+            );
+
+            assert.equal(
+              options.retryOptions.delayMs,
+              0,
+            );
+
+            assert.equal(
+              typeof options.retryOptions.sleep,
+              "function",
+            );
+
+            await options.retryOptions.sleep();
+          }
 
           if (readCount < 3) {
             return pullRequest();
@@ -1307,8 +1326,27 @@ test(
 
         async verifyRepository() {},
 
-        async readPullRequest() {
+        async readPullRequest(options) {
           readCount += 1;
+
+          if (readCount > 1) {
+            assert.equal(
+              options.retryOptions.maxAttempts,
+              1,
+            );
+
+            assert.equal(
+              options.retryOptions.delayMs,
+              0,
+            );
+
+            assert.equal(
+              typeof options.retryOptions.sleep,
+              "function",
+            );
+
+            await options.retryOptions.sleep();
+          }
 
           if (readCount < 3) {
             return pullRequest();

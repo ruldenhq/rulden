@@ -1,3 +1,11 @@
+import {
+  OPERATOR_DIAGNOSTIC_LIMITS,
+  boundOperatorDiagnosticOutput,
+  normalizeOperatorDiagnosticClassificationText,
+  sanitizeOperatorDiagnosticDetails,
+  sanitizeOperatorDiagnosticText,
+} from "./operator-diagnostics.mjs";
+
 const TRANSIENT_GITHUB_PATTERNS = Object.freeze([
   /\bHTTP\s*(?:500|502|503|504)\b/i,
   /\b500 Internal Server Error\b/i,
@@ -40,12 +48,47 @@ export class OperatorRetryError extends Error {
     details = {},
     options = {},
   ) {
-    super(message, options);
+    const publicFailure =
+      code === "OPERATOR_RETRY_EXHAUSTED";
+
+    const safeMessage = publicFailure
+      ? sanitizeOperatorDiagnosticText(
+        message,
+        {
+          maxLength:
+            OPERATOR_DIAGNOSTIC_LIMITS.text,
+        },
+      )
+      : message;
+
+    super(safeMessage, options);
 
     this.name = "OperatorRetryError";
     this.code = code;
-    this.details = details;
+    this.details = publicFailure
+      ? sanitizeOperatorDiagnosticDetails(
+        details,
+      )
+      : details;
   }
+}
+
+export function singleAttemptRetryOptions(
+  retryOptions = {},
+) {
+  const base = (
+    retryOptions
+    && typeof retryOptions === "object"
+  )
+    ? retryOptions
+    : {};
+
+  return {
+    ...base,
+    maxAttempts: 1,
+    delayMs: 0,
+    sleep() {},
+  };
 }
 
 function stringValue(value) {
@@ -156,6 +199,11 @@ export function isTransientGithubFailure(
   const failure =
     extractOperatorFailureDetails(error);
 
+  const classificationText =
+    normalizeOperatorDiagnosticClassificationText(
+      failure.combinedText,
+    );
+
   if (
     failure.command !== null
     && failure.command !== "gh"
@@ -166,7 +214,7 @@ export function isTransientGithubFailure(
   if (
     NON_RETRYABLE_GITHUB_PATTERNS.some(
       (pattern) =>
-        pattern.test(failure.combinedText),
+        pattern.test(classificationText),
     )
   ) {
     return false;
@@ -174,7 +222,7 @@ export function isTransientGithubFailure(
 
   return TRANSIENT_GITHUB_PATTERNS.some(
     (pattern) =>
-      pattern.test(failure.combinedText),
+      pattern.test(classificationText),
   );
 }
 
@@ -328,6 +376,8 @@ export function retryOperatorOperationSync({
               failure.stderr,
             causeCode:
               failure.code,
+            classification:
+              "retryable",
             mutationState,
             recoveryRecommendation,
           },
@@ -416,6 +466,8 @@ export async function retryOperatorOperation({
               failure.stderr,
             causeCode:
               failure.code,
+            classification:
+              "retryable",
             mutationState,
             recoveryRecommendation,
           },
@@ -439,30 +491,88 @@ export async function retryOperatorOperation({
   );
 }
 
+const OPERATOR_RETRY_RENDER_LIMITS =
+  Object.freeze({
+    code: 256,
+    message: 1024,
+    operation: 1024,
+    commandLine: 2048,
+    causeCode: 512,
+    classification: 256,
+    mutationState: 1024,
+    recoveryRecommendation: 2048,
+  });
+
+function renderBoundedRetryValue(
+  value,
+  maxLength,
+) {
+  return sanitizeOperatorDiagnosticText(
+    value,
+    { maxLength },
+  );
+}
+
+function renderBoundedRetryCommand(
+  details,
+) {
+  if (!details.command) {
+    return "";
+  }
+
+  return renderBoundedRetryValue(
+    [
+      details.command,
+      ...details.args,
+    ].join(" "),
+    OPERATOR_RETRY_RENDER_LIMITS.commandLine,
+  );
+}
+
 export function renderOperatorRetryError(
   error,
 ) {
   if (
     !(error instanceof OperatorRetryError)
   ) {
-    return (
-      `ERROR: ${
+    const message =
+      sanitizeOperatorDiagnosticText(
         error?.message
-        ?? String(error)
-      }`
+        ?? String(error),
+      );
+
+    return boundOperatorDiagnosticOutput(
+      `ERROR: ${message}`,
     );
   }
 
   const details =
-    error.details ?? {};
+    sanitizeOperatorDiagnosticDetails(
+      error.details ?? {},
+    );
+
+  const code =
+    renderBoundedRetryValue(
+      error.code,
+      OPERATOR_RETRY_RENDER_LIMITS.code,
+    );
+
+  const message =
+    renderBoundedRetryValue(
+      error.message,
+      OPERATOR_RETRY_RENDER_LIMITS.message,
+    );
 
   const lines = [
-    `ERROR [${error.code}]: ${error.message}`,
+    `ERROR [${code}]: ${message}`,
   ];
 
   if (details.operation) {
     lines.push(
-      `Operation: ${details.operation}`,
+      `Operation: ${renderBoundedRetryValue(
+        details.operation,
+        OPERATOR_RETRY_RENDER_LIMITS.operation,
+      )}`,
     );
   }
 
@@ -477,18 +587,12 @@ export function renderOperatorRetryError(
     );
   }
 
-  if (details.command) {
-    const args = Array.isArray(
-      details.args,
-    )
-      ? details.args
-      : [];
+  const command =
+    renderBoundedRetryCommand(details);
 
+  if (command) {
     lines.push(
-      `Command: ${[
-        details.command,
-        ...args,
-      ].join(" ")}`,
+      `Command: ${command}`,
     );
   }
 
@@ -503,13 +607,44 @@ export function renderOperatorRetryError(
 
   if (details.causeCode) {
     lines.push(
-      `Cause code: ${details.causeCode}`,
+      `Cause code: ${renderBoundedRetryValue(
+        details.causeCode,
+        OPERATOR_RETRY_RENDER_LIMITS.causeCode,
+      )}`,
     );
   }
 
-  const stdout = String(
-    details.stdout ?? "",
-  ).trim();
+  if (details.classification) {
+    lines.push(
+      `Classification: ${renderBoundedRetryValue(
+        details.classification,
+        OPERATOR_RETRY_RENDER_LIMITS.classification,
+      )}`,
+    );
+  }
+
+  if (details.mutationState) {
+    lines.push(
+      `Mutation state: ${renderBoundedRetryValue(
+        details.mutationState,
+        OPERATOR_RETRY_RENDER_LIMITS.mutationState,
+      )}`,
+    );
+  }
+
+  if (
+    details.recoveryRecommendation
+  ) {
+    lines.push(
+      `Recovery: ${renderBoundedRetryValue(
+        details.recoveryRecommendation,
+        OPERATOR_RETRY_RENDER_LIMITS.recoveryRecommendation,
+      )}`,
+    );
+  }
+
+  const stdout =
+    details.stdout.trim();
 
   if (stdout.length > 0) {
     lines.push(
@@ -518,9 +653,8 @@ export function renderOperatorRetryError(
     );
   }
 
-  const stderr = String(
-    details.stderr ?? "",
-  ).trim();
+  const stderr =
+    details.stderr.trim();
 
   if (stderr.length > 0) {
     lines.push(
@@ -529,19 +663,7 @@ export function renderOperatorRetryError(
     );
   }
 
-  if (details.mutationState) {
-    lines.push(
-      `Mutation state: ${details.mutationState}`,
-    );
-  }
-
-  if (
-    details.recoveryRecommendation
-  ) {
-    lines.push(
-      `Recovery: ${details.recoveryRecommendation}`,
-    );
-  }
-
-  return lines.join("\n");
+  return boundOperatorDiagnosticOutput(
+    lines.join("\n"),
+  );
 }

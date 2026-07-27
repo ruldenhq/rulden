@@ -2,6 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  OPERATOR_DIAGNOSTIC_LIMITS,
+} from "../src/operator-diagnostics.mjs";
+
+import {
+  singleAttemptRetryOptions,
   OperatorRetryError,
   extractOperatorFailureDetails,
   isTransientGithubFailure,
@@ -478,6 +483,416 @@ test(
         new Error("fixture failure"),
       ),
       "ERROR: fixture failure",
+    );
+  },
+);
+
+
+test(
+  "single-attempt nested retry options disable inner retry ownership",
+  () => {
+    let originalSleepCalled = false;
+
+    const options =
+      singleAttemptRetryOptions({
+        maxAttempts: 9,
+        delayMs: 250,
+        marker: "preserved",
+
+        sleep() {
+          originalSleepCalled = true;
+        },
+      });
+
+    assert.equal(
+      options.maxAttempts,
+      1,
+    );
+
+    assert.equal(
+      options.delayMs,
+      0,
+    );
+
+    assert.equal(
+      options.marker,
+      "preserved",
+    );
+
+    options.sleep();
+
+    assert.equal(
+      originalSleepCalled,
+      false,
+    );
+  },
+);
+
+test(
+  "exhausted retry details and rendering sanitize untrusted diagnostics",
+  async () => {
+    const githubSecret =
+      "ghp_1234567890ABCDEFGHIJ";
+
+    const npmSecret =
+      "npm_1234567890ABCDEFGHIJ";
+
+    let captured;
+
+    try {
+      await retryOperatorOperation({
+        operationName:
+          "Completion PR rediscovery",
+
+        maxAttempts: 1,
+
+        mutationState:
+          "pull-request creation may have occurred",
+
+        recoveryRecommendation:
+          "Inspect GitHub before rerunning.",
+
+        shouldRetry:
+          isTransientGithubFailure,
+
+        async operation() {
+          throw commandFailure({
+            args: [
+              "pr",
+              "list",
+              "--token",
+              githubSecret,
+            ],
+
+            stdout:
+              `Authorization: Bearer ${githubSecret}\n`
+              + "o".repeat(10000),
+
+            stderr:
+              `\x1b[31mHTTP 503\x1b[0m\r`
+              + `password=${npmSecret}\x00`,
+          });
+        },
+      });
+    } catch (error) {
+      captured = error;
+    }
+
+    assert.ok(
+      captured instanceof
+        OperatorRetryError,
+    );
+
+    const serialized =
+      JSON.stringify(
+        captured.details,
+      );
+
+    assert.doesNotMatch(
+      serialized,
+      new RegExp(githubSecret),
+    );
+
+    assert.doesNotMatch(
+      serialized,
+      new RegExp(npmSecret),
+    );
+
+    const rendered =
+      renderOperatorRetryError(
+        captured,
+      );
+
+    assert.doesNotMatch(
+      rendered,
+      new RegExp(githubSecret),
+    );
+
+    assert.doesNotMatch(
+      rendered,
+      new RegExp(npmSecret),
+    );
+
+    assert.doesNotMatch(
+      rendered,
+      /\x1b|\r|\x00/,
+    );
+
+    assert.match(
+      rendered,
+      /\[REDACTED\]/,
+    );
+
+    assert.match(
+      rendered,
+      /Attempts: 1\/1/,
+    );
+
+    assert.match(
+      rendered,
+      /Mutation state:/,
+    );
+
+    assert.match(
+      rendered,
+      /Recovery:/,
+    );
+
+    assert.ok(
+      rendered.length <= 12288,
+    );
+  },
+);
+
+
+test(
+  "ANSI-wrapped transient GitHub failure remains retryable",
+  () => {
+    const failure = commandFailure({
+      command: "gh",
+      stderr:
+        "\x1b[31mHTTP 503 Service Unavailable\x1b[0m\r",
+    });
+
+    assert.equal(
+      isTransientGithubFailure(failure),
+      true,
+    );
+  },
+);
+
+test(
+  "ANSI-wrapped authentication failure remains non-retryable",
+  () => {
+    const failure = commandFailure({
+      command: "gh",
+      stderr:
+        "\x1b[31mHTTP 401: authentication required\x1b[0m\r",
+    });
+
+    assert.equal(
+      isTransientGithubFailure(failure),
+      false,
+    );
+  },
+);
+
+
+test(
+  "sync and async exhausted retries report explicit classification",
+  async () => {
+    const createFailure = () =>
+      commandFailure({
+        command: "gh",
+        status: 1,
+        stderr:
+          "HTTP 503 Service Unavailable",
+      });
+
+    let asyncFailure;
+
+    try {
+      await retryOperatorOperation({
+        operationName:
+          "Completion PR rediscovery",
+        maxAttempts: 1,
+        mutationState:
+          "pull-request creation may have occurred",
+        recoveryRecommendation:
+          "Inspect GitHub before rerunning.",
+        shouldRetry:
+          isTransientGithubFailure,
+
+        async operation() {
+          throw createFailure();
+        },
+      });
+    } catch (error) {
+      asyncFailure = error;
+    }
+
+    let syncFailure;
+
+    try {
+      retryOperatorOperationSync({
+        operationName:
+          "Merge PR rediscovery",
+        maxAttempts: 1,
+        mutationState:
+          "pull-request merge may have occurred",
+        recoveryRecommendation:
+          "Inspect GitHub before rerunning.",
+        shouldRetry:
+          isTransientGithubFailure,
+
+        operation() {
+          throw createFailure();
+        },
+      });
+    } catch (error) {
+      syncFailure = error;
+    }
+
+    for (
+      const failure of [
+        asyncFailure,
+        syncFailure,
+      ]
+    ) {
+      assert.ok(
+        failure instanceof
+          OperatorRetryError,
+      );
+
+      assert.equal(
+        failure.details.classification,
+        "retryable",
+      );
+
+      const rendered =
+        renderOperatorRetryError(
+          failure,
+        );
+
+      assert.match(
+        rendered,
+        /Classification: retryable/,
+      );
+
+      assert.match(
+        rendered,
+        /Attempts: 1\/1/,
+      );
+
+      assert.match(
+        rendered,
+        /Recovery:/,
+      );
+    }
+  },
+);
+
+
+test(
+  "actionable exhausted-retry fields survive adversarial total-output truncation",
+  () => {
+    const operationMarker =
+      "OPERATION_MARKER";
+
+    const mutationMarker =
+      "MUTATION_MARKER";
+
+    const recoveryMarker =
+      "RECOVERY_MARKER";
+
+    const error =
+      new OperatorRetryError(
+        "OPERATOR_RETRY_EXHAUSTED",
+        "m".repeat(
+          OPERATOR_DIAGNOSTIC_LIMITS.text,
+        ),
+        {
+          operation:
+            `${operationMarker}:`
+            + "o".repeat(
+              OPERATOR_DIAGNOSTIC_LIMITS.text,
+            ),
+
+          attempts: 3,
+          maxAttempts: 3,
+
+          command:
+            "g".repeat(
+              OPERATOR_DIAGNOSTIC_LIMITS.command,
+            ),
+
+          args: Array.from(
+            { length: 24 },
+            (_, index) =>
+              `arg-${index}-`
+              + "a".repeat(
+                OPERATOR_DIAGNOSTIC_LIMITS.argument,
+              ),
+          ),
+
+          status: 1,
+
+          stdout:
+            "s".repeat(
+              OPERATOR_DIAGNOSTIC_LIMITS.stdout,
+            ),
+
+          stderr:
+            "e".repeat(
+              OPERATOR_DIAGNOSTIC_LIMITS.stderr,
+            ),
+
+          causeCode:
+            "PULL_REQUEST_DISCOVERY_FAILED",
+
+          classification:
+            "retryable",
+
+          mutationState:
+            `${mutationMarker}:`
+            + "u".repeat(
+              OPERATOR_DIAGNOSTIC_LIMITS.text,
+            ),
+
+          recoveryRecommendation:
+            `${recoveryMarker}:`
+            + "r".repeat(
+              OPERATOR_DIAGNOSTIC_LIMITS.text,
+            ),
+        },
+      );
+
+    const rendered =
+      renderOperatorRetryError(error);
+
+    assert.ok(
+      rendered.length
+      <= OPERATOR_DIAGNOSTIC_LIMITS.rendered,
+    );
+
+    assert.match(
+      rendered,
+      /Attempts: 3\/3/,
+    );
+
+    assert.match(
+      rendered,
+      /Command:/,
+    );
+
+    assert.match(
+      rendered,
+      /Exit status: 1/,
+    );
+
+    assert.match(
+      rendered,
+      /Classification: retryable/,
+    );
+
+    assert.match(
+      rendered,
+      new RegExp(operationMarker),
+    );
+
+    assert.match(
+      rendered,
+      new RegExp(mutationMarker),
+    );
+
+    assert.match(
+      rendered,
+      new RegExp(recoveryMarker),
+    );
+
+    assert.match(
+      rendered,
+      /\.\.\.\[truncated \d+ characters\]$/,
     );
   },
 );
