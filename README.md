@@ -123,6 +123,34 @@ For PR operator commands, the `--` separator is optional. Value options accept b
 
 For a `ready_for_pr` task, `rulden next` never treats being on `main` as proof that implementation delivery occurred. On `main`, it directs the operator to `rulden pr status`. Completion is recommended only after the implementation PR is positively identified as merged and local `main` is synchronized with `origin/main`. A dirty working tree blocks remote mutation guidance.
 
+### CLI help and exit behavior
+
+Every public command form accepts both `--help` and `-h`.
+
+Explicit help:
+
+- exits with code `0`;
+- writes help to stdout;
+- leaves stderr empty;
+- does not require the current directory to be a Rulden repository;
+- does not run validation, verification, smoke, network, or mutation work.
+
+The beta exit contract intentionally remains coarse:
+
+- `0` for successful commands, version output, and explicit help;
+- `1` for usage, validation, operational, verification, and safety failures.
+
+TASK-0084 does not introduce exit code `2` or a more granular public taxonomy.
+
+Missing required lifecycle arguments are reported as missing arguments before
+format validation. For example, an omitted task ID reports
+`Missing required --id argument.`. Calling `rulden artifact finalize` without
+its required arguments exits with code `1`.
+
+An unknown `rulden pr` subcommand reports the complete public PR surface:
+`status`, `watch`, `create-implementation`, `merge-implementation`,
+`create-completion`, and `merge-completion`.
+
 ## The `.forge` compatibility namespace
 
 The product and executable are named Rulden.

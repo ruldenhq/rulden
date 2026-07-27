@@ -1,0 +1,140 @@
+schema_version: 1
+
+id: TASK-0084
+title: "Standardize CLI help, argument failures, and exit codes"
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+
+goal: "Establish consistent public CLI help and failure semantics across the current Rulden command surface without breaking the existing beta exit-code compatibility contract."
+
+in_scope:
+  - Define one shared utility or contract for explicit help detection, help output, and current beta exit-code constants.
+  - Preserve exit code 0 for successful commands, version output, and explicitly requested help.
+  - Preserve exit code 1 for usage, validation, operational, verification, and safety failures during the current beta.
+  - Make every probed public command form support explicit --help and -h with exit code 0.
+  - Print successful help to stdout with empty stderr.
+  - Make successful help independent from the current working directory and Git repository availability.
+  - Add explicit help behavior for next, pr status, status, validate, run inspect, run verify, task new, task stage, task complete, and artifact new.
+  - Make rulden verify --help and rulden verify -h render help without running verification or supply-chain checks.
+  - Make artifact finalize without required selectors fail as a usage error instead of returning successful help.
+  - Preserve artifact finalize --help and -h as successful help.
+  - Report missing --id selectors as missing-required argument failures for task new, task stage, task complete, and artifact new.
+  - Make unknown pr subcommand diagnostics enumerate the complete current public PR subcommand surface.
+  - Preserve already conforming command behavior unless a change is required by this contract.
+  - Preserve direct-runtime and packaged-CLI parity where a direct runtime exists.
+  - Ship any new shared runtime dependency in the npm-compatible distribution fixture.
+  - Add deterministic tests for help, stdout and stderr placement, repository independence, missing arguments, unknown arguments, and exit codes.
+  - Update public documentation and the release-readiness baseline with the implemented beta CLI contract.
+
+out_of_scope:
+  - Introducing exit code 2 or another granular usage-error code.
+  - Defining a stable long-term exit-code taxonomy beyond the current 0 and 1 beta contract.
+  - Adding JSON, structured, or machine-readable output.
+  - Redesigning command business logic, lifecycle logic, PR state discovery, retry behavior, or diagnostics unrelated to CLI usage.
+  - Changing successful operational command output unless required for help handling.
+  - Modifying public PR mutation argument forms completed by TASK-0083.
+  - Modifying npm package identity, version, publication configuration, or release automation.
+  - Creating live GitHub pull requests, merging pull requests, publishing npm packages, creating tags, or creating releases during tests.
+  - Modifying completed task contracts or completed task artifacts.
+  - Correcting apparent word joins that exist only in terminal rendering.
+
+allowed_files:
+  - .forge/tasks/TASK-0084.yaml
+  - docs/TASKS.md
+  - .forge/artifacts/TASK-0084/plan-001.md
+  - .forge/artifacts/TASK-0084/build-report-001.md
+  - .forge/artifacts/TASK-0084/test-report-001.md
+  - .forge/artifacts/TASK-0084/review-report-001.md
+  - README.md
+  - tools/forge-validator/README.md
+  - docs/RELEASE_READINESS_1_0.md
+  - tools/forge-validator/src/cli.mjs
+  - tools/forge-validator/src/cli-usage.mjs
+  - tools/forge-validator/src/next.mjs
+  - tools/forge-validator/src/pr-status.mjs
+  - tools/forge-validator/src/status.mjs
+  - tools/forge-validator/src/validate.mjs
+  - tools/forge-validator/src/operator-runner.mjs
+  - tools/forge-validator/src/scaffold-task.mjs
+  - tools/forge-validator/src/stage-task.mjs
+  - tools/forge-validator/src/complete-task.mjs
+  - tools/forge-validator/src/scaffold-artifact.mjs
+  - tools/forge-validator/src/finalize-artifact.mjs
+  - tools/forge-validator/test/cli.test.mjs
+  - tools/forge-validator/test/cli-usage.test.mjs
+  - tools/forge-validator/test/next.test.mjs
+  - tools/forge-validator/test/pr-status.test.mjs
+  - tools/forge-validator/test/status.test.mjs
+  - tools/forge-validator/test/validate.test.mjs
+  - tools/forge-validator/test/operator-runner.test.mjs
+  - tools/forge-validator/test/scaffold-task.test.mjs
+  - tools/forge-validator/test/stage-task.test.mjs
+  - tools/forge-validator/test/complete-task.test.mjs
+  - tools/forge-validator/test/scaffold-artifact.test.mjs
+  - tools/forge-validator/test/finalize-artifact.test.mjs
+  - tools/forge-validator/test/distribution-contract.test.mjs
+  - tools/forge-validator/test/global-prefix-install.test.mjs
+  - tools/forge-validator/test/helpers/distribution-fixture.mjs
+
+protected_files:
+  - .github/workflows/forge-contracts.yml
+  - .github/workflows/security.yml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - package.json
+  - pnpm-lock.yaml
+  - tools/forge-validator/package.json
+  - tools/forge-validator/src/pr-command-contract.mjs
+  - tools/forge-validator/src/implementation-pr.mjs
+  - tools/forge-validator/src/completion-pr.mjs
+  - tools/forge-validator/src/merge-pr.mjs
+  - tools/forge-validator/src/pr-watch.mjs
+  - tools/forge-validator/src/release-status.mjs
+  - tools/forge-validator/src/prompt.mjs
+  - tools/forge-validator/src/operator-retry.mjs
+  - tools/forge-validator/src/operator-diagnostics.mjs
+  - completed TASK-0001..TASK-0083 contracts and artifacts
+
+acceptance_criteria:
+  - id: AC-01
+    description: A shared CLI usage utility or equivalent single contract defines help detection, successful help output, and the current beta exit codes 0 and 1.
+  - id: AC-02
+    description: The existing root help, help alias, version flags, and already conforming command help remain compatible.
+  - id: AC-03
+    description: All 47 probed public help forms pass in both repository and outside-repository contexts, covering 94 successful rows.
+  - id: AC-04
+    description: next, pr status, status, validate, run inspect, run verify, task new, task stage, task complete, and artifact new accept both --help and -h.
+  - id: AC-05
+    description: Every successful help request exits 0, writes non-empty help to stdout, and leaves stderr empty.
+  - id: AC-06
+    description: Successful help does not require a Git repository, task contract, package installation context, or consumer repository state.
+  - id: AC-07
+    description: rulden verify --help and -h render help without executing tests, contract validation, supply-chain checks, or other verification work.
+  - id: AC-08
+    description: validate --help and -h are handled before interpreting the help flag as a repository path.
+  - id: AC-09
+    description: artifact finalize without required selectors exits 1 and writes an actionable usage error to stderr, while explicit help remains exit 0 on stdout.
+  - id: AC-10
+    description: Missing --id arguments for task new, task stage, task complete, and artifact new are reported as missing-required argument failures rather than malformed task IDs.
+  - id: AC-11
+    description: Unknown root and PR subcommands fail deterministically on stderr, and the PR diagnostic names the complete supported public PR subcommand set.
+  - id: AC-12
+    description: Usage, validation, operational, verification, and safety failures continue to exit 1 for beta compatibility; no public exit code 2 is introduced.
+  - id: AC-13
+    description: Existing command execution and mutation safety behavior remain unchanged when help was not explicitly requested.
+  - id: AC-14
+    description: Direct runtime and packaged CLI help and argument behavior match where both paths exist.
+  - id: AC-15
+    description: The npm-compatible distribution fixture includes every new shared runtime module and installed-style help works outside the source checkout.
+  - id: AC-16
+    description: Automated tests cover the complete help matrix, output streams, repository independence, missing arguments, unknown arguments, and exit-code behavior without live remote mutation.
+  - id: AC-17
+    description: README, package README, and release-readiness documentation describe the implemented 0 and 1 beta exit-code and help contract without claiming a granular stable taxonomy.
+  - id: AC-18
+    description: Focused tests, full canonical verification, contract validation, diff checks, and the complete lifecycle artifact chain pass.
+
+required_checks:
+  - verify

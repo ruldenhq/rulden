@@ -8,6 +8,13 @@ import {
   validateArtifactBody,
 } from './artifact-body.mjs';
 
+import {
+  CLI_EXIT_FAILURE,
+  CLI_EXIT_SUCCESS,
+  isExplicitHelp,
+  writeHelp,
+} from './cli-usage.mjs';
+
 const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const defaultRepositoryRoot = path.resolve(packageDir, '..', '..');
 
@@ -1146,6 +1153,17 @@ function validateDeliveryArtifactOutcomes(tasksById, latestArtifactsByTaskIdAndT
   }
 }
 
+export function renderHelp() {
+  return [
+    'Rulden Contract Validation',
+    '',
+    'Usage:',
+    '  rulden validate [REPOSITORY]',
+    '  rulden validate --help',
+  ].join('\n');
+}
+
+
 export async function validateRepository(repositoryRoot = defaultRepositoryRoot) {
   const resolvedRoot = path.resolve(repositoryRoot);
   const errors = [];
@@ -1166,19 +1184,35 @@ export async function validateRepository(repositoryRoot = defaultRepositoryRoot)
 }
 
 export async function runCli(argv = process.argv) {
-  const repositoryRoot = argv[2] ? path.resolve(argv[2]) : defaultRepositoryRoot;
-  const result = await validateRepository(repositoryRoot);
+  const args = argv.slice(2);
 
-  if (result.ok) {
-    console.log('Rulden contract validation passed.');
-    return 0;
+  if (isExplicitHelp(args)) {
+    return writeHelp(renderHelp());
   }
 
-  console.error(`Rulden contract validation failed with ${result.errors.length} error(s):`);
+  const repositoryRoot = args[0]
+    ? path.resolve(args[0])
+    : defaultRepositoryRoot;
+  const result = await validateRepository(
+    repositoryRoot,
+  );
+
+  if (result.ok) {
+    console.log(
+      'Rulden contract validation passed.',
+    );
+    return CLI_EXIT_SUCCESS;
+  }
+
+  console.error(
+    `Rulden contract validation failed with ${result.errors.length} error(s):`,
+  );
+
   for (const error of result.errors) {
     console.error(`- ${error}`);
   }
-  return 1;
+
+  return CLI_EXIT_FAILURE;
 }
 
 function isDirectExecution() {

@@ -162,6 +162,30 @@ Run the source entry point directly:
     node tools/forge-validator/src/cli.mjs --version
     node tools/forge-validator/src/cli.mjs --help
 
+## CLI help and exit behavior
+
+Every public command form accepts both `--help` and `-h`.
+
+Explicit help exits with code `0`, writes help to stdout, leaves stderr empty,
+does not depend on repository discovery, and does not execute the requested
+operation. In particular, `rulden verify --help` does not run tests or
+validation.
+
+The beta exit contract is:
+
+- `0` for successful commands, version output, and explicit help;
+- `1` for usage, validation, operational, verification, and safety failures.
+
+No public exit code `2` is introduced by TASK-0084.
+
+Missing required lifecycle arguments are classified before value-format
+validation. An empty `rulden artifact finalize` invocation therefore exits
+with code `1` and reports the missing `--id` argument instead of displaying
+help or reporting a malformed task ID.
+
+Unknown PR subcommands name every public PR command rather than showing the
+former partial `status, watch` list.
+
 ## Beta limitations
 
 - Node.js support is currently `>=24 <25`.

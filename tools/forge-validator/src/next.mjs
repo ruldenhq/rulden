@@ -7,6 +7,12 @@ import {
   renderPrOperatorCommand,
 } from './pr-command-contract.mjs';
 
+import {
+  CLI_EXIT_SUCCESS,
+  isExplicitHelp,
+  writeHelp,
+} from './cli-usage.mjs';
+
 const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const defaultRepositoryRoot = path.resolve(packageDir, '..', '..');
 
@@ -195,6 +201,21 @@ export function renderRuldenNext(status) {
   return `${lines.join('\n')}\n`;
 }
 
+export function renderHelp() {
+  return [
+    'Rulden Next',
+    '',
+    'Usage:',
+    '  rulden next',
+    '  rulden next --help',
+    '',
+    'Options:',
+    '  --repo-root PATH',
+    '  --task TASK-XXXX',
+  ].join('\n');
+}
+
+
 function parseArgs(argv) {
   const options = { repositoryRoot: defaultRepositoryRoot, taskId: null };
 
@@ -216,9 +237,15 @@ function parseArgs(argv) {
 }
 
 export async function main(argv = process.argv.slice(2)) {
+  if (isExplicitHelp(argv)) {
+    return writeHelp(renderHelp());
+  }
+
   const options = parseArgs(argv);
   const status = await collectRuldenNext(options);
   process.stdout.write(renderRuldenNext(status));
+
+  return CLI_EXIT_SUCCESS;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

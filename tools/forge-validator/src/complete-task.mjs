@@ -2,10 +2,37 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import {
+  CLI_EXIT_FAILURE,
+  CLI_EXIT_SUCCESS,
+  isExplicitHelp,
+  missingRequiredArgument,
+  writeHelp,
+} from './cli-usage.mjs';
+
 const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const defaultRepositoryRoot = path.resolve(packageDir, '../..');
 
+export function renderHelp() {
+  return [
+    'Rulden Task Completion',
+    '',
+    'Usage:',
+    '  rulden task complete --id TASK-XXXX',
+    '  rulden task complete --help',
+    '',
+    'Options:',
+    '  --help, -h',
+  ].join('\n');
+}
+
+
 export function parseArgs(argv = process.argv.slice(2)) {
+  if (isExplicitHelp(argv)) {
+    return {
+      help: true,
+    };
+  }
   const args = {
     repositoryRoot: defaultRepositoryRoot,
     taskId: null,
@@ -41,6 +68,12 @@ export function parseArgs(argv = process.argv.slice(2)) {
     }
 
     throw new Error(`Unknown argument: ${arg}`);
+  }
+
+  if (!args.taskId) {
+    throw new Error(
+      missingRequiredArgument('--id'),
+    );
   }
 
   return args;
@@ -212,15 +245,22 @@ export function renderCompletionResult(result) {
   ].join('\n');
 }
 
-export async function main() {
-  const args = parseArgs();
+export async function main(argv = process.argv.slice(2)) {
+  const args = parseArgs(argv);
+
+  if (args.help) {
+    return writeHelp(renderHelp());
+  }
+
   const result = await completeTask(args);
   console.log(renderCompletionResult(result));
+
+  return CLI_EXIT_SUCCESS;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((error) => {
     console.error(error.message);
-    process.exitCode = 1;
+    process.exitCode = CLI_EXIT_FAILURE;
   });
 }
