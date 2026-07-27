@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0082` — Harden retry composition and diagnostic output safety (`ready_for_pr`).
+- [ ] No active task.
 
 ## Next
 
-- [ ] Prepare PR for `TASK-0082`.
+- [ ] Define the next task.
 
 ## Later
 
@@ -14,6 +14,7 @@
 
 ## Completed
 
+- [x] `TASK-0082` — Harden retry composition and diagnostic output safety (`completed`, 2026-07-27).
 - [x] `TASK-0081` — Reconcile public beta state and establish the Rulden 1.0 readiness baseline (`completed`, 2026-07-27).
 - [x] `TASK-0080` — Harden completion PR operator reliability, recovery, and diagnostics (`completed`, 2026-07-26).
 - [x] `TASK-0079` — Artifact integrity hardening and evidence quality gates (`completed`, 2026-07-26).
