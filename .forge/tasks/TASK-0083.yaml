@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0083
 title: "Reconcile CLI routing, help, and lifecycle recommendations"
-status: ready_for_pr
+status: completed
 workflow: .forge/workflows/feature.yaml
 
 goal: "Make the packaged Rulden pull-request command surface internally consistent by aligning top-level routing, runtime argument parsing, help text, documentation, and lifecycle recommendations, while ensuring that completion actions are recommended only after implementation delivery has been positively established."
