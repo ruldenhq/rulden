@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { completeTask } from "./complete-task.mjs";
 import { validateRepository } from "./validate.mjs";
 import {
+  singleAttemptRetryOptions,
   isTransientGithubFailure,
   retryOperatorOperation,
   retryOperatorOperationSync,
@@ -1781,7 +1782,10 @@ export async function executeCompletionPr({
       taskId,
       branchName,
       commandRunner,
-      retryOptions,
+      retryOptions:
+        singleAttemptRetryOptions(
+          retryOptions,
+        ),
     });
 
   let recoveredState;

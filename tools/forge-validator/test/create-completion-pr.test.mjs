@@ -1539,8 +1539,27 @@ test(
           taskId: TASK_ID,
           branchName: BRANCH,
 
-          discoverStateFn() {
+          discoverStateFn(options) {
             discoveryCalls += 1;
+
+            if (discoveryCalls > 1) {
+              assert.equal(
+                options.retryOptions.maxAttempts,
+                1,
+              );
+
+              assert.equal(
+                options.retryOptions.delayMs,
+                0,
+              );
+
+              assert.equal(
+                typeof options.retryOptions.sleep,
+                "function",
+              );
+
+              options.retryOptions.sleep();
+            }
 
             const state =
               states.shift();

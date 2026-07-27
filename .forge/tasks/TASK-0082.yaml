@@ -1,0 +1,119 @@
+schema_version: 1
+
+id: TASK-0082
+title: "Harden retry composition and diagnostic output safety"
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+
+goal: "Eliminate confirmed nested retry amplification in completion pull-request recovery, codify a single retry owner for completion and merge operator operations, and ensure retry diagnostics are centrally redacted, bounded, control-character safe, and actionable without changing public CLI commands or mutation-at-most-once guarantees."
+
+in_scope:
+  - Trace and document retry ownership across completion pull-request discovery, completion recovery, merge pull-request discovery, and post-mutation merge recovery.
+  - Remove the confirmed completion pull-request rediscovery pattern in which an outer retry operation invokes an inner discovery operation with the same multi-attempt retry policy.
+  - Ensure each logical operator operation has exactly one multi-attempt retry owner and that any nested discovery call executes at most once per outer attempt without its own delay.
+  - Preserve and regression-test the existing merge recovery boundary that constrains nested pull-request discovery to one attempt.
+  - Keep retries limited to explicitly classified transient, read-only GitHub discovery failures.
+  - Preserve fail-fast behavior for authentication, authorization, validation, failed-check, mergeability, branch-topology, repository-state, task-state, and other deterministic failures.
+  - Preserve mutation-at-most-once behavior for completion pull-request creation and implementation or completion pull-request merging.
+  - Introduce one shared diagnostic sanitization boundary for retry failures emitted by completion and merge operator workflows.
+  - Redact supported secret-bearing patterns from diagnostic messages, commands, stdout, and stderr, including authorization headers, common GitHub and npm token formats, credential-bearing URLs, and sensitive key-value assignments.
+  - Remove ANSI terminal sequences and deterministically escape unsafe control characters while preserving readable line boundaries.
+  - Apply explicit per-field and total diagnostic size limits with stable truncation markers.
+  - Preserve actionable safe fields including operation stage, command identity, exit status, attempt count, mutation state, error classification, and recovery recommendation.
+  - Add deterministic unit and regression tests that use injected command runners and injected sleep functions, perform no real network calls, and perform no real delay.
+  - Update docs/RELEASE_READINESS_1_0.md with exact implementation and verification evidence for P1-11 and P1-12 without overstating broader CLI diagnostic coverage.
+  - Run focused tests, canonical verification, and the complete TASK-0082 lifecycle artifact chain.
+
+out_of_scope:
+  - Adding or removing public CLI commands, flags, aliases, output modes, or machine-readable schemas.
+  - Fixing the broader help and parser inconsistencies recorded for TASK-0083.
+  - Unifying rulden next and rulden pr status decision logic.
+  - Changing pull-request registration polling in pr-watch.mjs.
+  - Applying a repository-wide rewrite of every CLI error message, logger, status renderer, or non-retry diagnostic path.
+  - Retrying mutation commands such as pull-request creation, push, or merge.
+  - Increasing default retry counts, adding unbounded retries, or adding real delays to tests.
+  - Changing artifact contracts, workflow schemas, task lifecycle semantics, or completed task history.
+  - Changing package identity, package metadata, lockfiles, GitHub Actions workflows, repository settings, release configuration, tags, releases, or npm publication state.
+  - Performing real GitHub or npm network integration tests.
+  - Refactoring unrelated Rulden architecture or files solely because of file size or stylistic preference.
+  - Editing or deleting completed TASK-0001 through TASK-0081 contracts or lifecycle artifacts.
+  - Automatically creating commits, pushes, pull requests, merges, tags, releases, or publications during implementation.
+
+allowed_files:
+  - .forge/tasks/TASK-0082.yaml
+  - docs/TASKS.md
+  - docs/RELEASE_READINESS_1_0.md
+  - .forge/artifacts/TASK-0082/plan-001.md
+  - .forge/artifacts/TASK-0082/build-report-001.md
+  - .forge/artifacts/TASK-0082/test-report-001.md
+  - .forge/artifacts/TASK-0082/review-report-001.md
+  - tools/forge-validator/src/completion-pr.mjs
+  - tools/forge-validator/src/merge-pr.mjs
+  - tools/forge-validator/src/operator-retry.mjs
+  - tools/forge-validator/src/operator-diagnostics.mjs
+  - tools/forge-validator/test/create-completion-pr.test.mjs
+  - tools/forge-validator/test/merge-pr.test.mjs
+  - tools/forge-validator/test/operator-retry.test.mjs
+  - tools/forge-validator/test/operator-diagnostics.test.mjs
+  - tools/forge-validator/test/distribution-contract.test.mjs
+  - tools/forge-validator/test/helpers/distribution-fixture.mjs
+
+protected_files:
+  - .github/workflows/forge-contracts.yml
+  - .github/workflows/npm-publish.yml
+  - .github/workflows/pages.yml
+  - .github/workflows/security-history-scan.yml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - tools/forge-validator/package.json
+  - tools/forge-validator/pnpm-lock.yaml
+  - tools/forge-validator/src/cli.mjs
+  - tools/forge-validator/src/implementation-pr.mjs
+  - tools/forge-validator/src/operator-command.mjs
+  - tools/forge-validator/src/operator-runner.mjs
+  - tools/forge-validator/src/pr-watch.mjs
+  - tools/forge-validator/src/next.mjs
+  - tools/forge-validator/src/pr-status.mjs
+  - completed TASK-0001..TASK-0081 contracts and artifacts
+
+acceptance_criteria:
+  - id: AC-01
+    description: Completion pull-request recovery has exactly one multi-attempt retry owner, and every nested completion pull-request discovery call executes at most once per outer attempt.
+  - id: AC-02
+    description: A configured maximum of N completion rediscovery attempts produces no more than N read-only GitHub discovery calls rather than a multiplicative N-by-N call count.
+  - id: AC-03
+    description: Merge pull-request discovery and post-mutation recovery preserve one retry owner per logical operation, including regression coverage for the existing single-attempt nested discovery boundary.
+  - id: AC-04
+    description: Explicitly classified transient read-only GitHub discovery failures retry within the configured bound, while authentication, authorization, validation, failed-check, mergeability, repository-state, task-state, and other deterministic failures execute exactly once.
+  - id: AC-05
+    description: Completion pull-request creation and pull-request merge mutations remain at-most-once even when their subsequent read-only result discovery is delayed, ambiguous, or exhausted.
+  - id: AC-06
+    description: Retry failures pass through one shared diagnostic sanitization boundary before completion or merge operator output is rendered.
+  - id: AC-07
+    description: Diagnostic sanitization redacts supported authorization headers, GitHub and npm token formats, credential-bearing URLs, and sensitive key-value assignments from messages, commands, stdout, and stderr without emitting the original secret values.
+  - id: AC-08
+    description: Diagnostic sanitization removes ANSI terminal sequences, deterministically escapes unsafe control characters, preserves readable line boundaries, and cannot inject misleading terminal control behavior.
+  - id: AC-09
+    description: Diagnostic stdout, stderr, individual fields, and total rendered output have deterministic size limits and stable truncation markers that are covered by boundary tests.
+  - id: AC-10
+    description: Sanitized exhausted-retry output remains actionable and reports the safe operation stage, command identity, exit status, attempts, maximum attempts, mutation state, failure classification, and concrete recovery recommendation.
+  - id: AC-11
+    description: Existing dirty-tree, branch-topology, task-status, local and remote HEAD identity, pull-request identity, changed-file, check, mergeability, and fail-closed mutation gates remain enforced.
+  - id: AC-12
+    description: Retry and diagnostic tests are deterministic, use injected command and sleep dependencies, perform no real network calls, perform no real delay, and assert exact call counts and mutation counts.
+  - id: AC-13
+    description: The packaged distribution includes every new runtime source module required by the implementation, and installed-package contract tests continue to pass.
+  - id: AC-14
+    description: docs/RELEASE_READINESS_1_0.md records exact evidence for the resolved retry-composition and retry-diagnostic findings while clearly leaving unrelated CLI-wide diagnostic and parser work open.
+  - id: AC-15
+    description: Focused completion, merge, retry, diagnostic, and distribution tests pass, followed by the canonical Rulden verify command.
+  - id: AC-16
+    description: TASK-0082 plan, build report, test report, and review report contain task-specific evidence, form the required artifact chain, contain no scaffold residue, and pass canonical validation.
+  - id: AC-17
+    description: TASK-0082 introduces no public CLI command, flag, workflow-schema, artifact-schema, package-metadata, release, registry, repository-setting, tag, or publication change.
+
+required_checks:
+  - verify
