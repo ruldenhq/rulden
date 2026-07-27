@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0084
 title: "Standardize CLI help, argument failures, and exit codes"
-status: ready_for_pr
+status: completed
 workflow: .forge/workflows/feature.yaml
 
 goal: "Establish consistent public CLI help and failure semantics across the current Rulden command surface without breaking the existing beta exit-code compatibility contract."
