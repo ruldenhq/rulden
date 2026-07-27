@@ -24,6 +24,22 @@ import {
   verifyOperatorRepository,
 } from "./operator-command.mjs";
 
+import {
+  getPrOperatorContract,
+  renderPrOperatorCommand,
+} from "./pr-command-contract.mjs";
+
+const IMPLEMENTATION_PR_CONTRACT =
+  getPrOperatorContract(
+    "create-implementation",
+  );
+
+if (!IMPLEMENTATION_PR_CONTRACT) {
+  throw new Error(
+    "Missing create-implementation PR command contract.",
+  );
+}
+
 const IMPLEMENTATION_PR_FIELDS = [
   "number",
   "state",
@@ -60,14 +76,27 @@ export function renderImplementationPrHelp() {
     "Rulden Implementation PR",
     "",
     "Usage:",
-    '  rulden pr create-implementation -- --id TASK-XXXX --title "TASK-XXXX: Implementation"',
+    `  ${renderPrOperatorCommand(
+      "create-implementation",
+      {
+        id: "TASK-XXXX",
+        title:
+          "TASK-XXXX: Implementation",
+        branch:
+          "task/TASK-XXXX-example",
+      },
+    )}`,
     "",
     "Options:",
     "  --repo-root PATH  Consumer repository root.",
-    "  --id TASK-XXXX   Task contract to validate.",
-    "  --title TEXT      Pull-request title.",
-    "  --branch BRANCH   Explicit implementation branch.",
-    "  --help            Show this help.",
+    "  --id TASK-XXXX    Task contract to validate.",
+    "  --title TEXT       Pull-request title.",
+    "  --branch BRANCH    Optional explicit implementation branch.",
+    "  --help             Show this help.",
+    "",
+    "Argument forms:",
+    "  The -- separator is optional.",
+    "  Value options accept --flag value and --flag=value.",
     "",
     "Behavior:",
     "  Validates the task, artifacts, working tree, branch, and exact HEAD.",
@@ -96,12 +125,8 @@ export function parseImplementationPrArgs(argv) {
   const parsed = parseStrictFlags(
     args,
     {
-      valueFlags: [
-        "--repo-root",
-        "--id",
-        "--title",
-        "--branch",
-      ],
+      valueFlags:
+          IMPLEMENTATION_PR_CONTRACT.valueFlags,
     },
   );
 

@@ -45,18 +45,41 @@ function lifecycleState({
   };
 }
 
+function mainDeliveryState(overrides = {}) {
+  return {
+    state: 'not_applicable',
+    reason: null,
+    mergeCommitOid: null,
+    localMain: null,
+    originMain: null,
+    containsMergeCommit: false,
+    ...overrides,
+  };
+}
+
 function prStatus({
   lifecycleStatus = lifecycleState(),
   taskId = lifecycleStatus.taskBoard.activeTaskId,
-  taskStatus = extractTaskStatusFromLifecycleStatus(lifecycleStatus),
-  implementationPr = notApplicablePrStatus('implementation'),
-  completionPr = notApplicablePrStatus('completion', taskId ? completionBranchForTask(taskId) : null),
+  taskStatus = extractTaskStatusFromLifecycleStatus(
+    lifecycleStatus,
+  ),
+  implementationPr = notApplicablePrStatus(
+    'implementation',
+  ),
+  mainDelivery = mainDeliveryState(),
+  completionPr = notApplicablePrStatus(
+    'completion',
+    taskId
+      ? completionBranchForTask(taskId)
+      : null,
+  ),
 } = {}) {
   return {
     lifecycleStatus,
     taskId,
     taskStatus,
     implementationPr,
+    mainDelivery,
     completionPr,
   };
 }
@@ -78,46 +101,77 @@ function missingPr(kind, headBranch) {
   };
 }
 
-function openPr(kind, headBranch, checks, mergeable = 'MERGEABLE') {
+function openPr(
+  kind,
+  headBranch,
+  checks,
+  mergeable = 'MERGEABLE',
+) {
   return {
     kind,
     headBranch,
     lookupState: 'resolved',
     pr: {
-      number: kind === 'implementation' ? 12 : 13,
-      title: kind === 'implementation' ? 'TASK-0042: Implementation' : 'Complete TASK-0042',
-      url: `https://example.test/${kind}`,
+      number:
+        kind === 'implementation'
+          ? 12
+          : 13,
+      title:
+        kind === 'implementation'
+          ? 'TASK-0042: Implementation'
+          : 'Complete TASK-0042',
+      body:
+        kind === 'implementation'
+          ? [
+            '## Summary',
+            '',
+            'Implementation PR for TASK-0042.',
+            '',
+            '- .forge/artifacts/TASK-0042/plan-001.md',
+          ].join('\n')
+          : '',
+      url:
+        `https://example.test/${kind}`,
       state: 'OPEN',
       headRefName: headBranch,
+      headRefOid:
+        'dddddddddddddddddddddddddddddddddddddddd',
       baseRefName: 'main',
       mergeable,
       reviewDecision: '',
       isDraft: false,
+      mergedAt: null,
+      mergeCommit: null,
     },
     checks,
   };
 }
 
 function mergedPr(kind, headBranch) {
-  return {
-    ...openPr(kind, headBranch, {
+  const opened = openPr(
+    kind,
+    headBranch,
+    {
       status: 'passing',
       total: 1,
       passing: 1,
       failing: 0,
       pending: 0,
       skipped: 0,
-    }),
+    },
+  );
+
+  return {
+    ...opened,
     pr: {
-      ...openPr(kind, headBranch, {
-        status: 'passing',
-        total: 1,
-        passing: 1,
-        failing: 0,
-        pending: 0,
-        skipped: 0,
-      }).pr,
+      ...opened.pr,
       state: 'MERGED',
+      mergedAt:
+        '2026-07-27T00:00:00Z',
+      mergeCommit: {
+        oid:
+          'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      },
     },
   };
 }
@@ -173,7 +227,7 @@ test('ready_for_pr task branch with missing implementation PR recommends Rulden 
   const action = computePrStatusNextAction(status);
 
   assert.equal(action.action, 'Create implementation PR for TASK-0042.');
-  assert.equal(action.suggestedCommand, 'rulden pr create-implementation -- --id TASK-0042 --title "TASK-0042: Implementation"');
+  assert.equal(action.suggestedCommand, 'rulden pr create-implementation -- --id TASK-0042 --title "TASK-0042: Implementation" --branch task/TASK-0042-example');
 });
 
 test('ready_for_pr task branch with pending implementation PR recommends waiting', () => {
@@ -212,35 +266,222 @@ test('ready_for_pr task branch with passing implementation PR recommends Rulden 
   assert.equal(action.suggestedCommand, 'rulden pr merge-implementation -- --pr 12 --id TASK-0042 --branch task/TASK-0042-example');
 });
 
-test('ready_for_pr main branch with missing completion PR recommends Rulden create-completion', () => {
+test('ready_for_pr main without implementation evidence fails closed', () => {
   const status = prStatus({
-    lifecycleStatus: lifecycleState({ branch: 'main' }),
-    completionPr: missingPr('completion', 'chore/complete-TASK-0042'),
+    lifecycleStatus: lifecycleState({
+      branch: 'main',
+    }),
+    implementationPr: missingPr(
+      'implementation',
+      null,
+    ),
+    completionPr: missingPr(
+      'completion',
+      'chore/complete-TASK-0042',
+    ),
   });
 
-  const action = computePrStatusNextAction(status);
+  const action =
+    computePrStatusNextAction(status);
 
-  assert.equal(action.action, 'Create completion PR for TASK-0042.');
-  assert.equal(action.suggestedCommand, 'rulden pr create-completion -- --id TASK-0042 --branch chore/complete-TASK-0042');
+  assert.match(
+    action.action,
+    /no matching implementation PR was found/,
+  );
+
+  assert.match(
+    action.suggestedCommand,
+    /gh pr list --state all --search "TASK-0042"/,
+  );
+
+  assert.doesNotMatch(
+    action.suggestedCommand,
+    /create-completion/,
+  );
 });
 
-test('ready_for_pr main branch with passing completion PR recommends Rulden merge-completion', () => {
+test('ready_for_pr main with ambiguous implementation evidence fails closed', () => {
   const status = prStatus({
-    lifecycleStatus: lifecycleState({ branch: 'main' }),
-    completionPr: openPr('completion', 'chore/complete-TASK-0042', {
-      status: 'passing',
-      total: 1,
-      passing: 1,
-      failing: 0,
-      pending: 0,
-      skipped: 0,
+    lifecycleStatus: lifecycleState({
+      branch: 'main',
+    }),
+    implementationPr: {
+      kind: 'implementation',
+      headBranch: null,
+      lookupState: 'ambiguous',
+      pr: null,
+      candidates: [
+        { number: 12 },
+        { number: 11 },
+      ],
+      checks: {
+        status: 'not_applicable',
+        total: 0,
+        passing: 0,
+        failing: 0,
+        pending: 0,
+        skipped: 0,
+      },
+    },
+  });
+
+  const action =
+    computePrStatusNextAction(status);
+
+  assert.match(
+    action.action,
+    /discovery is ambiguous/,
+  );
+
+  assert.doesNotMatch(
+    action.suggestedCommand,
+    /create-completion/,
+  );
+});
+
+test('ready_for_pr main with open passing implementation PR requires its branch', () => {
+  const status = prStatus({
+    lifecycleStatus: lifecycleState({
+      branch: 'main',
+    }),
+    implementationPr: openPr(
+      'implementation',
+      'task/TASK-0042-example',
+      {
+        status: 'passing',
+        total: 1,
+        passing: 1,
+        failing: 0,
+        pending: 0,
+        skipped: 0,
+      },
+    ),
+  });
+
+  const action =
+    computePrStatusNextAction(status);
+
+  assert.equal(
+    action.suggestedCommand,
+    'git switch task/TASK-0042-example && rulden pr status',
+  );
+});
+
+test('ready_for_pr main with merged implementation and stale local main recommends synchronization', () => {
+  const status = prStatus({
+    lifecycleStatus: lifecycleState({
+      branch: 'main',
+    }),
+    implementationPr: mergedPr(
+      'implementation',
+      'task/TASK-0042-example',
+    ),
+    mainDelivery: mainDeliveryState({
+      state: 'stale',
+      reason:
+        'local_main_differs_from_origin_main',
+      mergeCommitOid:
+        'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      localMain:
+        'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+      originMain:
+        'cccccccccccccccccccccccccccccccccccccccc',
     }),
   });
 
-  const action = computePrStatusNextAction(status);
+  const action =
+    computePrStatusNextAction(status);
 
-  assert.equal(action.action, 'Merge completion PR #13 for TASK-0042.');
-  assert.equal(action.suggestedCommand, 'rulden pr merge-completion -- --pr 13 --id TASK-0042 --branch chore/complete-TASK-0042');
+  assert.equal(
+    action.suggestedCommand,
+    'git pull --ff-only origin main && rulden pr status',
+  );
+});
+
+test('ready_for_pr synchronized main with merged implementation and missing completion PR recommends create-completion', () => {
+  const status = prStatus({
+    lifecycleStatus: lifecycleState({
+      branch: 'main',
+    }),
+    implementationPr: mergedPr(
+      'implementation',
+      'task/TASK-0042-example',
+    ),
+    mainDelivery: mainDeliveryState({
+      state: 'synchronized',
+      mergeCommitOid:
+        'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      localMain:
+        'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+      originMain:
+        'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+      containsMergeCommit: true,
+    }),
+    completionPr: missingPr(
+      'completion',
+      'chore/complete-TASK-0042',
+    ),
+  });
+
+  const action =
+    computePrStatusNextAction(status);
+
+  assert.equal(
+    action.action,
+    'Create completion PR for TASK-0042.',
+  );
+
+  assert.equal(
+    action.suggestedCommand,
+    'rulden pr create-completion -- --id TASK-0042 --branch chore/complete-TASK-0042',
+  );
+});
+
+test('ready_for_pr synchronized main with passing completion PR recommends merge-completion', () => {
+  const status = prStatus({
+    lifecycleStatus: lifecycleState({
+      branch: 'main',
+    }),
+    implementationPr: mergedPr(
+      'implementation',
+      'task/TASK-0042-example',
+    ),
+    mainDelivery: mainDeliveryState({
+      state: 'synchronized',
+      mergeCommitOid:
+        'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      localMain:
+        'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+      originMain:
+        'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+      containsMergeCommit: true,
+    }),
+    completionPr: openPr(
+      'completion',
+      'chore/complete-TASK-0042',
+      {
+        status: 'passing',
+        total: 1,
+        passing: 1,
+        failing: 0,
+        pending: 0,
+        skipped: 0,
+      },
+    ),
+  });
+
+  const action =
+    computePrStatusNextAction(status);
+
+  assert.equal(
+    action.action,
+    'Merge completion PR #13 for TASK-0042.',
+  );
+
+  assert.equal(
+    action.suggestedCommand,
+    'rulden pr merge-completion -- --pr 13 --id TASK-0042 --branch chore/complete-TASK-0042',
+  );
 });
 
 test('dirty working tree blocks remote PR action recommendations', () => {
@@ -424,6 +665,162 @@ test('no active task on main still recommends defining the next task', () => {
 
   assert.equal(action.action, 'Define the next task.');
   assert.equal(action.suggestedCommand, 'rulden task new --id TASK-XXXX --title "Task title"');
+});
+
+
+test('collectPrStatus establishes merged implementation delivery on synchronized main', async () => {
+  const lifecycleStatus = lifecycleState({
+    branch: 'main',
+  });
+
+  const mergeOid =
+    'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+
+  const mainOid =
+    'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+
+  async function fakeGh(
+    _repositoryRoot,
+    args,
+  ) {
+    const command = args.join(' ');
+
+    if (
+      command.startsWith('pr list')
+      && !command.includes('--head')
+    ) {
+      return {
+        stdout: JSON.stringify([
+          {
+            number: 12,
+            title:
+              'TASK-0042: Implementation',
+            body: [
+              '## Summary',
+              '',
+              'Implementation PR for TASK-0042.',
+              '',
+              '- .forge/artifacts/TASK-0042/plan-001.md',
+            ].join('\n'),
+            url:
+              'https://example.test/implementation',
+            state: 'MERGED',
+            isDraft: false,
+            headRefName:
+              'task/TASK-0042-example',
+            headRefOid:
+              'dddddddddddddddddddddddddddddddddddddddd',
+            baseRefName: 'main',
+            mergeable: 'UNKNOWN',
+            reviewDecision: '',
+            mergedAt:
+              '2026-07-27T00:00:00Z',
+            mergeCommit: {
+              oid: mergeOid,
+            },
+          },
+        ]),
+        stderr: '',
+      };
+    }
+
+    if (
+      command.startsWith('pr checks 12')
+    ) {
+      return {
+        stdout: JSON.stringify([
+          {
+            name:
+              'Rulden Contracts',
+            state: 'SUCCESS',
+            bucket: 'pass',
+            link:
+              'https://example.test/check',
+          },
+        ]),
+        stderr: '',
+      };
+    }
+
+    if (
+      command.includes(
+        '--head chore/complete-TASK-0042',
+      )
+    ) {
+      return {
+        stdout: '[]',
+        stderr: '',
+      };
+    }
+
+    throw new Error(
+      `Unexpected gh command: ${command}`,
+    );
+  }
+
+  async function fakeGit(
+    _repositoryRoot,
+    args,
+  ) {
+    const command = args.join(' ');
+
+    if (
+      command === 'rev-parse main'
+      || command === 'rev-parse origin/main'
+    ) {
+      return {
+        stdout: `${mainOid}\n`,
+        stderr: '',
+      };
+    }
+
+    if (
+      command
+      === `merge-base --is-ancestor ${mergeOid} main`
+    ) {
+      return {
+        stdout: '',
+        stderr: '',
+      };
+    }
+
+    throw new Error(
+      `Unexpected git command: ${command}`,
+    );
+  }
+
+  const status = await collectPrStatus({
+    repositoryRoot:
+      '/tmp/rulden-pr-status-test',
+    lifecycleStatus,
+    runGh: fakeGh,
+    runGit: fakeGit,
+  });
+
+  assert.equal(
+    status.implementationPr.lookupState,
+    'resolved',
+  );
+
+  assert.equal(
+    status.implementationPr.pr.number,
+    12,
+  );
+
+  assert.equal(
+    status.mainDelivery.state,
+    'synchronized',
+  );
+
+  assert.equal(
+    status.mainDelivery.containsMergeCommit,
+    true,
+  );
+
+  assert.equal(
+    status.nextAction.action,
+    'Create completion PR for TASK-0042.',
+  );
 });
 
 test('collectPrStatus derives workflow task and completion PR on completion branch', async () => {

@@ -5,6 +5,11 @@ import { realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import {
+  renderPrOperatorCommand,
+  resolvePrOperatorInvocation,
+} from "./pr-command-contract.mjs";
+
 import { readPackageVersion } from "./version.mjs";
 
 const currentFile = fileURLToPath(import.meta.url);
@@ -44,59 +49,6 @@ function stripSeparator(args) {
   return args;
 }
 
-
-const prOperatorRuntimeByCommand = Object.freeze({
-  "create-implementation": {
-    script: "implementation-pr.mjs",
-    prefixArgs: [],
-  },
-  "merge-implementation": {
-    script: "merge-pr.mjs",
-    prefixArgs: [
-      "--kind",
-      "implementation",
-    ],
-  },
-  "merge-completion": {
-    script: "merge-pr.mjs",
-    prefixArgs: [
-      "--kind",
-      "completion",
-    ],
-  },
-});
-
-function stripOptionalPrOperatorSeparator(args) {
-  return args[0] === "--" ? args.slice(1) : args;
-}
-
-function readRequiredFlag(args, flagName) {
-  const index = args.indexOf(flagName);
-
-  if (index === -1 || index + 1 >= args.length || args[index + 1].startsWith("--")) {
-    throw new Error(`Missing required ${flagName} argument.`);
-  }
-
-  return args[index + 1];
-}
-
-function rejectUnknownPrOperatorArgs(args, allowedFlags) {
-  const allowed = new Set(allowedFlags);
-
-  for (let index = 0; index < args.length; index += 1) {
-    const value = args[index];
-
-    if (!value.startsWith("--")) {
-      continue;
-    }
-
-    if (!allowed.has(value)) {
-      throw new Error(`Unknown argument: ${value}.`);
-    }
-
-    index += 1;
-  }
-}
 
 export function resolveCallerRepositoryRoot(
   cwd = process.cwd(),
@@ -138,87 +90,18 @@ export function resolvePrOperatorCommand(argv) {
     ...rawArgs
   ] = argv;
 
-  const runtime =
-    prOperatorRuntimeByCommand[command];
-
-  if (
-    group !== "pr"
-    || !runtime
-  ) {
+  if (group !== "pr") {
     return null;
   }
 
-  const args =
-    stripOptionalPrOperatorSeparator(
+  const invocation =
+    resolvePrOperatorInvocation(
+      command,
       rawArgs,
     );
 
-  const helpOnly = (
-    args.length === 1
-    && [
-      "--help",
-      "-h",
-    ].includes(args[0])
-  );
-
-  if (helpOnly) {
-    return {
-      command: process.execPath,
-      args: [
-        path.join(
-          srcDir,
-          runtime.script,
-        ),
-        args[0],
-      ],
-    };
-  }
-
-  if (
-    command
-    === "create-implementation"
-  ) {
-    rejectUnknownPrOperatorArgs(
-      args,
-      [
-        "--id",
-        "--title",
-      ],
-    );
-
-    readRequiredFlag(
-      args,
-      "--id",
-    );
-
-    readRequiredFlag(
-      args,
-      "--title",
-    );
-  } else {
-    rejectUnknownPrOperatorArgs(
-      args,
-      [
-        "--pr",
-        "--id",
-        "--branch",
-      ],
-    );
-
-    readRequiredFlag(
-      args,
-      "--pr",
-    );
-
-    readRequiredFlag(
-      args,
-      "--id",
-    );
-
-    readRequiredFlag(
-      args,
-      "--branch",
-    );
+  if (!invocation) {
+    return null;
   }
 
   return {
@@ -226,10 +109,10 @@ export function resolvePrOperatorCommand(argv) {
     args: [
       path.join(
         srcDir,
-        runtime.script,
+        invocation.script,
       ),
-      ...runtime.prefixArgs,
-      ...args,
+      ...invocation.prefixArgs,
+      ...invocation.args,
     ],
   };
 }
@@ -333,14 +216,6 @@ export function resolveCommand(rawArgs) {
       return {
         kind: "node-script",
         script: "pr-watch.mjs",
-        args: stripSeparator(prRest),
-      };
-    }
-
-    if (prSubcommand === "create-completion") {
-      return {
-        kind: "repository-node-script",
-        script: "completion-pr.mjs",
         args: stripSeparator(prRest),
       };
     }
@@ -586,15 +461,55 @@ if (isDirectExecution()) {
 export function renderHelp() {
   const baseHelp = baseRenderHelp();
 
-  if (baseHelp.includes("rulden pr create-implementation")) {
-    return baseHelp;
-  }
+  const prCommands = [
+    renderPrOperatorCommand(
+      "create-implementation",
+      {
+        id: "TASK-XXXX",
+        title:
+          "TASK-XXXX: Implementation",
+        branch:
+          "task/TASK-XXXX-example",
+      },
+    ),
+    renderPrOperatorCommand(
+      "merge-implementation",
+      {
+        pr: 123,
+        id: "TASK-XXXX",
+        branch:
+          "task/TASK-XXXX-example",
+      },
+    ),
+    renderPrOperatorCommand(
+      "create-completion",
+      {
+        id: "TASK-XXXX",
+        branch:
+          "chore/complete-TASK-XXXX",
+      },
+    ),
+    renderPrOperatorCommand(
+      "merge-completion",
+      {
+        pr: 124,
+        id: "TASK-XXXX",
+        branch:
+          "chore/complete-TASK-XXXX",
+      },
+    ),
+  ];
 
-  return `${baseHelp}
-
-PR operator commands:
-  rulden pr create-implementation -- --id TASK-XXXX --title "TASK-XXXX: Implementation"
-  rulden pr merge-implementation -- --pr 123 --id TASK-XXXX --branch task/TASK-XXXX-example
-  rulden pr create-completion -- --id TASK-XXXX --branch chore/complete-TASK-XXXX
-  rulden pr merge-completion -- --pr 124 --id TASK-XXXX --branch chore/complete-TASK-XXXX`;
+  return [
+    baseHelp,
+    "",
+    "PR operator commands:",
+    ...prCommands.map(
+      (command) => `  ${command}`,
+    ),
+    "",
+    "PR argument forms:",
+    "  The -- separator is optional.",
+    "  Value options accept both --flag value and --flag=value.",
+  ].join("\n");
 }

@@ -13,6 +13,27 @@ import {
   renderOperatorRetryError,
 } from "./operator-retry.mjs";
 
+import {
+  parseStrictFlags,
+  stripOptionalSeparator,
+} from "./operator-command.mjs";
+
+import {
+  getPrOperatorContract,
+  renderPrOperatorCommand,
+} from "./pr-command-contract.mjs";
+
+const COMPLETION_PR_CONTRACT =
+  getPrOperatorContract(
+    "create-completion",
+  );
+
+if (!COMPLETION_PR_CONTRACT) {
+  throw new Error(
+    "Missing create-completion PR command contract.",
+  );
+}
+
 const SHA_PATTERN = /^[0-9a-f]{40}$/;
 
 const REQUIRED_COMPLETION_FILES = Object.freeze([
@@ -1097,133 +1118,61 @@ export function discoverCompletionPrState({
 }
 
 
-function readCompletionCliValue(
-  argv,
-  index,
-  flagName,
-) {
-  const value = argv[index + 1];
-
-  if (
-    !value
-    || value.startsWith("--")
-  ) {
-    throw new Error(
-      `Missing value for ${flagName}.`,
-    );
-  }
-
-  return value;
-}
-
 export function parseCompletionPrArgs(
   argv = process.argv.slice(2),
 ) {
-  const parsed = {
-    help: false,
-    repositoryRoot: null,
-    taskId: null,
-    branchName: null,
-  };
+  const args =
+    stripOptionalSeparator(argv);
 
-  for (
-    let index = 0;
-    index < argv.length;
-    index += 1
+  if (
+    args.length === 1
+    && [
+      "--help",
+      "-h",
+    ].includes(args[0])
   ) {
-    const argument = argv[index];
-
-    if (argument === "--") {
-      continue;
-    }
-
-    if (
-      argument === "--help"
-      || argument === "-h"
-    ) {
-      parsed.help = true;
-      continue;
-    }
-
-    if (argument === "--repo-root") {
-      parsed.repositoryRoot =
-        readCompletionCliValue(
-          argv,
-          index,
-          "--repo-root",
-        );
-
-      index += 1;
-      continue;
-    }
-
-    if (argument.startsWith("--repo-root=")) {
-      parsed.repositoryRoot = argument.slice(
-        "--repo-root=".length,
-      );
-      continue;
-    }
-
-    if (argument === "--id") {
-      parsed.taskId =
-        readCompletionCliValue(
-          argv,
-          index,
-          "--id",
-        );
-
-      index += 1;
-      continue;
-    }
-
-    if (argument.startsWith("--id=")) {
-      parsed.taskId = argument.slice(
-        "--id=".length,
-      );
-      continue;
-    }
-
-    if (argument === "--branch") {
-      parsed.branchName =
-        readCompletionCliValue(
-          argv,
-          index,
-          "--branch",
-        );
-
-      index += 1;
-      continue;
-    }
-
-    if (argument.startsWith("--branch=")) {
-      parsed.branchName = argument.slice(
-        "--branch=".length,
-      );
-      continue;
-    }
-
-    throw new Error(
-      `Unknown argument: ${argument}`,
-    );
+    return {
+      help: true,
+      repositoryRoot: null,
+      taskId: null,
+      branchName: null,
+    };
   }
 
-  if (parsed.help) {
-    return parsed;
-  }
-
-  validateTaskId(parsed.taskId);
-
-  parsed.branchName ??=
-    completionBranchForTask(
-      parsed.taskId,
-    );
-
-  validateCompletionBranchName(
-    parsed.taskId,
-    parsed.branchName,
+  const parsed = parseStrictFlags(
+    args,
+    {
+      valueFlags:
+        COMPLETION_PR_CONTRACT.valueFlags,
+    },
   );
 
-  return parsed;
+  if (!parsed.id) {
+    fail(
+      "MISSING_TASK_ID",
+      "Missing required --id argument.",
+    );
+  }
+
+  const taskId =
+    validateTaskId(parsed.id);
+
+  const branchName =
+    parsed.branch
+    ?? completionBranchForTask(taskId);
+
+  validateCompletionBranchName(
+    taskId,
+    branchName,
+  );
+
+  return {
+    help: false,
+    repositoryRoot:
+      parsed["repo-root"] ?? null,
+    taskId,
+    branchName,
+  };
 }
 
 export function renderCompletionPrHelp() {
@@ -1231,13 +1180,24 @@ export function renderCompletionPrHelp() {
     "Rulden Completion PR",
     "",
     "Usage:",
-    "  rulden pr create-completion -- --id TASK-XXXX --branch chore/complete-TASK-XXXX",
+    `  ${renderPrOperatorCommand(
+      "create-completion",
+      {
+        id: "TASK-XXXX",
+        branch:
+          "chore/complete-TASK-XXXX",
+      },
+    )}`,
     "",
     "Options:",
-    "  --id TASK-XXXX",
-    "  --branch BRANCH",
     "  --repo-root PATH",
+    "  --id TASK-XXXX",
+    "  --branch BRANCH  Optional; defaults to chore/complete-TASK-XXXX.",
     "  --help",
+    "",
+    "Argument forms:",
+    "  The -- separator is optional.",
+    "  Value options accept --flag value and --flag=value.",
   ].join("\n");
 }
 

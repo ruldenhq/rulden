@@ -3,6 +3,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { collectLifecycleStatus } from './status.mjs';
+import {
+  renderPrOperatorCommand,
+} from './pr-command-contract.mjs';
 
 const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const defaultRepositoryRoot = path.resolve(packageDir, '..', '..');
@@ -98,18 +101,39 @@ export function detectNextPhase(status) {
   }
 
   if (taskStatus === 'ready_for_pr') {
-    const currentBranch = status.git?.branch ?? '';
+    const currentBranch =
+      status.git?.branch ?? '';
+
+    if (!status.git?.clean) {
+      return {
+        action:
+          'Review or clean local changes before remote PR actions.',
+        suggestedCommand:
+          'git status --short --branch',
+      };
+    }
 
     if (currentBranch === 'main') {
       return {
-        action: `Create completion PR for ${taskId}.`,
-        suggestedCommand: `rulden pr create-completion -- --id ${taskId} --branch chore/complete-${taskId}`,
+        action:
+          `Inspect implementation delivery before starting completion for ${taskId}.`,
+        suggestedCommand:
+          'rulden pr status',
       };
     }
 
     return {
-      action: `Create implementation PR for ${taskId}.`,
-      suggestedCommand: `rulden pr create-implementation -- --id ${taskId} --title "${taskId}: Implementation"`,
+      action:
+        `Create implementation PR for ${taskId}.`,
+      suggestedCommand:
+        renderPrOperatorCommand(
+          'create-implementation',
+          {
+            id: taskId,
+            title:
+              `${taskId}: Implementation`,
+          },
+        ),
     };
   }
 

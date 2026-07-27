@@ -758,6 +758,59 @@ test("parseCompletionPrArgs derives the canonical branch", () => {
   );
 });
 
+test("parseCompletionPrArgs accepts optional separator and equals forms", () => {
+  assert.deepEqual(
+    parseCompletionPrArgs([
+      "--",
+      "--repo-root=/repo",
+      `--id=${TASK_ID}`,
+      `--branch=${BRANCH}`,
+    ]),
+    {
+      help: false,
+      repositoryRoot: "/repo",
+      taskId: TASK_ID,
+      branchName: BRANCH,
+    },
+  );
+});
+
+test("parseCompletionPrArgs rejects duplicate options", () => {
+  assert.throws(
+    () =>
+      parseCompletionPrArgs([
+        "--id",
+        TASK_ID,
+        "--id",
+        TASK_ID,
+      ]),
+    /Argument may only be provided once: --id/,
+  );
+});
+
+test("parseCompletionPrArgs rejects unknown options", () => {
+  assert.throws(
+    () =>
+      parseCompletionPrArgs([
+        "--id",
+        TASK_ID,
+        "--unknown",
+        "value",
+      ]),
+    /Unknown argument: --unknown/,
+  );
+});
+
+test("parseCompletionPrArgs rejects missing option values", () => {
+  assert.throws(
+    () =>
+      parseCompletionPrArgs([
+        "--id",
+      ]),
+    /Missing value for --id/,
+  );
+});
+
 test("resolveCompletionRepositoryRoot uses git root", () => {
   const result =
     resolveCompletionRepositoryRoot({
