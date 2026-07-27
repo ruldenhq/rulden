@@ -6,6 +6,10 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
+import {
+  isExplicitHelp,
+} from './cli-usage.mjs';
+
 const currentFile = fileURLToPath(import.meta.url);
 const srcDir = path.dirname(currentFile);
 const packageRoot = path.resolve(srcDir, "..");
@@ -36,6 +40,14 @@ export function parseRunArgs(rawArgs) {
   }
 
   const rest = stripSeparator(rawRest);
+
+  if (isExplicitHelp(rest)) {
+    return {
+      kind: "help",
+      runnerName,
+    };
+  }
+
   let taskId = null;
 
   for (let index = 0; index < rest.length; index += 1) {

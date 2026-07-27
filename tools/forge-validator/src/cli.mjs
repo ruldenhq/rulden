@@ -6,10 +6,16 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
+  PR_OPERATOR_COMMANDS,
   renderPrOperatorCommand,
   resolvePrOperatorInvocation,
 } from "./pr-command-contract.mjs";
-
+import {
+  CLI_EXIT_FAILURE,
+  CLI_EXIT_SUCCESS,
+  isExplicitHelp,
+  writeHelp,
+} from "./cli-usage.mjs";
 import { readPackageVersion } from "./version.mjs";
 
 const currentFile = fileURLToPath(import.meta.url);
@@ -40,6 +46,12 @@ const artifactScriptByCommand = {
   new: "scaffold-artifact.mjs",
   finalize: "finalize-artifact.mjs",
 };
+
+const publicPrSubcommands = Object.freeze([
+  "status",
+  "watch",
+  ...PR_OPERATOR_COMMANDS,
+]);
 
 function stripSeparator(args) {
   if (args[0] === "--") {
@@ -139,6 +151,21 @@ export function runPrOperatorCommand(
 }
 
 
+export function renderVerifyHelp() {
+  return [
+    "Rulden Verify",
+    "",
+    "Usage:",
+    "  rulden verify",
+    "  rulden verify --help",
+    "",
+    "Behavior:",
+    "  Runs tests and contract validation.",
+    "  Explicit help does not run verification.",
+  ].join("\n");
+}
+
+
 function baseRenderHelp() {
   return [
     "Rulden CLI",
@@ -190,12 +217,23 @@ export function resolveCommand(rawArgs) {
   }
 
   if (command in scriptByCommand) {
+    const commandArgs = stripSeparator(
+      [
+        subcommand,
+        ...rest,
+      ].filter(
+        (value) => value !== undefined,
+      ),
+    );
+
     return {
-      kind: repositoryRootCommands.has(command)
-        ? "repository-root-node-script"
-        : "node-script",
+      kind:
+        repositoryRootCommands.has(command)
+        && !isExplicitHelp(commandArgs)
+          ? "repository-root-node-script"
+          : "node-script",
       script: scriptByCommand[command],
-      args: stripSeparator([subcommand, ...rest].filter((value) => value !== undefined)),
+      args: commandArgs,
     };
   }
 
@@ -205,10 +243,17 @@ export function resolveCommand(rawArgs) {
     const [prSubcommand, ...prRest] = prArgs;
 
     if (!prSubcommand || prSubcommand === "status") {
+      const statusArgs =
+        prSubcommand === "status"
+          ? stripSeparator(prRest)
+          : prArgs;
+
       return {
-        kind: "repository-root-node-script",
+        kind: isExplicitHelp(statusArgs)
+          ? "node-script"
+          : "repository-root-node-script",
         script: "pr-status.mjs",
-        args: prSubcommand === "status" ? stripSeparator(prRest) : prArgs,
+        args: statusArgs,
       };
     }
 
@@ -228,7 +273,7 @@ export function resolveCommand(rawArgs) {
 
     return {
       kind: "error",
-      message: `Unknown pr subcommand '${prSubcommand}'. Expected one of: status, watch.`,
+      message: `Unknown pr subcommand '${prSubcommand}'. Expected one of: ${publicPrSubcommands.join(", ")}.`,
     };
   }
 
@@ -258,10 +303,30 @@ export function resolveCommand(rawArgs) {
   }
 
   if (command === "verify") {
+    const verifyArgs = stripSeparator(
+      [
+        subcommand,
+        ...rest,
+      ].filter(
+        (value) => value !== undefined,
+      ),
+    );
+
+    if (isExplicitHelp(verifyArgs)) {
+      return {
+        kind: "command-help",
+        help: renderVerifyHelp(),
+      };
+    }
+
     return {
       kind: "package-script",
       command: "pnpm",
-      args: ["run", "verify", ...stripSeparator([subcommand, ...rest].filter((value) => value !== undefined))],
+      args: [
+        "run",
+        "verify",
+        ...verifyArgs,
+      ],
     };
   }
 
@@ -351,20 +416,23 @@ function spawnCommand(command, args, options = {}) {
 
 export async function runResolvedCommand(resolved) {
   if (resolved.kind === "help") {
-    console.log(renderHelp());
-    return 0;
+    return writeHelp(renderHelp());
+  }
+
+  if (resolved.kind === "command-help") {
+    return writeHelp(resolved.help);
   }
 
   if (resolved.kind === "version") {
     console.log(readPackageVersion());
-    return 0;
+    return CLI_EXIT_SUCCESS;
   }
 
   if (resolved.kind === "error") {
     console.error(resolved.message);
     console.error("");
     console.error(renderHelp());
-    return 1;
+    return CLI_EXIT_FAILURE;
   }
 
   if (resolved.kind === "repository-root-node-script") {
@@ -422,7 +490,7 @@ export async function runResolvedCommand(resolved) {
   }
 
   console.error("Internal CLI error: unsupported command resolution.");
-  return 1;
+  return CLI_EXIT_FAILURE;
 }
 
 export async function main(argv = process.argv.slice(2)) {

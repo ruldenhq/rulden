@@ -15,6 +15,14 @@ import {
 } from './artifact-types.mjs';
 import { validateRepository } from './validate.mjs';
 
+import {
+  CLI_EXIT_FAILURE,
+  CLI_EXIT_SUCCESS,
+  isExplicitHelp,
+  missingRequiredArgument,
+  writeHelp,
+} from './cli-usage.mjs';
+
 const srcDir = path.dirname(fileURLToPath(import.meta.url));
 const defaultRepositoryRoot = path.resolve(srcDir, '../../..');
 
@@ -58,11 +66,7 @@ export function renderHelp() {
 export function parseArgs(argv = process.argv.slice(2)) {
   const args = stripSeparator(argv);
 
-  if (
-    args.length === 0
-    || args.includes('--help')
-    || args.includes('-h')
-  ) {
+  if (isExplicitHelp(args)) {
     return {
       help: true,
     };
@@ -104,6 +108,24 @@ export function parseArgs(argv = process.argv.slice(2)) {
     }
 
     throw new Error(`Unknown argument: ${argument}`);
+  }
+
+  if (!result.taskId) {
+    throw new Error(
+      missingRequiredArgument('--id'),
+    );
+  }
+
+  if (!result.type) {
+    throw new Error(
+      missingRequiredArgument('--type'),
+    );
+  }
+
+  if (!result.attempt) {
+    throw new Error(
+      missingRequiredArgument('--attempt'),
+    );
   }
 
   return result;
@@ -531,12 +553,13 @@ export async function main(
   const args = parseArgs(argv);
 
   if (args.help) {
-    console.log(renderHelp());
-    return;
+    return writeHelp(renderHelp());
   }
 
   const result = await finalizeArtifact(args);
   console.log(renderFinalizeResult(result));
+
+  return CLI_EXIT_SUCCESS;
 }
 
 function isDirectExecution() {
@@ -552,6 +575,6 @@ function isDirectExecution() {
 if (isDirectExecution()) {
   main().catch((error) => {
     console.error(error.message);
-    process.exitCode = 1;
+    process.exitCode = CLI_EXIT_FAILURE;
   });
 }

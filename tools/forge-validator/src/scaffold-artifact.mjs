@@ -9,12 +9,39 @@ import {
 
 export { artifactTypes };
 
+import {
+  CLI_EXIT_FAILURE,
+  CLI_EXIT_SUCCESS,
+  isExplicitHelp,
+  missingRequiredArgument,
+  writeHelp,
+} from './cli-usage.mjs';
+
 const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const defaultRepositoryRoot = path.resolve(packageDir, '../..');
 
 
 
+export function renderHelp() {
+  return [
+    'Rulden Artifact Scaffold',
+    '',
+    'Usage:',
+    '  rulden artifact new --id TASK-XXXX --type TYPE',
+    '  rulden artifact new --help',
+    '',
+    'Options:',
+    '  --help, -h',
+  ].join('\n');
+}
+
+
 export function parseArgs(argv = process.argv.slice(2)) {
+  if (isExplicitHelp(argv)) {
+    return {
+      help: true,
+    };
+  }
   const args = {
     repositoryRoot: defaultRepositoryRoot,
     taskId: null,
@@ -62,6 +89,12 @@ export function parseArgs(argv = process.argv.slice(2)) {
     }
 
     throw new Error(`Unknown argument: ${arg}`);
+  }
+
+  if (!args.taskId) {
+    throw new Error(
+      missingRequiredArgument('--id'),
+    );
   }
 
   return args;
@@ -238,15 +271,22 @@ export function renderScaffoldResult(result) {
   ].join('\n');
 }
 
-export async function main() {
-  const args = parseArgs();
+export async function main(argv = process.argv.slice(2)) {
+  const args = parseArgs(argv);
+
+  if (args.help) {
+    return writeHelp(renderHelp());
+  }
+
   const result = await scaffoldArtifact(args);
   console.log(renderScaffoldResult(result));
+
+  return CLI_EXIT_SUCCESS;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((error) => {
     console.error(error.message);
-    process.exitCode = 1;
+    process.exitCode = CLI_EXIT_FAILURE;
   });
 }

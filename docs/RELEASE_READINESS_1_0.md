@@ -37,7 +37,7 @@ Primary unresolved release gates:
 - the publish workflow has never run;
 - trusted publishing has not been verified through npm;
 - branch protection and repository rulesets are unavailable;
-- non-PR public CLI help behavior remains inconsistent, while the PR operator routing, parser, help, documentation, and command-rendering subset is reconciled by TASK-0083;
+- public CLI help and the beta 0/1 exit baseline are standardized by TASK-0084; machine-readable output and repository-wide non-retry diagnostic normalization remain open;
 - `rulden next` and `rulden pr status` now enforce fail-closed implementation-delivery sequencing, while stable machine-readable recommendation output remains undefined;
 - retry composition and structured retry diagnostics are closed for the completion and merge operator paths by TASK-0082;
 - no verified private vulnerability-reporting route exists;
@@ -271,85 +271,70 @@ requires a public repository.
 
 ## 10. Public CLI contract
 
-Commands returning help and exit code 0:
+TASK-0084 standardizes the public help, stream, argument-failure, and beta
+exit-code baseline.
 
-- top-level `--help`;
-- `task check --help`;
-- `artifact finalize --help`;
-- `prompt --help`;
-- `pr watch --help`;
-- `pr create-implementation --help`;
-- `pr create-completion --help`;
-- `pr merge-implementation --help`;
-- `pr merge-completion --help`;
-- `release status --help`.
+The tested contract is:
 
-Commands rejecting `--help` with exit code 1:
+1. every public command form accepts `--help` and `-h`;
+2. explicit help exits with code 0;
+3. help is written to stdout and stderr remains empty;
+4. help works both inside and outside a Rulden repository;
+5. explicit help performs no repository discovery, validation, verification,
+   smoke, network, or mutation work;
+6. successful commands, version output, and explicit help use exit code 0;
+7. usage, validation, operational, verification, and safety failures use exit
+   code 1;
+8. TASK-0084 intentionally does not introduce exit code 2;
+9. missing required arguments are classified before value-format validation;
+10. the direct source runtime and npm-compatible installed package preserve
+    the same public behavior.
 
-- `status --help`;
-- `next --help`;
-- `task new --help`;
-- `task stage --help`;
-- `task complete --help`;
-- `artifact new --help`;
-- `pr status --help`.
+The matrix covers 47 command forms with both help aliases in both repository
+contexts, producing 94 help rows.
 
-Commands executing normal behavior instead of help:
+| Command family | Explicit help | Exit and streams | Repository dependency | TASK-0084 result |
+|---|---|---|---|---|
+| Top-level CLI and version | `--help`, `-h` where applicable | Exit 0; stdout only | None | Confirmed |
+| `status` and `next` | `--help`, `-h` | Exit 0; stdout only | None for help | Confirmed |
+| `validate`, `smoke`, and `verify` | `--help`, `-h` | Exit 0; stdout only | None for help | Confirmed; no operation executes |
+| `run inspect` and `run verify` | `--help`, `-h` | Exit 0; stdout only | None for help | Confirmed |
+| `task new`, `task stage`, and `task complete` | `--help`, `-h` | Exit 0; stdout only | None for help | Confirmed |
+| `task check` | Existing help contract preserved | Exit 0; stdout only | None for help | Confirmed |
+| `artifact new` and `artifact finalize` | `--help`, `-h` | Exit 0; stdout only | None for help | Confirmed |
+| `prompt` commands | Existing help contract preserved | Exit 0; stdout only | None for help | Confirmed |
+| `pr status` and `pr watch` | `--help`, `-h` | Exit 0; stdout only | None for help | Confirmed |
+| Four PR mutation commands | Generated shared help | Exit 0; stdout only | None for help | TASK-0083 contract preserved |
+| `release status` | Existing help contract preserved | Exit 0; stdout only | None for help | Confirmed |
 
-- `validate --help`;
-- `smoke --help`;
-- `verify --help`.
+Argument-failure corrections include:
 
-This is a P1 CLI contract defect. `--help` must not unexpectedly execute
-validation, smoke workflows, or full tests.
+- `rulden task new`, `task stage`, `task complete`, and `artifact new` without
+  an ID report `Missing required --id argument.` instead of a malformed-ID
+  diagnostic;
+- `rulden artifact finalize` without required arguments exits with code 1
+  instead of displaying help and succeeding;
+- unknown PR subcommands report `status`, `watch`, `create-implementation`,
+  `merge-implementation`, `create-completion`, and `merge-completion`.
 
-Additional issues:
+The shared runtime helper centralizes:
 
-- top-level help contains a stale `v0.4.0` example;
-- `pr watch` is missing from the main PR command list;
-- PR operator routing, direct runtime parsing, generated help, README examples, and lifecycle command rendering now use one shared contract; non-PR command families still lack one complete stable public contract;
-- machine-readable output guarantees are incomplete.
+- beta success and failure exit constants;
+- optional argument-separator removal;
+- exact explicit-help recognition;
+- trailing-newline normalization;
+- help output to stdout;
+- missing-required-argument diagnostics.
 
-## 10A. Complete public-command contract matrix
+The new behavior is covered by direct-source tests, all 94 discovery help
+rows, all 16 Planner usage probes, installed-package tests, and isolated
+global-prefix installation tests.
 
-This matrix records the current evidence for every public command family.
-“Unverified” means TASK-0081 found no stable, tested public guarantee. It does
-not mean the behavior is necessarily defective.
+The remaining CLI-contract limitations are:
 
-| Command | Parser and help evidence | Exit and stream behavior | Documentation and examples | Alias evidence | Machine-readable contract | Classification |
-|---|---|---|---|---|---|---|
-| `rulden --help` | Help is recognized | Exit 0; usage on stdout | Top-level help and READMEs exist; release example is stale | None verified | No stable JSON contract | Partially confirmed |
-| `rulden --version` | Version flag is recognized | Exit 0; version-only stdout | Covered by automated version tests | `-v` confirmed | Stable version-only stdout is tested | Confirmed |
-| `rulden status` | Normal command works; `--help` is rejected | `--help` exits 1 on stderr | Command is documented; exact parser/docs parity is not frozen | None verified | No stable machine schema | P1 gap |
-| `rulden next` | Normal command works; `--help` is rejected | `--help` exits 1 on stderr | For `ready_for_pr`, dirty trees block remote guidance, non-main branches recommend implementation delivery, and `main` delegates delivery proof to `rulden pr status` | None verified | Human-readable recommendation only | P1 gap remains for help and machine output; lifecycle sequencing confirmed |
-| `rulden validate` | `--help` is treated as command input | Exit 1 in current repository evidence; validation output on stderr | Validation is documented and scripted | None verified | Validation text exists; no stable JSON schema | P1 gap |
-| `rulden smoke` | `--help` executes the smoke workflow | Exit 0; workflow result on stdout | Smoke workflow is documented in development material | None verified | No stable machine schema | P1 gap |
-| `rulden verify` | `--help` executes tests and validation | Exit 0 when suite passes; large stdout | Canonical verification is documented | None verified | Test output is not a stable public API | P1 gap |
-| `rulden task new` | `--help` is rejected | Exit 1 on stderr | Lifecycle docs exist; per-flag parity is unverified | None verified | No stable machine schema | P1 gap |
-| `rulden task stage` | `--help` is rejected | Exit 1 on stderr | Lifecycle transition docs exist; per-flag parity is unverified | None verified | No stable machine schema | P1 gap |
-| `rulden task complete` | `--help` is rejected | Exit 1 on stderr | Completion docs exist; per-flag parity is unverified | None verified | No stable machine schema | P1 gap |
-| `rulden task check` | Help is recognized | Exit 0; usage on stdout | Command help and post-task workflow exist | None verified | Human-readable result only | Partially confirmed |
-| `rulden artifact new` | `--help` is rejected | Exit 1 on stderr | Artifact lifecycle is documented; per-flag parity is unverified | None verified | No stable machine schema | P1 gap |
-| `rulden artifact finalize` | Help is recognized | Exit 0; usage on stdout | Finalization behavior is documented and tested | None verified | Human-readable state fields only | Partially confirmed |
-| `rulden prompt` | Help is recognized | Exit 0; usage on stdout | Roles and prompt generation are documented | None verified | Generated Markdown is the output contract | Partially confirmed |
-| `rulden pr status` | Normal command works; `--help` is rejected | `--help` exits 1 on stderr | Positively proves merged implementation delivery and synchronized `main` before recommending completion; unavailable, missing, ambiguous, open, failing, or stale evidence fails closed | None verified | No stable machine schema | P1 gap remains for help and machine output; lifecycle sequencing confirmed |
-| `rulden pr watch` | Help is recognized | Exit 0; usage on stdout | Operator documentation exists; top-level command list is incomplete | None verified | No stable machine schema | Partially confirmed |
-| `rulden pr create-implementation` | Shared parser and generated help confirmed; optional separator and both value forms supported | Exit 0 for help; validation failures occur before mutation | Runtime help, root README, package README, operator docs, and prompt docs agree; optional explicit branch supported | None verified | Human-readable output; no stable machine schema | Confirmed for TASK-0083 scope |
-| `rulden pr create-completion` | Shared parser and generated help confirmed; optional separator and both value forms supported | Exit 0 for help; validation failures occur before mutation | Documentation agrees that branch is optional and defaults to `chore/complete-TASK-XXXX` | None verified | Human-readable output; no stable machine schema | Confirmed for TASK-0083 scope |
-| `rulden pr merge-implementation` | Shared public contract confirmed; packaged runtime keeps `--kind` internal | Exit 0 for help; required PR, task, and branch validation occurs before mutation | Generated help and operator documentation agree | None verified | Human-readable output; no stable machine schema | Confirmed for TASK-0083 scope |
-| `rulden pr merge-completion` | Shared public contract confirmed; packaged runtime keeps `--kind` internal | Exit 0 for help; required PR, task, and branch validation occurs before mutation | Generated help and operator documentation agree | None verified | Human-readable output; no stable machine schema | Confirmed for TASK-0083 scope |
-| `rulden release status` | Help is recognized | Exit 0; usage on stdout | Release documentation exists; stable-release parity is unverified | None verified | No stable machine schema | Partially confirmed |
-
-Required follow-up contract:
-
-1. every public command recognizes `--help` without executing its operation;
-2. help, parser, README examples, tests, aliases, stdout, and stderr agree;
-3. exit codes are explicitly assigned by failure class;
-4. machine-readable markers or JSON output are either supported and tested or
-   explicitly declared unsupported;
-5. expensive, mutating, or repository-dependent work never runs for `--help`;
-6. unknown arguments fail consistently;
-7. operator commands retain fail-closed mutation behavior.
+- no stable JSON or other machine-readable output schema;
+- no public failure taxonomy more granular than exit codes 0 and 1;
+- no repository-wide normalization of unrelated non-retry diagnostics.
 
 ## 11. `next` and `pr status`
 
@@ -615,7 +600,7 @@ document.
 | Trusted publishing | Unconfirmed | P1 |
 | Provenance execution | Unconfirmed | P1 |
 | Stable release workflow | Not ready | P1 |
-| CLI help contract | Partially confirmed - PR operator subset reconciled; broader non-PR help and exit behavior remain open | P1 |
+| CLI help contract | Confirmed for public help and the beta 0/1 exit baseline by TASK-0084; machine-readable output remains open | Ready for public-beta help baseline |
 | `next` and PR consistency | Confirmed for implementation and completion sequencing by TASK-0083 | Ready |
 | Retry composition | Confirmed for completion and merge recovery by TASK-0082 | Ready |
 | Diagnostic sanitization | Confirmed for structured completion and merge retry diagnostics by TASK-0082 | Ready |
@@ -644,7 +629,7 @@ No confirmed P0 issue was found.
 6. Stable release orchestration is absent.
 7. Branch protection and rulesets are unavailable.
 8. No release environment exists.
-9. Non-PR CLI help and exit behavior remain inconsistent; the PR operator subset is reconciled by TASK-0083.
+9. Closed by TASK-0084: public CLI help and beta 0/1 exit behavior are standardized; machine-readable output and repository-wide non-retry diagnostic normalization remain open.
 10. Closed by TASK-0083: `next` and `pr status` now enforce fail-closed implementation and completion sequencing.
 11. Closed by TASK-0082: completion and merge recovery use one multi-attempt retry owner.
 12. Closed by TASK-0082 for structured completion and merge retry diagnostics: redaction, control safety, and deterministic bounds are enforced.
@@ -685,7 +670,7 @@ and release-gate effect.
 | P1-06 | P1 | Workflow is hard-coded to one beta version and mode | Stable release cannot use a reviewed generic process | Add versioned beta/stable release contract | Workflow, tags, changelog, registry | TASK-0091 | Stable 1.0 |
 | P1-07 | P1 | Branch-protection and ruleset APIs return HTTP 403 | Required checks cannot be proven enforced | Enable and verify governance after visibility/plan change | Merge policy and required checks | TASK-0084 | Public beta |
 | P1-08 | P1 | Only `github-pages` environment exists | Release approvals and environment controls are absent | Add protected release environment | Publish workflow and OIDC permissions | TASK-0084, TASK-0085 | Public beta |
-| P1-09 | P1 | Non-PR help matrix still shows rejection or command execution; TASK-0083 reconciles the complete PR operator subset | Users can safely discover PR mutation syntax, but broader CLI discovery remains inconsistent | Preserve the shared PR contract and normalize remaining command families separately | Non-PR CLI dispatch, help, exit codes, documentation | TASK-0083 closes PR subset; future CLI task closes residual | Public beta remains partially gated |
+| P1-09 | P1 | Public help and beta exit behavior were inconsistent across non-PR command families | Users could trigger operations while requesting help or receive inconsistent failure diagnostics | Closed by TASK-0084: all 94 help rows use exit 0, stdout-only help, no repository dependency, and no operation execution; 16 usage probes use beta failure code 1 | CLI dispatch, direct runtimes, installed package, distribution fixture, documentation | TASK-0084 | Closed for public-beta help and exit baseline; machine-readable output remains future work |
 | P1-10 | P1 | Previous `next` main-branch heuristic could recommend completion without delivery proof | Premature completion guidance could violate lifecycle ordering | Closed by TASK-0083: `next` delegates main-branch proof to `pr status`, which requires a merged implementation PR and synchronized `main` | Local state, GitHub enrichment, deterministic PR states, dirty-tree blocking | TASK-0083 | Ready for public-beta sequencing gate |
 | P1-11 | P1 | Completion rediscovery previously allowed nested multi-attempt discovery | Multiplicative read calls and misleading attempt counts | Builder implemented one retry owner and single-attempt nested discovery; Tester and Reviewer passed | Completion and merge call-count and retry-policy tests | TASK-0082 | Public beta |
 | P1-12 | P1 | Retry diagnostics previously rendered raw command-result fields | Secrets, terminal controls, or oversized output could be exposed | Builder implemented shared redaction, escaping, and bounded rendering; Tester and Reviewer passed | Retry diagnostics for completion and merge operator paths | TASK-0082 | Public beta |
@@ -734,7 +719,7 @@ Implemented Builder scope:
 
 Still outside TASK-0083:
 
-- normalization of help behavior for every non-PR public command;
+- normalization of help behavior for every non-PR public command, later closed by TASK-0084;
 - stable exit-code taxonomy for the complete CLI;
 - stable JSON or other machine-readable output;
 - repository-wide non-retry diagnostic policy.
@@ -885,7 +870,7 @@ substantial automated verification.
 
 It is not yet a public beta and is not ready for stable 1.0.0.
 
-After TASK-0083 receives independent Tester and Reviewer acceptance, the next dependency-ordered roadmap item is TASK-0084 for public repository governance. Publication, visibility changes, npm release actions, and stable-release claims remain unauthorized until their separate gates are satisfied.
+After TASK-0084 receives independent Tester and Reviewer acceptance, continue with the next separately approved public-beta readiness task. Publication, visibility changes, npm release actions, and stable-release claims remain unauthorized until their separate gates are satisfied.
 
 ### TASK-0082 final review evidence
 
@@ -900,7 +885,7 @@ TASK-0082 final Reviewer verification confirms:
 - 604 canonical tests passing;
 - Rulden contract validation passing.
 
-The retry-composition and structured retry-diagnostic findings are closed. TASK-0083 now implements the PR operator routing, runtime parser, generated help, documentation, distribution fixture, and lifecycle-recommendation subset. Canonical verification plus independent Tester and Reviewer evidence are still required before TASK-0083 can be marked complete. Broader non-PR help behavior, CLI-wide exit codes, non-retry diagnostics, and machine-readable output remain open.
+The retry-composition and structured retry-diagnostic findings are closed. TASK-0083 now implements the PR operator routing, runtime parser, generated help, documentation, distribution fixture, and lifecycle-recommendation subset. Canonical verification plus independent Tester and Reviewer evidence are still required before TASK-0083 can be marked complete. TASK-0084 closes the broader public-help and beta exit-code baseline. Machine-readable output and repository-wide non-retry diagnostic normalization remain open.
 
 ### TASK-0083 Builder evidence
 
@@ -918,3 +903,33 @@ Current Builder evidence records:
 - 182 affected focused tests passing with zero failures.
 
 This is Builder evidence only. Full canonical verification and independent Tester and Reviewer artifacts remain pending.
+
+### TASK-0084 Builder evidence
+
+TASK-0084 standardizes public CLI help, missing-argument diagnostics, and the
+existing beta exit-code contract without changing package identity, version,
+release configuration, or PR mutation behavior.
+
+Builder evidence records:
+
+- one shared `cli-usage.mjs` runtime contract;
+- 47 command forms tested with `--help` and `-h` inside and outside a
+  repository, for 94 passing help rows;
+- explicit help using exit 0, stdout, and empty stderr;
+- `verify --help` producing help without executing tests or validation;
+- direct-runtime help parity outside a repository;
+- installed npm-compatible tarball help and failure parity;
+- isolated npm global-prefix installation passing;
+- 16 Planner usage probes using beta failure code 1;
+- empty `artifact finalize` using exit code 1;
+- missing lifecycle IDs reported before malformed-ID validation;
+- complete unknown-PR-subcommand diagnostics;
+- 68 focused tests passing;
+- 623 canonical tests passing;
+- Rulden contract validation passing;
+- no protected package, lockfile, workflow, role, release, or completed-task
+  file changes.
+
+The remaining public CLI limitations are stable machine-readable output,
+failure classes more granular than the beta 0/1 contract, and
+repository-wide non-retry diagnostic normalization.

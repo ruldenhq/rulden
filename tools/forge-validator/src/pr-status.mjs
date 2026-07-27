@@ -14,6 +14,12 @@ import { collectLifecycleStatus } from './status.mjs';
 
 const execFileAsync = promisify(execFile);
 
+import {
+  CLI_EXIT_SUCCESS,
+  isExplicitHelp,
+  writeHelp,
+} from './cli-usage.mjs';
+
 const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const defaultRepositoryRoot = path.resolve(packageDir, '..', '..');
 
@@ -1432,6 +1438,20 @@ export async function collectPrStatus(options = {}) {
   };
 }
 
+export function renderHelp() {
+  return [
+    'Rulden PR Status',
+    '',
+    'Usage:',
+    '  rulden pr status',
+    '  rulden pr status --help',
+    '',
+    'Options:',
+    '  --repo-root PATH',
+  ].join('\n');
+}
+
+
 function parseArgs(argv) {
   const options = {
     repositoryRoot: defaultRepositoryRoot,
@@ -1452,6 +1472,13 @@ function parseArgs(argv) {
 }
 
 export async function main(argv = process.argv.slice(2), options = {}) {
+  if (isExplicitHelp(argv)) {
+    return writeHelp(
+      renderHelp(),
+      options.stdout ?? process.stdout,
+    );
+  }
+
   const parsed = parseArgs(argv);
   const status = await collectPrStatus({
     ...options,
@@ -1459,6 +1486,8 @@ export async function main(argv = process.argv.slice(2), options = {}) {
   });
 
   process.stdout.write(renderPrStatus(status));
+
+  return CLI_EXIT_SUCCESS;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

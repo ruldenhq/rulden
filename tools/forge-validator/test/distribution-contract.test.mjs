@@ -174,6 +174,177 @@ test(
         /rulden validate \[REPOSITORY\]/,
       );
 
+
+      const standardizedHelpRoutes = [
+        {
+          label: 'next',
+          args: ['next'],
+          expected: /Rulden Next/,
+        },
+        {
+          label: 'PR status',
+          args: ['pr', 'status'],
+          expected: /Rulden PR Status/,
+        },
+        {
+          label: 'lifecycle status',
+          args: ['status'],
+          expected: /Rulden Lifecycle Status/,
+        },
+        {
+          label: 'validation',
+          args: ['validate'],
+          expected: /Rulden Contract Validation/,
+        },
+        {
+          label: 'verification',
+          args: ['verify'],
+          expected: /Rulden Verify/,
+        },
+        {
+          label: 'inspect runner',
+          args: ['run', 'inspect'],
+          expected: /Rulden Operator Runner/,
+        },
+        {
+          label: 'verify runner',
+          args: ['run', 'verify'],
+          expected: /Rulden Operator Runner/,
+        },
+        {
+          label: 'task scaffold',
+          args: ['task', 'new'],
+          expected: /Rulden Task Scaffold/,
+        },
+        {
+          label: 'task stage',
+          args: ['task', 'stage'],
+          expected: /Rulden Task Stage/,
+        },
+        {
+          label: 'task completion',
+          args: ['task', 'complete'],
+          expected: /Rulden Task Completion/,
+        },
+        {
+          label: 'artifact scaffold',
+          args: ['artifact', 'new'],
+          expected: /Rulden Artifact Scaffold/,
+        },
+        {
+          label: 'artifact finalize',
+          args: ['artifact', 'finalize'],
+          expected: /Rulden Artifact Finalize/,
+        },
+      ];
+
+      const standardizedHelpResults = [];
+
+      for (const route of standardizedHelpRoutes) {
+        for (const flag of [
+          '--help',
+          '-h',
+        ]) {
+          const result = requireSuccessfulCommand(
+            `installed ${route.label} ${flag}`,
+            runInstalledRulden(
+              consumer,
+              [
+                ...route.args,
+                flag,
+              ],
+            ),
+          );
+
+          assert.match(
+            result.stdout,
+            route.expected,
+          );
+
+          assert.equal(
+            result.stderr,
+            '',
+          );
+
+          if (route.label === 'verification') {
+            assert.doesNotMatch(
+              result.stdout,
+              /Validator test inventory|Lockfile passes|ℹ tests|contract validation passed/,
+            );
+          }
+
+          standardizedHelpResults.push(
+            result,
+          );
+        }
+      }
+
+      const standardizedFailureRoutes = [
+        {
+          label: 'task scaffold',
+          args: ['task', 'new'],
+          expected: /Missing required --id argument\./,
+        },
+        {
+          label: 'task stage',
+          args: ['task', 'stage'],
+          expected: /Missing required --id argument\./,
+        },
+        {
+          label: 'task completion',
+          args: ['task', 'complete'],
+          expected: /Missing required --id argument\./,
+        },
+        {
+          label: 'artifact scaffold',
+          args: ['artifact', 'new'],
+          expected: /Missing required --id argument\./,
+        },
+        {
+          label: 'artifact finalize',
+          args: ['artifact', 'finalize'],
+          expected: /Missing required --id argument\./,
+        },
+      ];
+
+      const standardizedFailureResults = [];
+
+      for (const route of standardizedFailureRoutes) {
+        const result = runInstalledRulden(
+          consumer,
+          route.args,
+        );
+
+        assert.equal(
+          result.status,
+          1,
+          [
+            route.label,
+            result.stdout,
+            result.stderr,
+          ].join('\n'),
+        );
+
+        assert.equal(
+          result.stdout,
+          '',
+        );
+
+        assert.match(
+          result.stderr,
+          route.expected,
+        );
+
+        assert.doesNotMatch(
+          result.stderr,
+          /Task ID must match TASK-0000 format/,
+        );
+
+        standardizedFailureResults.push(
+          result,
+        );
+      }
+
       const version = requireSuccessfulCommand(
         'installed rulden version',
         runInstalledRulden(
@@ -254,6 +425,8 @@ test(
 
       for (const result of [
         help,
+        ...standardizedHelpResults,
+        ...standardizedFailureResults,
         version,
         validation,
         smoke,
