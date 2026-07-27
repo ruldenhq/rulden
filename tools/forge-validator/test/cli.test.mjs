@@ -662,6 +662,66 @@ test("resolvePrOperatorCommand maps create-implementation to packaged Node", () 
   );
 });
 
+
+test("resolvePrOperatorCommand accepts the documented implementation branch and repository root", () => {
+  const resolved = resolvePrOperatorCommand([
+    "pr",
+    "create-implementation",
+    "--repo-root",
+    "/tmp/consumer",
+    "--id",
+    "TASK-0045",
+    "--title",
+    "TASK-0045: Implementation",
+    "--branch",
+    "task/TASK-0045-example",
+  ]);
+
+  assert.match(
+    resolved.args[0],
+    /src\/implementation-pr\.mjs$/,
+  );
+
+  assert.deepEqual(
+    resolved.args.slice(1),
+    [
+      "--repo-root",
+      "/tmp/consumer",
+      "--id",
+      "TASK-0045",
+      "--title",
+      "TASK-0045: Implementation",
+      "--branch",
+      "task/TASK-0045-example",
+    ],
+  );
+});
+
+test("resolvePrOperatorCommand normalizes equals-form implementation arguments without a separator", () => {
+  const resolved = resolvePrOperatorCommand([
+    "pr",
+    "create-implementation",
+    "--repo-root=/tmp/consumer",
+    "--id=TASK-0045",
+    "--title=TASK-0045: Implementation",
+    "--branch=task/TASK-0045-example",
+  ]);
+
+  assert.deepEqual(
+    resolved.args.slice(1),
+    [
+      "--repo-root",
+      "/tmp/consumer",
+      "--id",
+      "TASK-0045",
+      "--title",
+      "TASK-0045: Implementation",
+      "--branch",
+      "task/TASK-0045-example",
+    ],
+  );
+});
+
 test("resolvePrOperatorCommand maps merge-implementation to packaged Node", () => {
   const resolved = resolvePrOperatorCommand([
     "pr",
@@ -705,8 +765,8 @@ test("resolvePrOperatorCommand maps merge-implementation to packaged Node", () =
   );
 });
 
-test("resolveCommand maps create-completion to the packaged runtime", () => {
-  const resolved = resolveCommand([
+test("resolvePrOperatorCommand maps create-completion through the shared PR contract", () => {
+  const withSeparator = resolvePrOperatorCommand([
     "pr",
     "create-completion",
     "--",
@@ -716,16 +776,37 @@ test("resolveCommand maps create-completion to the packaged runtime", () => {
     "chore/complete-TASK-0045",
   ]);
 
-  assert.deepEqual(resolved, {
-    kind: "repository-node-script",
-    script: "completion-pr.mjs",
-    args: [
-      "--id",
-      "TASK-0045",
-      "--branch",
-      "chore/complete-TASK-0045",
-    ],
-  });
+  const withoutSeparator = resolvePrOperatorCommand([
+    "pr",
+    "create-completion",
+    "--id=TASK-0045",
+    "--branch=chore/complete-TASK-0045",
+  ]);
+
+  for (const resolved of [
+    withSeparator,
+    withoutSeparator,
+  ]) {
+    assert.equal(
+      resolved.command,
+      process.execPath,
+    );
+
+    assert.match(
+      resolved.args[0],
+      /src\/completion-pr\.mjs$/,
+    );
+
+    assert.deepEqual(
+      resolved.args.slice(1),
+      [
+        "--id",
+        "TASK-0045",
+        "--branch",
+        "chore/complete-TASK-0045",
+      ],
+    );
+  }
 });
 
 test("rulden pr create-completion help uses the packaged runtime", () => {
@@ -843,18 +924,6 @@ test("corrected PR route help executes packaged modules", () => {
 test("resolvePrOperatorCommand returns null for non-operator PR commands", () => {
   assert.equal(resolvePrOperatorCommand(["pr", "status"]), null);
   assert.equal(resolvePrOperatorCommand(["pr", "watch", "--", "--pr", "95"]), null);
-  assert.equal(
-    resolvePrOperatorCommand([
-      "pr",
-      "create-completion",
-      "--",
-      "--id",
-      "TASK-0045",
-      "--branch",
-      "chore/complete-TASK-0045",
-    ]),
-    null,
-  );
 });
 
 test("resolvePrOperatorCommand rejects missing required flags", () => {

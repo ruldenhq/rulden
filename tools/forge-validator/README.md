@@ -101,12 +101,18 @@ Run the workflow smoke test:
     rulden prompt ROLE [TASK_ID] [PR_NUMBER]
     rulden pr status
     rulden pr watch -- --pr PR_NUMBER
-    rulden pr create-implementation -- --id TASK-XXXX --title "Title"
-    rulden pr merge-implementation -- --pr PR_NUMBER --id TASK-XXXX --branch BRANCH
-    rulden pr create-completion -- --id TASK-XXXX --branch BRANCH
-    rulden pr merge-completion -- --pr PR_NUMBER --id TASK-XXXX --branch BRANCH
+    rulden pr create-implementation -- --id TASK-XXXX --title "TASK-XXXX: Implementation" --branch task/TASK-XXXX-branch-name
+    rulden pr merge-implementation -- --pr PR_NUMBER --id TASK-XXXX --branch task/TASK-XXXX-branch-name
+    rulden pr create-completion -- --id TASK-XXXX --branch chore/complete-TASK-XXXX
+    rulden pr merge-completion -- --pr PR_NUMBER --id TASK-XXXX --branch chore/complete-TASK-XXXX
 
 Use `rulden --help` for the authoritative command surface.
+
+The PR operator surface uses one shared argument contract across packaged routing, direct runtime parsing, generated help, documentation, and lifecycle command rendering. The `--` separator is optional, and value options accept `--flag value` or `--flag=value`.
+
+`--branch` is optional for implementation creation and completion creation. When omitted for completion creation, Rulden derives `chore/complete-TASK-XXXX`. Merge commands require the exact PR number, task ID, and head branch.
+
+For a `ready_for_pr` task on `main`, use `rulden pr status` to establish implementation delivery. Rulden fails closed when implementation evidence is unavailable, missing, ambiguous, still open, failing, or stale. Completion is recommended only for an identified merged implementation PR with synchronized local and remote `main`.
 
 ## Lifecycle artifact requirements
 

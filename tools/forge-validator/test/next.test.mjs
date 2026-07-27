@@ -201,26 +201,81 @@ test('detectNextPhase maps ready-for-pr task branches to Rulden implementation P
   });
 });
 
-test('detectNextPhase maps ready-for-pr main branch to Rulden completion PR commands', () => {
+test('detectNextPhase fails closed on main until implementation delivery is inspected', () => {
   assert.deepEqual(
-    detectNextPhase(lifecycleState('ready_for_pr', '- [ ] Prepare PR for `TASK-0042`.', 'main')),
+    detectNextPhase(
+      lifecycleState(
+        'ready_for_pr',
+        '- [ ] Prepare PR for `TASK-0042`.',
+        'main',
+      ),
+    ),
     {
-      action: 'Create completion PR for TASK-0042.',
-      suggestedCommand: 'rulden pr create-completion -- --id TASK-0042 --branch chore/complete-TASK-0042',
+      action:
+        'Inspect implementation delivery before starting completion for TASK-0042.',
+      suggestedCommand:
+        'rulden pr status',
     },
   );
 });
 
-test('renderRuldenNext keeps dirty working tree state with completion PR guidance', () => {
-  const state = lifecycleState('ready_for_pr', '- [ ] Prepare PR for `TASK-0042`.', 'main');
+test('renderRuldenNext blocks remote PR guidance for a dirty ready-for-pr tree', () => {
+  const state = lifecycleState(
+    'ready_for_pr',
+    '- [ ] Prepare PR for `TASK-0042`.',
+    'main',
+  );
+
   state.git.clean = false;
-  state.git.status = ['## main', ' M docs/TASKS.md'];
+  state.git.status = [
+    '## main',
+    ' M docs/TASKS.md',
+  ];
 
   const rendered = renderRuldenNext(state);
 
-  assert.match(rendered, /Working tree: dirty/);
-  assert.match(rendered, /Create completion PR for TASK-0042\./);
-  assert.match(rendered, /rulden pr create-completion -- --id TASK-0042 --branch chore\/complete-TASK-0042/);
+  assert.match(
+    rendered,
+    /Working tree: dirty/,
+  );
+
+  assert.match(
+    rendered,
+    /Review or clean local changes before remote PR actions\./,
+  );
+
+  assert.match(
+    rendered,
+    /git status --short --branch/,
+  );
+
+  assert.doesNotMatch(
+    rendered,
+    /create-completion/,
+  );
+});
+
+
+test('detectNextPhase blocks implementation PR guidance for a dirty implementation branch', () => {
+  const state = lifecycleState(
+    'ready_for_pr',
+  );
+
+  state.git.clean = false;
+  state.git.status = [
+    '## task/TASK-0042-example',
+    ' M tools/example.mjs',
+  ];
+
+  assert.deepEqual(
+    detectNextPhase(state),
+    {
+      action:
+        'Review or clean local changes before remote PR actions.',
+      suggestedCommand:
+        'git status --short --branch',
+    },
+  );
 });
 
 test('detectNextPhase maps blocked tasks to recovery prompts', () => {

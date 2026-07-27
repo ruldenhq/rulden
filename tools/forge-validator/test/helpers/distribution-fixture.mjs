@@ -40,6 +40,7 @@ export const expectedTarballEntries = Object.freeze([
   'package/src/operator-retry.mjs',
   'package/src/operator-runner.mjs',
   'package/src/post-task-check.mjs',
+  'package/src/pr-command-contract.mjs',
   'package/src/pr-status.mjs',
   'package/src/pr-watch.mjs',
   'package/src/prompt.mjs',

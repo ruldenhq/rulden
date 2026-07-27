@@ -112,8 +112,16 @@ The normal lifecycle is:
     rulden prompt ROLE [TASK_ID] [PR_NUMBER]
     rulden pr status
     rulden pr watch -- --pr PR_NUMBER
+    rulden pr create-implementation -- --id TASK-XXXX --title "TASK-XXXX: Implementation" --branch task/TASK-XXXX-branch-name
+    rulden pr merge-implementation -- --pr PR_NUMBER --id TASK-XXXX --branch task/TASK-XXXX-branch-name
+    rulden pr create-completion -- --id TASK-XXXX --branch chore/complete-TASK-XXXX
+    rulden pr merge-completion -- --pr PR_NUMBER --id TASK-XXXX --branch chore/complete-TASK-XXXX
 
 Use `rulden --help` for the authoritative command surface.
+
+For PR operator commands, the `--` separator is optional. Value options accept both `--flag value` and `--flag=value`. An implementation branch can be supplied explicitly. The completion branch is optional and defaults to `chore/complete-TASK-XXXX`.
+
+For a `ready_for_pr` task, `rulden next` never treats being on `main` as proof that implementation delivery occurred. On `main`, it directs the operator to `rulden pr status`. Completion is recommended only after the implementation PR is positively identified as merged and local `main` is synchronized with `origin/main`. A dirty working tree blocks remote mutation guidance.
 
 ## The `.forge` compatibility namespace
 

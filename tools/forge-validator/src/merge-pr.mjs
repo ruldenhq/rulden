@@ -32,6 +32,43 @@ import {
   renderOperatorRetryError,
 } from "./operator-retry.mjs";
 
+import {
+  getPrOperatorContract,
+  renderPrOperatorCommand,
+} from "./pr-command-contract.mjs";
+
+const MERGE_IMPLEMENTATION_PR_CONTRACT =
+  getPrOperatorContract(
+    "merge-implementation",
+  );
+
+const MERGE_COMPLETION_PR_CONTRACT =
+  getPrOperatorContract(
+    "merge-completion",
+  );
+
+if (
+  !MERGE_IMPLEMENTATION_PR_CONTRACT
+  || !MERGE_COMPLETION_PR_CONTRACT
+) {
+  throw new Error(
+    "Missing merge PR command contract.",
+  );
+}
+
+if (
+  JSON.stringify(
+    MERGE_IMPLEMENTATION_PR_CONTRACT.valueFlags,
+  )
+  !== JSON.stringify(
+    MERGE_COMPLETION_PR_CONTRACT.valueFlags,
+  )
+) {
+  throw new Error(
+    "Merge PR command contracts have conflicting value flags.",
+  );
+}
+
 const MERGE_KINDS = Object.freeze([
   "implementation",
   "completion",
@@ -144,21 +181,39 @@ export function renderMergePrHelp() {
   return [
     "Rulden PR Merge",
     "",
-    "Usage:",
-    "  rulden pr merge-implementation -- --pr PR_NUMBER --id TASK-XXXX --branch BRANCH",
-    "  rulden pr merge-completion -- --pr PR_NUMBER --id TASK-XXXX --branch BRANCH",
+    "Public usage:",
+    `  ${renderPrOperatorCommand(
+      "merge-implementation",
+      {
+        pr: "PR_NUMBER",
+        id: "TASK-XXXX",
+        branch: "BRANCH",
+      },
+    )}`,
+    `  ${renderPrOperatorCommand(
+      "merge-completion",
+      {
+        pr: "PR_NUMBER",
+        id: "TASK-XXXX",
+        branch: "BRANCH",
+      },
+    )}`,
     "",
-    "Packaged runtime:",
-    "  node merge-pr.mjs --kind implementation --pr PR_NUMBER --id TASK-XXXX --branch BRANCH",
-    "  node merge-pr.mjs --kind completion --pr PR_NUMBER --id TASK-XXXX --branch BRANCH",
-    "",
-    "Options:",
+    "Public options:",
     "  --repo-root PATH",
-    "  --kind implementation|completion",
     "  --pr PR_NUMBER",
     "  --id TASK-XXXX",
     "  --branch BRANCH",
     "  --help",
+    "",
+    "Argument forms:",
+    "  The -- separator is optional.",
+    "  Value options accept --flag value and --flag=value.",
+    "",
+    "Packaged runtime only:",
+    "  node merge-pr.mjs --kind implementation --pr PR_NUMBER --id TASK-XXXX --branch BRANCH",
+    "  node merge-pr.mjs --kind completion --pr PR_NUMBER --id TASK-XXXX --branch BRANCH",
+    "  --kind implementation|completion",
     "",
     "Safety:",
     "  Requires a clean working tree and exact local, remote, and PR HEAD.",
@@ -189,12 +244,9 @@ export function parseMergePrArgs(argv) {
     args,
     {
       valueFlags: [
-        "--repo-root",
-        "--kind",
-        "--pr",
-        "--id",
-        "--branch",
-      ],
+          "--kind",
+          ...MERGE_IMPLEMENTATION_PR_CONTRACT.valueFlags,
+        ],
     },
   );
 

@@ -79,13 +79,17 @@ Prompt templates guide reasoning. Operator scripts execute repeated local PR ope
 
 Use:
 
-    rulden pr create-implementation -- --id TASK-XXXX --title "TASK-XXXX: Title"
+    rulden pr create-implementation -- --id TASK-XXXX --title "TASK-XXXX: Implementation" --branch task/TASK-XXXX-branch-name
     rulden pr watch -- --pr PR_NUMBER
     rulden pr merge-implementation -- --pr PR_NUMBER --id TASK-XXXX --branch task/TASK-XXXX-branch-name
     rulden pr create-completion -- --id TASK-XXXX --branch chore/complete-TASK-XXXX
     rulden pr watch -- --pr PR_NUMBER
     rulden pr merge-completion -- --pr PR_NUMBER --id TASK-XXXX --branch chore/complete-TASK-XXXX
     rulden task check -- --id TASK-XXXX
+
+The PR operator commands share one argument contract. The `--` separator is optional and value options accept both `--flag value` and `--flag=value`. Completion creation can omit `--branch`; Rulden then derives `chore/complete-TASK-XXXX`.
+
+Prompts must not infer that implementation delivery occurred merely because the current branch is `main`. For a `ready_for_pr` task on `main`, inspect `rulden pr status`. Continue to completion only after the implementation PR is positively established as merged and local `main` is synchronized with `origin/main`. Unknown or ambiguous remote state must fail closed.
 
 ## Out of scope
 

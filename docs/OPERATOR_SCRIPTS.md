@@ -7,7 +7,7 @@ Use the Rulden CLI as the primary operator interface:
     rulden next
     rulden pr status
     rulden pr watch -- --pr PR_NUMBER
-    rulden pr create-implementation -- --id TASK-XXXX --title "TASK-XXXX: Implementation"
+    rulden pr create-implementation -- --id TASK-XXXX --title "TASK-XXXX: Implementation" --branch task/TASK-XXXX-branch-name
     rulden pr merge-implementation -- --pr PR_NUMBER --id TASK-XXXX --branch task/TASK-XXXX-branch-name
     rulden pr create-completion -- --id TASK-XXXX --branch chore/complete-TASK-XXXX
     rulden pr merge-completion -- --pr PR_NUMBER --id TASK-XXXX --branch chore/complete-TASK-XXXX
@@ -15,6 +15,10 @@ Use the Rulden CLI as the primary operator interface:
     rulden task check -- --id TASK-XXXX
 
 The raw `bash scripts/operator/...` scripts remain available as compatibility/fallback entrypoints. They are not the preferred operator surface for new workflow instructions.
+
+For all four PR mutation commands, the `--` separator is optional and value options accept both `--flag value` and `--flag=value`. Creation commands accept an optional explicit branch. Completion creation derives `chore/complete-TASK-XXXX` when `--branch` is omitted. Merge commands require the exact PR number, task ID, and branch.
+
+A `ready_for_pr` task on a non-main branch can proceed toward implementation PR creation. A `ready_for_pr` task on `main` must first be inspected with `rulden pr status`; branch location alone is not delivery evidence. Completion actions are exposed only after a merged implementation PR has been positively identified and local `main` matches `origin/main`. Dirty working trees block remote mutation recommendations.
 
 
 This document describes the local operator scripts used to reduce repeated copy-paste shell commands during Rulden tasks.
