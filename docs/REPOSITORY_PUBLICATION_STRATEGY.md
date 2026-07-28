@@ -412,3 +412,34 @@ public repository surface are verified.
 
 Keep npm publication blocked until authenticated scope ownership, trusted
 publishing, provenance, and published-tarball verification are complete.
+
+## TASK-0085 superseding public-governance sequence
+
+The earlier sequence that required GitHub private vulnerability reporting to
+be enabled while the repository was still private is superseded by the
+verified TASK-0085 platform state.
+
+The private repository returned HTTP 404 for private vulnerability reporting,
+while ruleset and branch-protection APIs returned HTTP 403 under the current
+plan.
+
+The controlled sequence is therefore:
+
+1. complete local preparation and canonical verification;
+2. obtain separate explicit approval for the listed GitHub mutations;
+3. update and read back repository metadata;
+4. change visibility from private to public;
+5. require authenticated public read-back and unauthenticated HTTP 200;
+6. enable and verify private vulnerability reporting after public
+   propagation;
+7. configure main governance and required checks;
+8. restrict Actions and verify SHA-pinning policy;
+9. create and read back the `npm-release` environment;
+10. reconcile public documentation with the verified remote state.
+
+No automatic visibility rollback is authorized.
+
+This sequence does not authorize npm authentication changes, trusted
+publisher configuration, package publication, tags, Releases, branch
+deletion, history rewriting, organization billing changes, or additional
+token scopes.

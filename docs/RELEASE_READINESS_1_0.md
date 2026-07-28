@@ -662,37 +662,72 @@ and release-gate effect.
 
 | ID | Severity | Evidence | User impact | Minimum corrective action | Regression surface | Dependency | Release gate |
 |---|---|---|---|---|---|---|---|
-| P1-01 | P1 | GitHub reports repository visibility `PRIVATE` | External users cannot inspect or clone the canonical repository | Execute reviewed visibility transition | Links, Pages, workflows, security settings | TASK-0084 | Public beta |
-| P1-02 | P1 | Public `npm view @ruldenhq/cli` returns E404 | Supported registry installation is impossible | Publish exact reviewed beta | Package identity, tarball, dist-tag, provenance | TASK-0085, TASK-0086 | Public beta |
-| P1-03 | P1 | `npm whoami` and profile queries return E401 | Publisher control cannot be proven | Restore authenticated npm access | Account, organization, 2FA, recovery | TASK-0085 | Public beta |
-| P1-04 | P1 | No authenticated trusted-publisher read-back | OIDC publication identity is unverified | Configure and verify trusted publisher | GitHub workflow identity, npm package settings | TASK-0085 | Public beta |
-| P1-05 | P1 | Publish workflow run list is empty | Publication path has never executed | Run reviewed beta publication | OIDC, provenance, registry, dist-tag | TASK-0086 | Public beta |
-| P1-06 | P1 | Workflow is hard-coded to one beta version and mode | Stable release cannot use a reviewed generic process | Add versioned beta/stable release contract | Workflow, tags, changelog, registry | TASK-0091 | Stable 1.0 |
-| P1-07 | P1 | Branch-protection and ruleset APIs return HTTP 403 | Required checks cannot be proven enforced | Enable and verify governance after visibility/plan change | Merge policy and required checks | TASK-0084 | Public beta |
-| P1-08 | P1 | Only `github-pages` environment exists | Release approvals and environment controls are absent | Add protected release environment | Publish workflow and OIDC permissions | TASK-0084, TASK-0085 | Public beta |
+| P1-01 | P1 | GitHub reports repository visibility `PRIVATE` | External users cannot inspect or clone the canonical repository | Execute reviewed visibility transition | Links, Pages, workflows, security settings | TASK-0085 | Public beta |
+| P1-02 | P1 | Public `npm view @ruldenhq/cli` returns E404 | Supported registry installation is impossible | Publish exact reviewed beta | Package identity, tarball, dist-tag, provenance | TASK-0086, TASK-0087 | Public beta |
+| P1-03 | P1 | `npm whoami` and profile queries return E401 | Publisher control cannot be proven | Restore authenticated npm access | Account, organization, 2FA, recovery | TASK-0086 | Public beta |
+| P1-04 | P1 | No authenticated trusted-publisher read-back | OIDC publication identity is unverified | Configure and verify trusted publisher | GitHub workflow identity, npm package settings | TASK-0086 | Public beta |
+| P1-05 | P1 | Publish workflow run list is empty | Publication path has never executed | Run reviewed beta publication | OIDC, provenance, registry, dist-tag | TASK-0087 | Public beta |
+| P1-06 | P1 | Workflow is hard-coded to one beta version and mode | Stable release cannot use a reviewed generic process | Add versioned beta/stable release contract | Workflow, tags, changelog, registry | TASK-0092 | Stable 1.0 |
+| P1-07 | P1 | Branch-protection and ruleset APIs return HTTP 403 | Required checks cannot be proven enforced | Enable and verify governance after visibility/plan change | Merge policy and required checks | TASK-0085 | Public beta |
+| P1-08 | P1 | Only `github-pages` environment exists | Release approvals and environment controls are absent | Add protected release environment | Publish workflow and OIDC permissions | TASK-0085 | Public beta |
 | P1-09 | P1 | Public help and beta exit behavior were inconsistent across non-PR command families | Users could trigger operations while requesting help or receive inconsistent failure diagnostics | Closed by TASK-0084: all 94 help rows use exit 0, stdout-only help, no repository dependency, and no operation execution; 16 usage probes use beta failure code 1 | CLI dispatch, direct runtimes, installed package, distribution fixture, documentation | TASK-0084 | Closed for public-beta help and exit baseline; machine-readable output remains future work |
 | P1-10 | P1 | Previous `next` main-branch heuristic could recommend completion without delivery proof | Premature completion guidance could violate lifecycle ordering | Closed by TASK-0083: `next` delegates main-branch proof to `pr status`, which requires a merged implementation PR and synchronized `main` | Local state, GitHub enrichment, deterministic PR states, dirty-tree blocking | TASK-0083 | Ready for public-beta sequencing gate |
-| P1-11 | P1 | Completion rediscovery previously allowed nested multi-attempt discovery | Multiplicative read calls and misleading attempt counts | Builder implemented one retry owner and single-attempt nested discovery; Tester and Reviewer passed | Completion and merge call-count and retry-policy tests | TASK-0082 | Public beta |
-| P1-12 | P1 | Retry diagnostics previously rendered raw command-result fields | Secrets, terminal controls, or oversized output could be exposed | Builder implemented shared redaction, escaping, and bounded rendering; Tester and Reviewer passed | Retry diagnostics for completion and merge operator paths | TASK-0082 | Public beta |
-| P1-13 | P1 | SECURITY.md says private reporting is unverified | Researchers have no safe intake route | Enable and test private vulnerability reporting | SECURITY.md and repository security settings | TASK-0084 | Public beta |
-| P1-14 | P1 | Registry package is unavailable | Real clean-room installation cannot run | Test the exact published package outside source checkout | Global, local, npx, PATH, repository discovery | TASK-0086, TASK-0088 | Public beta |
-| P1-15 | P1 | No current macOS or Windows-native proof | Compatibility claims could mislead users | Execute clean runners on declared platforms | Paths, shells, process spawning, Git and gh behavior | TASK-0088 | Stable 1.0 |
-| P1-16 | P1 | No two current independent consumers completed | Self-dogfooding may hide consumer defects | Complete existing and new repository workflows | Installation, lifecycle, PRs, recovery | TASK-0089 | Stable 1.0 |
-| P1-17 | P1 | Onboarding has not been followed by a new external user | Documentation usability is unproven | Run and record external onboarding validation | Quick Start, setup, errors, recovery | TASK-0087 | Public beta |
-| P1-18 | P1 | Historical documents contain obsolete readiness language | Users or maintainers may rely on stale release claims | Keep one authoritative record and reconcile public docs | README, release docs, readiness links | TASK-0087 | Public beta |
-| P2-01 | P2 | Repository description is the old template description | Search and repository context are misleading | Replace with current Rulden product description | GitHub metadata only | TASK-0084 | Public-beta quality |
-| P2-02 | P2 | GitHub homepage is empty | Product discovery and canonical link are weaker | Set verified canonical homepage | GitHub metadata and domain ownership | TASK-0084 | Public-beta quality |
-| P2-03 | P2 | Beta-named GitHub Release has `prerelease=false` | Release channel is represented inconsistently | Mark future beta releases as prereleases | Release creation and latest-release behavior | TASK-0086 | Public-beta quality |
-| P2-04 | P2 | Beta GitHub Release has no assets | Release page provides no independently downloadable artifact | Decide whether npm-only or attach verified asset | Release checklist and checksum evidence | TASK-0086 | Explicit policy |
-| P2-05 | P2 | Repository Actions policy allows all actions | Future workflows may use unreviewed actions | Restrict allowed actions where practical | All GitHub Actions workflows | TASK-0084 | Governance quality |
-| P2-06 | P2 | Repository does not enforce SHA pinning | Source-level pinning can regress later | Enable policy or CI verification for pinned actions | Workflow dependency updates | TASK-0084 | Governance quality |
+| P1-11 | P1 | Completion rediscovery previously allowed nested multi-attempt discovery | Multiplicative read calls and misleading attempt counts | Closed by TASK-0082: one retry owner and single-attempt nested discovery are enforced with invocation-count tests | Completion and merge call-count and retry-policy tests | TASK-0082 | Closed for public-beta retry composition |
+| P1-12 | P1 | Retry diagnostics previously rendered raw command-result fields | Secrets, terminal controls, or oversized output could be exposed | Closed by TASK-0082: shared redaction, escaping, and bounded rendering are enforced by deterministic tests | Retry diagnostics for completion and merge operator paths | TASK-0082 | Closed for public-beta diagnostic safety |
+| P1-13 | P1 | SECURITY.md says private reporting is unverified | Researchers have no safe intake route | Enable and test private vulnerability reporting | SECURITY.md and repository security settings | TASK-0085 | Public beta |
+| P1-14 | P1 | Registry package is unavailable | Real clean-room installation cannot run | Test the exact published package outside source checkout | Global, local, npx, PATH, repository discovery | TASK-0087, TASK-0089 | Public beta |
+| P1-15 | P1 | No current macOS or Windows-native proof | Compatibility claims could mislead users | Execute clean runners on declared platforms | Paths, shells, process spawning, Git and gh behavior | TASK-0089 | Stable 1.0 |
+| P1-16 | P1 | No two current independent consumers completed | Self-dogfooding may hide consumer defects | Complete existing and new repository workflows | Installation, lifecycle, PRs, recovery | TASK-0090 | Stable 1.0 |
+| P1-17 | P1 | Onboarding has not been followed by a new external user | Documentation usability is unproven | Run and record external onboarding validation | Quick Start, setup, errors, recovery | TASK-0088 | Public beta |
+| P1-18 | P1 | Historical documents contain obsolete readiness language | Users or maintainers may rely on stale release claims | Keep one authoritative record and reconcile public docs | README, release docs, readiness links | TASK-0088 | Public beta |
+| P2-01 | P2 | Repository description is the old template description | Search and repository context are misleading | Replace with current Rulden product description | GitHub metadata only | TASK-0085 | Public-beta quality |
+| P2-02 | P2 | GitHub homepage is empty | Product discovery and canonical link are weaker | Set verified canonical homepage | GitHub metadata and domain ownership | TASK-0085 | Public-beta quality |
+| P2-03 | P2 | Beta-named GitHub Release has `prerelease=false` | Release channel is represented inconsistently | Mark future beta releases as prereleases | Release creation and latest-release behavior | TASK-0087 | Public-beta quality |
+| P2-04 | P2 | Beta GitHub Release has no assets | Release page provides no independently downloadable artifact | Decide whether npm-only or attach verified asset | Release checklist and checksum evidence | TASK-0087 | Explicit policy |
+| P2-05 | P2 | Repository Actions policy allows all actions | Future workflows may use unreviewed actions | Restrict allowed actions where practical | All GitHub Actions workflows | TASK-0085 | Governance quality |
+| P2-06 | P2 | Repository does not enforce SHA pinning | Source-level pinning can regress later | Enable policy or CI verification for pinned actions | Workflow dependency updates | TASK-0085 | Governance quality |
 | P2-07 |  Package metadata lacks `packageManager` | Contributor toolchain version is less explicit | Add reviewed pnpm version declaration | Corepack, CI, contributor setup | Future package task | Stable-quality item |
 | P2-08 | P2 | No Dependabot or Renovate configuration found | Dependency updates rely on manual discovery | Add bounded dependency-update policy | Lockfile, Actions, runtime dependency | Future security task | Stable-quality item |
 | P2-09 | P2 | Top-level help references release `v0.4.0` | Users see stale examples | Replace with current non-stale example and test it | CLI help snapshots and docs | TASK-0083 | Public-beta quality |
 | P2-10 | P2 | Historical Forge names remain across internal paths and evidence | Maintainers may confuse historical and public identity | Document compatibility boundary; avoid broad rename | Docs, paths, migrations, historical artifacts | Separate ADR if pursued | Not a 1.0 blocker |
-| P2-11 | P2 | Package author contains a full personal name | Public npm metadata may expose unintended attribution data | Explicitly approve or replace the public author identity | Package metadata and npm profile presentation | Before TASK-0086 | Public-beta decision |
+| P2-11 | P2 | Package author contains a full personal name | Public npm metadata may expose unintended attribution data | Explicitly approve or replace the public author identity | Package metadata and npm profile presentation | Before TASK-0087 | Public-beta decision |
 
 No finding in this table authorizes implementation inside TASK-0081.
+
+## 19B. TASK-0085 public-governance baseline
+
+Read-only evidence captured on 2026-07-28 established the following state:
+
+- canonical repository: `ruldenhq/rulden`;
+- authenticated viewer permission: `ADMIN`;
+- authenticated visibility: `PRIVATE`;
+- unauthenticated repository API request: HTTP 404;
+- repository description: obsolete AI project-template description;
+- repository homepage: unset;
+- ruleset API: HTTP 403 while the repository remains private;
+- branch-protection API: HTTP 403 while the repository remains private;
+- repository Actions policy: all actions allowed;
+- repository SHA-pinning enforcement: disabled;
+- deployment environments: only `github-pages`;
+- private vulnerability reporting endpoint: HTTP 404;
+- organization Actions policy: not readable without additional organization
+  administration permission or token scope;
+- currently observed passing checks:
+  `Verify Rulden contracts` and `Gitleaks full history`;
+- current workflow action references are pinned to immutable commit SHAs.
+
+No remote repository setting was changed while collecting this evidence.
+
+The canonical future repository description is:
+
+`Contract-driven CLI and workflow for evidence-based AI-assisted software delivery.`
+
+The repository homepage must remain unset until ownership and public
+availability of a Rulden-controlled destination are independently verified.
+
+Repository visibility and GitHub security-setting mutations require a
+separate explicit operator approval after local preparation and verification.
+
 
 ## 20. Dependency-ordered roadmap
 
@@ -724,25 +759,37 @@ Still outside TASK-0083:
 - stable JSON or other machine-readable output;
 - repository-wide non-retry diagnostic policy.
 
-### TASK-0084 - Public repository governance
+### TASK-0084 - Public CLI help and beta exit baseline
 
-- correct repository description and homepage;
-- execute reviewed public-visibility transition;
-- enable branch protection or rulesets;
-- configure required checks;
-- restrict Actions;
-- verify private vulnerability reporting;
-- add release environment.
+Completed scope:
 
-### TASK-0085 - npm publisher control
+- standardized explicit help across the public CLI command surface;
+- successful help exits 0 and writes to stdout only;
+- help is repository-independent and does not execute operations;
+- current beta failures preserve exit code 1;
+- direct, packaged, distribution, and documentation contracts are aligned.
+
+### TASK-0085 - Public repository governance
+
+- reconcile this roadmap after the TASK-0084 identifier collision;
+- correct repository description and verify any homepage destination;
+- execute a separately approved public-visibility transition;
+- enable private vulnerability reporting after public visibility;
+- configure main rulesets or branch protection and required checks;
+- restrict Actions and verify SHA-pinning enforcement where supported;
+- create and read back the `npm-release` environment;
+- do not publish an npm package.
+
+### TASK-0086 - npm publisher control
 
 - restore npm authentication;
 - verify account, organization, and scope control;
 - verify package creation rights;
 - configure and read back trusted publishing;
-- confirm 2FA and recovery policy.
+- confirm 2FA and recovery policy;
+- resolve the public package-author attribution decision.
 
-### TASK-0086 - First real public beta publication
+### TASK-0087 - First real public beta publication
 
 - publish an exact reviewed beta through OIDC;
 - require provenance;
@@ -751,14 +798,14 @@ Still outside TASK-0083:
 - run global, local, and npx smoke tests;
 - reconcile Git tag and GitHub prerelease metadata.
 
-### TASK-0087 - Onboarding and support
+### TASK-0088 - Onboarding and support
 
 - verify one Quick Start;
 - document bootstrap, GitHub CLI, CI, lifecycle, recovery, security, and support;
 - remove contradictory claims;
 - test instructions with a new user.
 
-### TASK-0088 - Clean-room platform matrix
+### TASK-0089 - Clean-room platform matrix
 
 - Linux;
 - WSL;
@@ -770,7 +817,7 @@ Still outside TASK-0083:
 - npx;
 - execution outside source checkout.
 
-### TASK-0089 - Two independent consumers
+### TASK-0090 - Two independent consumers
 
 - existing repository;
 - clean new repository;
@@ -778,14 +825,14 @@ Still outside TASK-0083:
 - interruption recovery;
 - no copied runtime.
 
-### TASK-0090 - Public beta stabilization
+### TASK-0091 - Public beta stabilization
 
 - close all P1 findings;
 - classify remaining P2 findings;
 - execute a defined beta observation period;
 - record real operator workflows.
 
-### TASK-0091 - Stable 1.0 rehearsal
+### TASK-0092 - Stable 1.0 rehearsal
 
 - exact version transition;
 - stable dist-tag;
@@ -795,7 +842,7 @@ Still outside TASK-0083:
 - post-publish installation;
 - rollback and incident rehearsal.
 
-### TASK-0092 - Release Rulden 1.0.0
+### TASK-0093 - Release Rulden 1.0.0
 
 Only after all stable gates pass independently.
 
