@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0086
 title: "Prepare Rulden for executive portfolio review and document product evolution"
-status: ready_for_pr
+status: completed
 workflow: .forge/workflows/feature.yaml
 
 goal: "Prepare Rulden as a truthful, technically credible, and independently understandable research-beta case study for executive portfolio review while documenting the validated engineering value, the product-model limitations discovered through dogfooding, and the separate next-product direction without publishing, rebranding, or changing the runtime."
