@@ -1,14 +1,78 @@
-# Rulden 1.0 release readiness
+# Rulden release readiness record
 
-Status: **NOT READY FOR PUBLIC BETA OR STABLE 1.0**
+Current status: **PUBLIC SOURCE RESEARCH BETA; NOT READY FOR NPM
+DISTRIBUTION OR STABLE 1.0**
 
-Authoritative readiness task: `TASK-0081`
+Current reconciliation task: `TASK-0086`
 
-Evidence baseline: 2026-07-26 UTC
+Current state baseline: post-TASK-0085 governance, 2026-07-28
 
-This document is the authoritative current assessment of Rulden release
-readiness. Earlier launch-readiness documents remain historical evidence but
-must not be used as the current release decision.
+## Current authoritative state
+
+Rulden is a substantial working research beta and reference implementation
+for contract-driven, evidence-based AI-assisted software delivery.
+
+It is not a validated commercial SaaS product, autonomous coding agent, or
+proven workflow for broad external adoption.
+
+Verified current repository state:
+
+- canonical repository: public at `ruldenhq/rulden`;
+- unauthenticated repository API access: HTTP 200;
+- canonical repository description applied;
+- GitHub repository homepage intentionally remains unset;
+- package metadata homepage points to the canonical GitHub README;
+- private vulnerability reporting enabled and independently read back;
+- selected immutable GitHub Actions references enforced;
+- repository SHA-pinning enforcement enabled;
+- protected-main ruleset and strict required checks active;
+- force pushes and protected-branch deletion rejected;
+- dedicated release environment: `npm-release`.
+
+Current distribution and release boundary:
+
+- `@ruldenhq/cli@0.7.0-beta.1` is not published to npm;
+- source checkout is the current executable path;
+- trusted-publisher configuration is unverified;
+- npm provenance is unverified;
+- public-registry installation and clean-room package validation remain
+  unavailable;
+- no npm publication, new Git tag, GitHub Release, history rewrite, or
+  organization-level mutation is authorized by this assessment.
+
+Remaining material release gates include authenticated npm publisher
+control, exact beta publication, trusted-publisher and provenance read-back,
+published-package installation validation, external onboarding, supported
+platform evidence, and independent consumer workflows.
+
+## 19C. TASK-0085 applied governance state
+
+The following post-TASK-0085 controls remain the verified current baseline:
+
+- visibility: public;
+- unauthenticated repository API access: HTTP 200;
+- active ruleset: `19858669`;
+- repository SHA-pinning enforcement enabled;
+- release environment: `npm-release`;
+- private vulnerability reporting enabled;
+- strict required checks active;
+- force pushes and protected-branch deletion rejected.
+
+No npm publication, trusted-publisher configuration, provenance verification,
+new Git tag, or GitHub Release occurred as part of TASK-0085.
+
+## Historical baseline - TASK-0081, 2026-07-26
+
+The remaining numbered sections preserve the original TASK-0081 readiness
+assessment as historical evidence.
+
+Statements in those sections describing a private repository, missing
+governance, absent vulnerability reporting, or an absent release environment
+refer only to the 2026-07-26 baseline and are superseded by the current
+authoritative state above.
+
+The historical TASK-0081 roadmap identifiers are also preserved as evidence
+and must not be interpreted as the current task sequence.
 
 ## 1. Executive verdict
 
@@ -980,32 +1044,3 @@ Builder evidence records:
 The remaining public CLI limitations are stable machine-readable output,
 failure classes more granular than the beta 0/1 contract, and
 repository-wide non-retry diagnostic normalization.
-
-## 19C. TASK-0085 applied governance state
-
-Remote governance was applied and read back on 2026-07-28.
-
-Verified state:
-
-- canonical repository: `ruldenhq/rulden`;
-- visibility: public;
-- unauthenticated repository API: HTTP 200;
-- canonical description applied;
-- homepage intentionally unset pending a verified Rulden-owned destination;
-- private vulnerability reporting enabled;
-- verified reporting route:
-  `https://github.com/ruldenhq/rulden/security/advisories/new`;
-- Actions policy: selected actions only;
-- exact allowlist: 10 immutable action references;
-- broad GitHub-owned and verified-publisher allowances disabled;
-- repository SHA-pinning enforcement enabled;
-- release environment: `npm-release`;
-- active ruleset: `19858669`, `Rulden main delivery`;
-- pull-request delivery required;
-- strict required checks:
-  `Verify Rulden contracts` and `Gitleaks full history`;
-- force pushes and protected-branch deletion rejected.
-
-No npm publication, trusted-publisher configuration, Git tag, GitHub
-Release, branch deletion, history rewrite, or organization billing mutation
-occurred.

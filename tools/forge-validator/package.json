@@ -35,7 +35,7 @@
     "type": "git",
     "url": "git+https://github.com/ruldenhq/rulden.git"
   },
-  "homepage": "https://rulden.dev/",
+  "homepage": "https://github.com/ruldenhq/rulden#readme",
   "bugs": {
     "url": "https://github.com/ruldenhq/rulden/issues"
   },

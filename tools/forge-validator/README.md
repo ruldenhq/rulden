@@ -1,39 +1,57 @@
 # Rulden CLI
 
-Rulden is a repository-native CLI for governing AI-assisted software delivery through persistent task contracts, lifecycle artifacts, validation, review evidence, and controlled pull-request operations.
+Rulden is a strict, repository-native research beta and reference implementation
+for controlled AI-assisted software delivery.
+
+It uses persistent task contracts, lifecycle artifacts, deterministic
+validation, review evidence, and fail-closed pull-request operations.
 
 ## Candidate contract
 
 - package: `@ruldenhq/cli`
 - version: `0.7.0-beta.1`
 - executable: `rulden`
+- repository: public at `ruldenhq/rulden`
+- npm distribution: not published
+- current execution path: source checkout
 - Node.js: `>=24 <25`
 - dependency: `yaml@2.9.0`
 - license: Apache-2.0
 
-This README describes the local beta candidate. Registry installation becomes available only after a separately approved npm publication task succeeds.
+The package candidate is implemented and verified in the public source
+repository. It is not published to npm.
 
-## Global installation
+## Current source-checkout path
 
-After publication:
+From the repository root:
 
-    npm install -g @ruldenhq/cli@0.7.0-beta.1
-    rulden --version
-    rulden --help
+    pnpm -C tools/forge-validator install --frozen-lockfile
+    pnpm -C tools/forge-validator verify
+    node tools/forge-validator/src/cli.mjs --version
+    node tools/forge-validator/src/cli.mjs --help
 
 Expected version:
 
     0.7.0-beta.1
 
-## Project-local installation
+## Future registry installation
 
-With npm:
+The following commands are not currently available. They apply only after a
+separately approved npm publication succeeds.
+
+Global installation:
+
+    npm install -g @ruldenhq/cli@0.7.0-beta.1
+    rulden --version
+    rulden --help
+
+Project-local installation with npm:
 
     npm install --save-exact @ruldenhq/cli@0.7.0-beta.1
     npm exec -- rulden --version
     npm exec -- rulden --help
 
-With pnpm:
+Project-local installation with pnpm:
 
     pnpm add --save-exact @ruldenhq/cli@0.7.0-beta.1
     pnpm exec rulden --version
@@ -190,7 +208,7 @@ former partial `status, watch` list.
 
 - Node.js support is currently `>=24 <25`.
 - Public npm availability is not claimed until the publication task succeeds.
-- Public GitHub transfer and repository governance are separate tasks.
+- The canonical repository is public. npm publication and future release operations remain separately controlled.
 - `.forge` remains the version-1 compatibility namespace.
 - Cross-platform public-registry consumer validation is a later release gate.
 

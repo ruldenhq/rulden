@@ -2,11 +2,14 @@
 
 ## Current repository-state notice
 
-The canonical repository is now public and the `npm-release` environment
-exists.
+The canonical repository is public and the `npm-release` environment exists.
 
 npm authentication, trusted-publisher configuration, registry publication,
 dist-tags, and provenance read-back remain unverified.
+
+The dated 2026-07-25 baseline below is preserved as historical evidence. Its
+private-repository and missing-environment observations do not describe the
+current post-TASK-0085 GitHub state.
 
 ## Purpose
 
@@ -20,7 +23,7 @@ approval and recovery gates for later release tasks.
 
 This document does not authorize publication.
 
-## Verified baseline
+## Historical verified baseline - 2026-07-25
 
 Verification date:
 
@@ -51,6 +54,21 @@ GitHub commands:
 - no package version, dist-tag, trusted publisher, package collaborator,
   publishing credential, GitHub secret, tag, Release, or visibility mutation
   occurred while collecting the evidence.
+
+### Current state delta after TASK-0085
+
+TASK-0085 subsequently established and verified:
+
+- repository visibility: public;
+- unauthenticated repository API access: HTTP 200;
+- private vulnerability reporting: enabled;
+- repository Actions policy: selected immutable references only;
+- repository SHA-pinning enforcement: enabled;
+- protected-main ruleset and strict required checks: active;
+- dedicated release environment: `npm-release`.
+
+No npm package publication, trusted-publisher configuration, Git tag, GitHub
+Release, publishing credential, or provenance verification occurred.
 
 The registry `E404` result means that the package is not currently readable.
 It does not constitute a permanent name reservation and must be rechecked
@@ -88,10 +106,10 @@ The required steady-state release mechanism is:
 - npm provenance enabled;
 - no long-lived npm publishing credential in normal release operation.
 
-A dedicated GitHub environment should be used for npm publication. The
-provisional environment name is:
+The dedicated GitHub environment for later npm publication already exists.
+Its verified name is:
 
-`npm-publish`
+`npm-release`
 
 The final environment name must be identical in:
 
@@ -200,32 +218,33 @@ token used only from the repository-owned GitHub Actions workflow.
 This recommendation is conditional on a later explicit operator approval and a
 fresh review of current npm token capabilities.
 
-The future bootstrap procedure should be:
+The current first-publication procedure should be:
 
-1. complete privacy and public-readiness review;
-2. make the canonical repository public in a separate approved task;
-3. confirm anonymous access and the exact public repository identity;
-4. create a dedicated `npm-publish` GitHub environment;
-5. protect the environment with a required manual approval gate when the
-   repository plan supports it;
-6. create a granular npm token limited as narrowly as npm permits to:
+1. reverify the current public-readiness, privacy, and repository-governance
+   baseline;
+2. confirm anonymous access and the exact canonical repository identity;
+3. reverify the existing `npm-release` environment, its protection, and its
+   binding to the repository-owned publication workflow;
+4. confirm the required manual approval gate for the publication environment;
+5. create a granular npm token limited as narrowly as npm permits to:
    - the `ruldenhq` organization;
    - package creation and publication;
    - the shortest practical expiration;
-7. store the token only as an environment-scoped GitHub secret;
-8. run the repository-owned publication workflow from the exact approved
+6. store the token only as an environment-scoped GitHub secret;
+7. run the repository-owned publication workflow from the exact approved
    `main` commit;
-9. publish only `@ruldenhq/cli@0.7.0-beta.1`;
-10. use public access;
-11. use only the `beta` dist-tag;
-12. verify package metadata, tarball contents, package owners, dist-tags and
-    installation;
-13. configure the npm trusted publisher for the exact GitHub identity;
-14. verify the trusted-publisher configuration through authenticated read-back;
-15. remove the bootstrap secret from GitHub;
-16. revoke the granular npm token;
-17. verify that the revoked credential no longer authenticates;
-18. require all later publications to use OIDC.
+8. publish only `@ruldenhq/cli@0.7.0-beta.1`;
+9. use public package access;
+10. use only the `beta` dist-tag;
+11. verify package metadata, tarball contents, package owners, dist-tags,
+    installation, and source-checkout independence;
+12. configure the npm trusted publisher for the exact GitHub identity;
+13. verify the trusted-publisher configuration through authenticated
+    read-back;
+14. remove the bootstrap secret from the `npm-release` environment;
+15. revoke the granular npm token;
+16. verify that the revoked credential no longer authenticates;
+17. require all later publications to use OIDC.
 
 Token removal and revocation must happen only after trusted-publisher
 configuration has been independently verified.
@@ -243,7 +262,7 @@ The intended configuration is:
 | GitHub owner | `ruldenhq` |
 | Repository | `rulden` |
 | Workflow | `npm-publish.yml` |
-| Environment | `npm-publish` |
+| Environment | `npm-release` |
 | Package | `@ruldenhq/cli` |
 | Publication operation | `npm publish` |
 | Repository permission | `contents: read` |
@@ -267,23 +286,27 @@ published from:
 - the expected commit and tag;
 - npm trusted publishing or another supported provenance-producing identity.
 
-The current private repository state cannot satisfy the final public provenance
-acceptance criteria.
+The current public repository satisfies the visibility prerequisite.
+Provenance remains unverified until an exact reviewed version is published
+through the approved workflow and its registry provenance is read back.
 
 ## Approval gates
 
 Separate explicit approval is required before each external mutation.
 
-### Gate 1: repository visibility
+### Gate 1: repository visibility - satisfied
 
-Approval is required before making `ruldenhq/rulden` public.
+TASK-0085 made `ruldenhq/rulden` public and verified anonymous repository
+access.
 
-This operation must not be combined with npm publication.
+No further visibility mutation is authorized by this document. npm publication
+remains a separate explicitly approved operation.
 
 ### Gate 2: GitHub environment
 
-Approval is required before creating or modifying the `npm-publish`
-environment, environment protection, secrets or variables.
+The `npm-release` environment already exists. Separate explicit approval is
+required before modifying its protection, secrets, variables, or workflow
+binding.
 
 ### Gate 3: bootstrap credential
 
@@ -440,15 +463,16 @@ TASK-0073 concludes:
 
 Before beta publication:
 
-- complete TASK-0073 lifecycle;
-- complete privacy and public-readiness audit;
-- resolve the installed-package caller-repository runtime findings;
-- open the repository through a separate approved task;
-- configure GitHub hardening;
-- create and protect the npm publication environment;
+- reverify the current public repository governance baseline;
+- reverify the exact `npm-release` environment and workflow binding;
+- resolve any remaining installed-package runtime findings;
 - approve the bootstrap credential procedure;
-- independently recheck npm package state;
-- publish and verify the beta;
-- configure and verify trusted publishing;
-- revoke the bootstrap credential;
-- perform clean external dogfooding.
+- independently recheck npm package and version availability;
+- publish and verify the exact reviewed beta;
+- configure and independently verify trusted publishing;
+- remove and revoke the bootstrap credential;
+- perform clean external consumer validation and dogfooding.
+
+Repository visibility, GitHub hardening, private vulnerability reporting, and
+creation of the `npm-release` environment are already completed prerequisites.
+They must be rechecked before publication, not recreated.

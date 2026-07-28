@@ -1,0 +1,121 @@
+schema_version: 1
+
+id: TASK-0086
+title: "Prepare Rulden for executive portfolio review and document product evolution"
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+
+goal: "Prepare Rulden as a truthful, technically credible, and independently understandable research-beta case study for executive portfolio review while documenting the validated engineering value, the product-model limitations discovered through dogfooding, and the separate next-product direction without publishing, rebranding, or changing the runtime."
+
+in_scope:
+  - Reconcile the public presentation with the actual post-TASK-0085 state of the canonical public repository.
+  - Rewrite the root README so its first sections explain the problem, implemented system, current research-beta status, supported source-checkout path, principal engineering capabilities, known limitations, and product evolution.
+  - State clearly that the repository is public, the npm package is not published, no external adoption is claimed, and the current beta is not a hosted SaaS or autonomous coding agent.
+  - Present Rulden as a strict repository-native reference implementation for persistent, evidence-gated, fail-closed AI-assisted delivery rather than as a validated mass-market product.
+  - Move unavailable npm installation instructions out of the primary Quick Start and make the verified source-checkout workflow the current executable path.
+  - Preserve exact historical release and compatibility facts without presenting historical plans as current product state.
+  - Add an engineering case study covering the original problem, architecture, CLI and validator capabilities, Git and GitHub safety, retry and recovery behavior, diagnostic security, self-dogfooding, technical results, product trade-offs, and lessons learned.
+  - Add a product-evolution document separating the current Rulden research beta from the planned next-product experiment.
+  - Document that the next-product direction is planned research and is not implemented in the current Rulden repository.
+  - Explain that the next-product experiment will use a separate repository and will not depend on the Rulden lifecycle, role model, artifact graph, completion-PR flow, or .forge namespace.
+  - Identify reusable engineering primitives that may be independently audited and selectively reimplemented or extracted for the next product.
+  - Add an executive demonstration guide that presents Rulden accurately in approximately five minutes and includes a reproducible fail-closed demonstration.
+  - Reframe the existing Pages walkthrough as the maximum-traceability research workflow rather than the default UX proposed for ordinary teams.
+  - Reconcile package-level README and package homepage metadata with the verified public repository and current unpublished-package status.
+  - Remove stale statements from SECURITY.md and authoritative release-readiness or npm-bootstrap documentation that contradict the verified public repository state.
+  - Add deterministic tests that prevent regression to contradictory public/private, published/unpublished, homepage, case-study, and product-evolution claims.
+  - Run focused documentation and metadata checks, canonical verification, contract validation, source-checkout smoke, package dry-run, secret scanning, diff checks, and the complete TASK-0086 lifecycle.
+  - Preserve completed TASK-0001 through TASK-0085 contracts, artifacts, Git history, tags, Releases, and historical evidence unchanged.
+
+out_of_scope:
+  - Publishing @ruldenhq/cli to npm or executing the npm publication workflow.
+  - Creating, moving, deleting, or rewriting Git tags, GitHub Releases, release assets, npm versions, or npm dist-tags.
+  - Claiming external users, adoption, revenue, production deployment, commercial validation, or market leadership without evidence.
+  - Implementing the next Change Proof or proof-carrying pull-request product inside Rulden.
+  - Creating or publishing the next product repository, brand, package, domain, organization, landing page, or commercial service.
+  - Adding coding-agent hooks, MCP integration, test-generation functionality, base-versus-head verification, a hosted dashboard, or other next-product runtime features.
+  - Refactoring Rulden CLI behavior, task lifecycle, artifact validation, retry architecture, PR operators, or exit-code contracts.
+  - Removing or migrating the .forge compatibility namespace.
+  - Removing Planner, Builder, Tester, Reviewer, implementation-PR, or completion-PR behavior from the current research beta.
+  - Archiving, deleting, renaming, transferring, or changing the visibility of ruldenhq/rulden.
+  - Modifying repository rulesets, branch protection, Actions policy, vulnerability-reporting settings, environments, organization membership, billing, or credentials.
+  - Changing the package name, version, executable, author, license, repository URL, publishConfig, supported Node range, or dependency set.
+  - Modifying completed task contracts or completed task artifacts.
+  - Rewriting Git history, force-pushing, rebasing shared history, deleting branches, or deleting historical documentation.
+  - Adding unrelated features or presentation claims outside the executive-review objective.
+
+allowed_files:
+  - .forge/tasks/TASK-0086.yaml
+  - docs/TASKS.md
+  - .forge/artifacts/TASK-0086/plan-001.md
+  - .forge/artifacts/TASK-0086/build-report-001.md
+  - .forge/artifacts/TASK-0086/test-report-001.md
+  - .forge/artifacts/TASK-0086/review-report-001.md
+  - README.md
+  - SECURITY.md
+  - tools/forge-validator/README.md
+  - tools/forge-validator/package.json
+  - docs/ENGINEERING_CASE_STUDY.md
+  - docs/PRODUCT_EVOLUTION.md
+  - docs/EXECUTIVE_DEMO.md
+  - docs/RELEASE_READINESS_1_0.md
+  - docs/NPM_TRUSTED_PUBLISHING_BOOTSTRAP.md
+  - docs/PUBLIC_RELEASE_CHECKLIST.md
+  - docs/PUBLIC_IDENTITY_AND_PACKAGE_CONTRACT.md
+  - docs/DISTRIBUTION.md
+  - docs/DEMO.md
+  - docs/GITHUB_PAGES_DEMO.md
+  - docs/pages-demo/index.html
+  - tools/forge-validator/test/executive-review-contract.test.mjs
+
+protected_files:
+  - package.json
+  - pnpm-lock.yaml
+  - tools/forge-validator/pnpm-lock.yaml
+  - tools/forge-validator/src
+  - .github/workflows
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - completed TASK-0001..TASK-0085 contracts and artifacts
+  - Git history, tags, GitHub Releases, repository governance, environments, credentials, and npm state
+  - tools/forge-validator/package.json fields other than the homepage or strictly necessary truthful presentation metadata
+
+acceptance_criteria:
+  - id: AC-01
+    description: The root README identifies Rulden as a strict repository-native research beta and reference implementation for controlled AI-assisted delivery without claiming validated mass-market adoption.
+  - id: AC-02
+    description: The first README sections explain the problem, implemented value, current status, source-checkout Quick Start, engineering capabilities, main trade-off, and product-evolution direction without requiring prior context.
+  - id: AC-03
+    description: Public documentation consistently states that ruldenhq/rulden is public and that @ruldenhq/cli is not published to npm.
+  - id: AC-04
+    description: Unavailable registry installation commands are not presented as the current primary Quick Start, while the documented source-checkout commands are verified against the repository.
+  - id: AC-05
+    description: The engineering case study accurately covers architecture, lifecycle validation, Git and GitHub safety, retries and recovery, diagnostic sanitization, testing, repository governance, self-dogfooding, and the limits of the product model.
+  - id: AC-06
+    description: The case study states that the technical implementation is substantial while the exposed process-first UX created excessive friction and was not externally validated as a commercial product.
+  - id: AC-07
+    description: The product-evolution document clearly separates current Rulden capabilities from planned work and does not imply that the next product already exists.
+  - id: AC-08
+    description: The next-product direction is documented as a separate low-friction verification experiment that will not use Rulden as its runtime framework or mandatory development lifecycle.
+  - id: AC-09
+    description: Reusable Rulden primitives are listed as audit candidates rather than automatically copied dependencies, including safe subprocess execution, bounded diagnostics, redaction, Git identity checks, atomic operations, fixture testing, and release-security patterns.
+  - id: AC-10
+    description: An executive demonstration guide provides a truthful three-to-five-minute narrative, exact reproducible commands, a fail-closed demonstration, likely questions, and non-misleading answers.
+  - id: AC-11
+    description: The Pages walkthrough visibly identifies its eight-stage flow as a strict maximum-traceability research workflow rather than the planned default experience for ordinary development.
+  - id: AC-12
+    description: Package README and homepage metadata point only to verified public resources and do not imply that npm distribution or an unverified product website is available.
+  - id: AC-13
+    description: SECURITY.md, release-readiness documentation, npm-bootstrap documentation, and related authoritative files contain no contradictory claims about repository visibility, release environments, vulnerability reporting, or npm publication.
+  - id: AC-14
+    description: Deterministic repository tests fail on stale private-repository claims, false npm-publication claims, unverified homepage metadata, missing case-study status, or wording that presents planned next-product functionality as implemented.
+  - id: AC-15
+    description: No CLI runtime behavior, lifecycle model, completed task history, npm state, tag, Release, repository governance setting, visibility, organization setting, or credential is changed.
+  - id: AC-16
+    description: Focused tests, canonical verification with at least the existing 634-test baseline, contract validation, source-checkout smoke, package dry-run, secret scanning, diff checks, and the complete lifecycle artifact chain pass.
+
+required_checks:
+  - verify

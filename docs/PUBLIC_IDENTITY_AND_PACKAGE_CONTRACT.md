@@ -5,6 +5,22 @@ Decision date: 2026-07-22
 Task: TASK-0066
 Planner baseline: `4521a79841330133d8a9d0e4dbe304224128e00b`
 
+## Current state notice
+
+This document preserves the TASK-0066 identity decision and TASK-0069
+namespace recovery as historical decision evidence.
+
+The current canonical repository is public at `ruldenhq/rulden`.
+`@ruldenhq/cli@0.7.0-beta.1` is not published to npm, and source checkout is
+the current executable path.
+
+The verified package homepage is the canonical GitHub README:
+
+`https://github.com/ruldenhq/rulden#readme`
+
+The earlier `rulden.dev` references remain historical naming and availability
+research. They do not establish ownership or a current product destination.
+
 ## 1. Executive decision
 
 The selected public identity recommendation is **Rulden**.
@@ -694,7 +710,7 @@ unavailable namespace to the following current local target:
     "type": "git",
     "url": "git+https://github.com/ruldenhq/rulden.git"
   },
-  "homepage": "https://rulden.dev/",
+  "homepage": "https://github.com/ruldenhq/rulden#readme",
   "bugs": {
     "url": "https://github.com/ruldenhq/rulden/issues"
   },
