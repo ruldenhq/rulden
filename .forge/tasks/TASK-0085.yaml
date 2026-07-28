@@ -2,7 +2,7 @@ schema_version: 1
 
 id: TASK-0085
 title: "Reconcile and execute public repository governance"
-status: in_progress
+status: ready_for_pr
 workflow: .forge/workflows/feature.yaml
 
 goal: "Restore the dependency-ordered Rulden 1.0 roadmap and, only after a separate explicit operator approval, transition the canonical GitHub repository to a publicly accessible and verifiably governed state."

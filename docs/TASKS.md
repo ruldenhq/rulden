@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0085` — Reconcile and execute public repository governance (`in_progress`).
+- [ ] `TASK-0085` — Reconcile and execute public repository governance (`ready_for_pr`).
 
 ## Next
 
-- [ ] Run Reviewer for `TASK-0085`.
+- [ ] Prepare PR for `TASK-0085`.
 
 ## Later
 
