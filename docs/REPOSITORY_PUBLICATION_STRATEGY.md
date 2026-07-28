@@ -443,3 +443,15 @@ This sequence does not authorize npm authentication changes, trusted
 publisher configuration, package publication, tags, Releases, branch
 deletion, history rewriting, organization billing changes, or additional
 token scopes.
+
+## TASK-0085 applied governance result
+
+The canonical repository is public, private vulnerability reporting is
+enabled, ruleset `19858669` governs the default branch, Actions use an exact
+reviewed SHA-pinned allowlist, and the `npm-release` environment exists.
+
+The homepage remains unset because no Rulden-owned public destination was
+independently verified.
+
+npm publisher control, trusted publishing, registry publication, Git tags,
+and GitHub Releases remain assigned to later roadmap tasks.

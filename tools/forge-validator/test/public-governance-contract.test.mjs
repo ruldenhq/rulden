@@ -310,3 +310,71 @@ test('pre-mutation documentation and package state remain truthful', () => {
     'Teslia Oleksandr Oleksiyovych',
   );
 });
+
+test('applied governance state records verified remote controls', () => {
+  const readiness = read('docs/RELEASE_READINESS_1_0.md');
+  const strategy = read('docs/REPOSITORY_PUBLICATION_STRATEGY.md');
+  const runbook = read('docs/GITHUB_PUBLIC_GOVERNANCE_RUNBOOK.md');
+
+  assert.match(
+    readiness,
+    /## 19C\. TASK-0085 applied governance state/,
+  );
+  assert.match(readiness, /visibility: public/);
+  assert.match(readiness, /active ruleset: `19858669`/);
+  assert.match(
+    readiness,
+    /repository SHA-pinning enforcement enabled/,
+  );
+  assert.match(readiness, /release environment: `npm-release`/);
+  assert.match(
+    strategy,
+    /## TASK-0085 applied governance result/,
+  );
+  assert.match(runbook, /## Applied TASK-0085 result/);
+  assert.match(runbook, /No publication workflow was dispatched/);
+});
+
+test('TASK-0085 findings record closure and truthful deferral', () => {
+  const readiness = read('docs/RELEASE_READINESS_1_0.md');
+
+  for (const findingId of [
+    'P1-01',
+    'P1-07',
+    'P1-08',
+    'P1-13',
+    'P2-01',
+    'P2-05',
+    'P2-06',
+  ]) {
+    const row = findingRow(readiness, findingId);
+
+    assert.equal(row.dependency, 'TASK-0085');
+    assert.match(row.correctiveAction, /Closed by TASK-0085/);
+    assert.match(row.releaseGate, /Closed/);
+  }
+
+  const homepage = findingRow(readiness, 'P2-02');
+
+  assert.equal(homepage.dependency, 'TASK-0085');
+  assert.match(homepage.correctiveAction, /intentionally preserved/);
+  assert.match(homepage.releaseGate, /Truthful non-blocking deferral/);
+});
+
+test('historical readiness documents identify current status', () => {
+  const launch = read('docs/PUBLIC_LAUNCH_READINESS.md');
+  const npmBootstrap = read(
+    'docs/NPM_TRUSTED_PUBLISHING_BOOTSTRAP.md',
+  );
+
+  assert.match(launch, /## Current-state notice/);
+  assert.match(launch, /historical pre-public readiness audit/);
+  assert.match(
+    npmBootstrap,
+    /## Current repository-state notice/,
+  );
+  assert.match(
+    npmBootstrap,
+    /trusted-publisher configuration[\s\S]*remain unverified/,
+  );
+});

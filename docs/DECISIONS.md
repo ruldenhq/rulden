@@ -252,3 +252,14 @@ distribution, consumer, documentation, or public-beta gates.
 - Decision: no automatic visibility rollback, npm publication, tag, Release,
   force push, history rewrite, branch deletion, billing change, or token-scope
   expansion is authorized by this decision.
+
+### TASK-0085 applied remote governance result
+
+- `ruldenhq/rulden` is the public canonical repository.
+- Private vulnerability reporting is the verified security intake.
+- Ruleset `19858669` governs the default branch.
+- Actions are restricted to the reviewed SHA-pinned surface.
+- `npm-release` is the dedicated publication environment.
+- The homepage remains unset until a Rulden-owned destination is verified.
+- TASK-0085 performed no npm publication, tag, Release, branch deletion,
+  history rewrite, or organization billing mutation.

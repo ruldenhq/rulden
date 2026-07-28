@@ -662,14 +662,14 @@ and release-gate effect.
 
 | ID | Severity | Evidence | User impact | Minimum corrective action | Regression surface | Dependency | Release gate |
 |---|---|---|---|---|---|---|---|
-| P1-01 | P1 | GitHub reports repository visibility `PRIVATE` | External users cannot inspect or clone the canonical repository | Execute reviewed visibility transition | Links, Pages, workflows, security settings | TASK-0085 | Public beta |
+| P1-01 | P1 | GitHub reports `PUBLIC`; unauthenticated repository API returns HTTP 200 | External users cannot inspect or clone the canonical repository | Closed by TASK-0085: public visibility was applied and independently read back | Links, Pages, workflows, security settings | TASK-0085 | Closed for public repository visibility |
 | P1-02 | P1 | Public `npm view @ruldenhq/cli` returns E404 | Supported registry installation is impossible | Publish exact reviewed beta | Package identity, tarball, dist-tag, provenance | TASK-0086, TASK-0087 | Public beta |
 | P1-03 | P1 | `npm whoami` and profile queries return E401 | Publisher control cannot be proven | Restore authenticated npm access | Account, organization, 2FA, recovery | TASK-0086 | Public beta |
 | P1-04 | P1 | No authenticated trusted-publisher read-back | OIDC publication identity is unverified | Configure and verify trusted publisher | GitHub workflow identity, npm package settings | TASK-0086 | Public beta |
 | P1-05 | P1 | Publish workflow run list is empty | Publication path has never executed | Run reviewed beta publication | OIDC, provenance, registry, dist-tag | TASK-0087 | Public beta |
 | P1-06 | P1 | Workflow is hard-coded to one beta version and mode | Stable release cannot use a reviewed generic process | Add versioned beta/stable release contract | Workflow, tags, changelog, registry | TASK-0092 | Stable 1.0 |
-| P1-07 | P1 | Branch-protection and ruleset APIs return HTTP 403 | Required checks cannot be proven enforced | Enable and verify governance after visibility/plan change | Merge policy and required checks | TASK-0085 | Public beta |
-| P1-08 | P1 | Only `github-pages` environment exists | Release approvals and environment controls are absent | Add protected release environment | Publish workflow and OIDC permissions | TASK-0085 | Public beta |
+| P1-07 | P1 | Active ruleset `19858669` governs the default branch | Required checks cannot be proven enforced | Closed by TASK-0085: PR delivery, strict checks, force-push rejection, and deletion rejection are enforced | Merge policy and required checks | TASK-0085 | Closed for public-beta main governance |
+| P1-08 | P1 | GitHub environments include `github-pages` and `npm-release` | Release approvals and environment controls are absent | Closed by TASK-0085: dedicated release environment was created without dispatching publication | Publish workflow and OIDC permissions | TASK-0085 | Closed for public-beta release environment |
 | P1-09 | P1 | Public help and beta exit behavior were inconsistent across non-PR command families | Users could trigger operations while requesting help or receive inconsistent failure diagnostics | Closed by TASK-0084: all 94 help rows use exit 0, stdout-only help, no repository dependency, and no operation execution; 16 usage probes use beta failure code 1 | CLI dispatch, direct runtimes, installed package, distribution fixture, documentation | TASK-0084 | Closed for public-beta help and exit baseline; machine-readable output remains future work |
 | P1-10 | P1 | Previous `next` main-branch heuristic could recommend completion without delivery proof | Premature completion guidance could violate lifecycle ordering | Closed by TASK-0083: `next` delegates main-branch proof to `pr status`, which requires a merged implementation PR and synchronized `main` | Local state, GitHub enrichment, deterministic PR states, dirty-tree blocking | TASK-0083 | Ready for public-beta sequencing gate |
 | P1-11 | P1 | Completion rediscovery previously allowed nested multi-attempt discovery | Multiplicative read calls and misleading attempt counts | Closed by TASK-0082: one retry owner and single-attempt nested discovery are enforced with invocation-count tests | Completion and merge call-count and retry-policy tests | TASK-0082 | Closed for public-beta retry composition |
@@ -680,12 +680,12 @@ and release-gate effect.
 | P1-16 | P1 | No two current independent consumers completed | Self-dogfooding may hide consumer defects | Complete existing and new repository workflows | Installation, lifecycle, PRs, recovery | TASK-0090 | Stable 1.0 |
 | P1-17 | P1 | Onboarding has not been followed by a new external user | Documentation usability is unproven | Run and record external onboarding validation | Quick Start, setup, errors, recovery | TASK-0088 | Public beta |
 | P1-18 | P1 | Historical documents contain obsolete readiness language | Users or maintainers may rely on stale release claims | Keep one authoritative record and reconcile public docs | README, release docs, readiness links | TASK-0088 | Public beta |
-| P2-01 | P2 | Repository description is the old template description | Search and repository context are misleading | Replace with current Rulden product description | GitHub metadata only | TASK-0085 | Public-beta quality |
-| P2-02 | P2 | GitHub homepage is empty | Product discovery and canonical link are weaker | Set verified canonical homepage | GitHub metadata and domain ownership | TASK-0085 | Public-beta quality |
+| P2-01 | P2 | GitHub description identifies the current Rulden product | Search and repository context are misleading | Closed by TASK-0085: canonical repository description was updated and read back | GitHub metadata only | TASK-0085 | Closed for public-beta repository metadata |
+| P2-02 | P2 | GitHub homepage remains unset because no verified Rulden-owned destination was available | Product discovery and canonical link are weaker | TASK-0085 intentionally preserved an empty homepage rather than publishing an unverified destination | GitHub metadata and domain ownership | TASK-0085 | Truthful non-blocking deferral |
 | P2-03 | P2 | Beta-named GitHub Release has `prerelease=false` | Release channel is represented inconsistently | Mark future beta releases as prereleases | Release creation and latest-release behavior | TASK-0087 | Public-beta quality |
 | P2-04 | P2 | Beta GitHub Release has no assets | Release page provides no independently downloadable artifact | Decide whether npm-only or attach verified asset | Release checklist and checksum evidence | TASK-0087 | Explicit policy |
-| P2-05 | P2 | Repository Actions policy allows all actions | Future workflows may use unreviewed actions | Restrict allowed actions where practical | All GitHub Actions workflows | TASK-0085 | Governance quality |
-| P2-06 | P2 | Repository does not enforce SHA pinning | Source-level pinning can regress later | Enable policy or CI verification for pinned actions | Workflow dependency updates | TASK-0085 | Governance quality |
+| P2-05 | P2 | Actions policy is `selected` with an exact 10-reference allowlist | Future workflows may use unreviewed actions | Closed by TASK-0085: broad GitHub-owned and verified-publisher allowances were disabled | All GitHub Actions workflows | TASK-0085 | Closed for governance quality |
+| P2-06 | P2 | Repository reports `sha_pinning_required=true`; workflow actions use immutable SHAs | Source-level pinning can regress later | Closed by TASK-0085: remote SHA enforcement and source verification are active | Workflow dependency updates | TASK-0085 | Closed for governance quality |
 | P2-07 |  Package metadata lacks `packageManager` | Contributor toolchain version is less explicit | Add reviewed pnpm version declaration | Corepack, CI, contributor setup | Future package task | Stable-quality item |
 | P2-08 | P2 | No Dependabot or Renovate configuration found | Dependency updates rely on manual discovery | Add bounded dependency-update policy | Lockfile, Actions, runtime dependency | Future security task | Stable-quality item |
 | P2-09 | P2 | Top-level help references release `v0.4.0` | Users see stale examples | Replace with current non-stale example and test it | CLI help snapshots and docs | TASK-0083 | Public-beta quality |
@@ -980,3 +980,32 @@ Builder evidence records:
 The remaining public CLI limitations are stable machine-readable output,
 failure classes more granular than the beta 0/1 contract, and
 repository-wide non-retry diagnostic normalization.
+
+## 19C. TASK-0085 applied governance state
+
+Remote governance was applied and read back on 2026-07-28.
+
+Verified state:
+
+- canonical repository: `ruldenhq/rulden`;
+- visibility: public;
+- unauthenticated repository API: HTTP 200;
+- canonical description applied;
+- homepage intentionally unset pending a verified Rulden-owned destination;
+- private vulnerability reporting enabled;
+- verified reporting route:
+  `https://github.com/ruldenhq/rulden/security/advisories/new`;
+- Actions policy: selected actions only;
+- exact allowlist: 10 immutable action references;
+- broad GitHub-owned and verified-publisher allowances disabled;
+- repository SHA-pinning enforcement enabled;
+- release environment: `npm-release`;
+- active ruleset: `19858669`, `Rulden main delivery`;
+- pull-request delivery required;
+- strict required checks:
+  `Verify Rulden contracts` and `Gitleaks full history`;
+- force pushes and protected-branch deletion rejected.
+
+No npm publication, trusted-publisher configuration, Git tag, GitHub
+Release, branch deletion, history rewrite, or organization billing mutation
+occurred.

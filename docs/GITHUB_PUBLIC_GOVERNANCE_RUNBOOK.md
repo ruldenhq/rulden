@@ -245,3 +245,13 @@ TASK-0085 may proceed to Tester only when:
 - release-readiness findings reflect the actual remote state;
 - no npm publication, tag, Release, branch deletion, or history rewrite
   occurred.
+
+## Applied TASK-0085 result
+
+The approved runbook was executed successfully on 2026-07-28.
+
+Read-back confirmed public visibility, private vulnerability reporting,
+selected Actions with 10 immutable references, SHA-pinning enforcement,
+the `npm-release` environment, and active ruleset `19858669`.
+
+No publication workflow was dispatched.

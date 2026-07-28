@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0085` — Reconcile and execute public repository governance (`approved`).
+- [ ] `TASK-0085` — Reconcile and execute public repository governance (`in_progress`).
 
 ## Next
 
-- [ ] Run Builder for `TASK-0085`.
+- [ ] Run Tester for `TASK-0085`.
 
 ## Later
 
