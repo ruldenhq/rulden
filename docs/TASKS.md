@@ -2,11 +2,11 @@
 
 ## Now
 
-- [ ] `TASK-0086` — Prepare Rulden for executive portfolio review and document product evolution (`ready_for_pr`).
+- [ ] No active task.
 
 ## Next
 
-- [ ] Prepare PR for `TASK-0086`.
+- [ ] Define the next task.
 
 ## Later
 
@@ -14,6 +14,7 @@
 
 ## Completed
 
+- [x] `TASK-0086` — Prepare Rulden for executive portfolio review and document product evolution (`completed`, 2026-07-28).
 - [x] `TASK-0085` — Reconcile and execute public repository governance (`completed`, 2026-07-28).
 - [x] `TASK-0084` — Standardize CLI help, argument failures, and exit codes (`completed`, 2026-07-28).
 - [x] `TASK-0083` — Reconcile CLI routing, help, and lifecycle recommendations (`completed`, 2026-07-27).
