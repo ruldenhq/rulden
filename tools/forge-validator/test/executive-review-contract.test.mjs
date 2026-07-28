@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
@@ -9,31 +9,145 @@ const testDirectory = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(testDirectory, "../../..");
 const completedHistoryBaseline =
   "f141e8eb21da27a62e269dd288fa743e5f707e4f";
+const completedHistoryFileCount = 429;
+const completedHistoryDigest =
+  "0500ebcc587a6d3408a079cfb5ba8365768be78ae928dc36a1ff74f92cbdf549";
 
 const read = (relativePath) =>
   fs.readFileSync(path.join(repositoryRoot, relativePath), "utf8");
 
-function gitLines(args, label) {
-  const result = spawnSync(
-    "git",
-    args,
-    {
-      cwd: repositoryRoot,
-      encoding: "utf8",
-      shell: false,
-    },
-  );
+function compareStablePaths(left, right) {
+  if (left < right) {
+    return -1;
+  }
 
-  assert.equal(
-    result.status,
-    0,
-    `${label}: ${result.stderr}`,
-  );
+  if (left > right) {
+    return 1;
+  }
 
-  return result.stdout
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
+  return 0;
+}
+
+function appendCompletedHistoryFiles(
+  absoluteDirectory,
+  relativeDirectory,
+  output,
+) {
+  for (
+    const entry of fs.readdirSync(
+      absoluteDirectory,
+      {
+        withFileTypes: true,
+      },
+    )
+  ) {
+    const absolutePath = path.join(
+      absoluteDirectory,
+      entry.name,
+    );
+    const relativePath = path.posix.join(
+      relativeDirectory,
+      entry.name,
+    );
+
+    if (entry.isDirectory()) {
+      appendCompletedHistoryFiles(
+        absolutePath,
+        relativePath,
+        output,
+      );
+      continue;
+    }
+
+    assert.equal(
+      entry.isFile(),
+      true,
+      `Unsupported completed-history entry: ${relativePath}`,
+    );
+
+    output.push(relativePath);
+  }
+}
+
+function collectCompletedHistoryPaths() {
+  const output = [];
+
+  for (
+    let taskNumber = 1;
+    taskNumber <= 85;
+    taskNumber += 1
+  ) {
+    const taskId = `TASK-${String(taskNumber).padStart(4, "0")}`;
+    const taskRelativePath =
+      `.forge/tasks/${taskId}.yaml`;
+    const taskAbsolutePath = path.join(
+      repositoryRoot,
+      taskRelativePath,
+    );
+
+    if (fs.existsSync(taskAbsolutePath)) {
+      assert.equal(
+        fs.statSync(taskAbsolutePath).isFile(),
+        true,
+        `Invalid completed task contract: ${taskRelativePath}`,
+      );
+
+      output.push(taskRelativePath);
+    }
+
+    const artifactRelativePath =
+      `.forge/artifacts/${taskId}`;
+    const artifactAbsolutePath = path.join(
+      repositoryRoot,
+      artifactRelativePath,
+    );
+
+    if (fs.existsSync(artifactAbsolutePath)) {
+      assert.equal(
+        fs.statSync(artifactAbsolutePath).isDirectory(),
+        true,
+        `Invalid completed artifact directory: ${artifactRelativePath}`,
+      );
+
+      appendCompletedHistoryFiles(
+        artifactAbsolutePath,
+        artifactRelativePath,
+        output,
+      );
+    }
+  }
+
+  return output.sort(compareStablePaths);
+}
+
+function digestCompletedHistory(relativePaths) {
+  const digest = createHash("sha256");
+
+  for (const relativePath of relativePaths) {
+    const pathBytes = Buffer.from(
+      relativePath,
+      "utf8",
+    );
+    const fileBytes = fs.readFileSync(
+      path.join(repositoryRoot, relativePath),
+    );
+    const pathLength = Buffer.alloc(8);
+    const fileLength = Buffer.alloc(8);
+
+    pathLength.writeBigUInt64BE(
+      BigInt(pathBytes.length),
+    );
+    fileLength.writeBigUInt64BE(
+      BigInt(fileBytes.length),
+    );
+
+    digest.update(pathLength);
+    digest.update(pathBytes);
+    digest.update(fileLength);
+    digest.update(fileBytes);
+  }
+
+  return digest.digest("hex");
 }
 
 function beforeMarker(text, marker, label) {
@@ -528,75 +642,18 @@ test("product evolution keeps the next experiment separate and unimplemented", (
 });
 
 test("completed TASK-0001 through TASK-0085 evidence remains unchanged", () => {
-  const baselineCheck = spawnSync(
-    "git",
-    [
-      "cat-file",
-      "-e",
-      `${completedHistoryBaseline}^{commit}`,
-    ],
-    {
-      cwd: repositoryRoot,
-      encoding: "utf8",
-      shell: false,
-    },
+  const protectedPaths = collectCompletedHistoryPaths();
+
+  assert.equal(
+    protectedPaths.length,
+    completedHistoryFileCount,
+    `Completed-history file inventory differs from baseline ${completedHistoryBaseline}`,
   );
 
   assert.equal(
-    baselineCheck.status,
-    0,
-    `Missing completed-history baseline: ${baselineCheck.stderr}`,
-  );
-
-  const changedPaths = new Set([
-    ...gitLines(
-      [
-        "diff",
-        "--name-only",
-        completedHistoryBaseline,
-        "--",
-        ".forge/tasks",
-        ".forge/artifacts",
-      ],
-      "completed-history diff",
-    ),
-    ...gitLines(
-      [
-        "ls-files",
-        "--others",
-        "--exclude-standard",
-        "--",
-        ".forge/tasks",
-        ".forge/artifacts",
-      ],
-      "completed-history untracked inventory",
-    ),
-  ]);
-
-  const protectedHistoryChanges = [...changedPaths]
-    .filter((relativePath) => {
-      const match = relativePath.match(
-        /^\.forge\/(?:tasks\/TASK-(\d{4})\.yaml|artifacts\/TASK-(\d{4})(?:\/|$))/,
-      );
-
-      if (!match) {
-        return false;
-      }
-
-      const taskNumber = Number(match[1] ?? match[2]);
-
-      return (
-        Number.isInteger(taskNumber)
-        && taskNumber >= 1
-        && taskNumber <= 85
-      );
-    })
-    .sort();
-
-  assert.deepEqual(
-    protectedHistoryChanges,
-    [],
-    "Completed TASK-0001 through TASK-0085 evidence changed",
+    digestCompletedHistory(protectedPaths),
+    completedHistoryDigest,
+    `Completed TASK-0001 through TASK-0085 evidence differs from baseline ${completedHistoryBaseline}`,
   );
 });
 
