@@ -127,6 +127,19 @@ test('completed findings retain historical closure evidence', () => {
     assert.match(row.correctiveAction, /Closed by TASK-0082/);
     assert.match(row.releaseGate, /Closed/);
   }
+
+  const privateReporting = findingRow(readiness, 'P1-13');
+
+  assert.equal(privateReporting.dependency, 'TASK-0085');
+  assert.match(
+    privateReporting.correctiveAction,
+    /Closed by TASK-0085/,
+  );
+  assert.match(
+    privateReporting.correctiveAction,
+    /enabled=true/,
+  );
+  assert.match(privateReporting.releaseGate, /Closed/);
 });
 
 test('roadmap identifiers remain non-colliding through 1.0', () => {
@@ -267,7 +280,15 @@ test('pre-mutation documentation and package state remain truthful', () => {
 
   assert.match(
     security,
-    /private vulnerability reporting has not yet been verified/,
+    /GitHub private vulnerability reporting is enabled/,
+  );
+  assert.match(
+    security,
+    /ruldenhq\/rulden\/security\/advisories\/new/,
+  );
+  assert.doesNotMatch(
+    security,
+    /has not yet been verified/,
   );
   assert.match(
     strategy,

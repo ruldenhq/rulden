@@ -10,9 +10,9 @@ Until a public release exists, security fixes are applied to the current develop
 
 Do not disclose suspected vulnerabilities in a public GitHub issue, discussion, pull request, or social-media post.
 
-Repository-level GitHub private vulnerability reporting has not yet been verified as part of the public repository configuration.
+GitHub private vulnerability reporting is enabled and has been verified through authenticated and unauthenticated repository API read-backs.
 
-Until a verified private reporting channel is published, do not send vulnerability details through public issues, discussions, pull requests, or other public channels. A later repository-configuration task must enable and document the supported private reporting route before public vulnerability intake begins.
+Report suspected vulnerabilities through the [private vulnerability reporting form](https://github.com/ruldenhq/rulden/security/advisories/new). Do not disclose vulnerability details through public issues, discussions, pull requests, or other public channels.
 
 Include:
 
