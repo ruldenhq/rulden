@@ -10,6 +10,13 @@
 
 # Public Launch Readiness
 
+## Current-state notice
+
+This document preserves a historical pre-public readiness audit.
+
+TASK-0085 has since made `ruldenhq/rulden` public and established the
+repository governance recorded in `docs/RELEASE_READINESS_1_0.md`.
+
 Status: **NOT READY FOR PUBLIC LAUNCH**
 Audit date: 2026-07-21
 Task: TASK-0064

@@ -1,0 +1,129 @@
+schema_version: 1
+
+id: TASK-0085
+title: "Reconcile and execute public repository governance"
+status: ready_for_pr
+workflow: .forge/workflows/feature.yaml
+
+goal: "Restore the dependency-ordered Rulden 1.0 roadmap and, only after a separate explicit operator approval, transition the canonical GitHub repository to a publicly accessible and verifiably governed state."
+
+in_scope:
+  - Record the authenticated and unauthenticated GitHub governance baseline established after TASK-0084.
+  - Reconcile the roadmap collision caused by TASK-0084 implementing the CLI help contract instead of the previously reserved repository-governance scope.
+  - Assign TASK-0085 to public repository governance and shift the subsequent unreleased roadmap tasks by one identifier without changing completed task history.
+  - Reassign open actionable findings to the corrected dependency-ordered task identifiers.
+  - Preserve completed findings as historical evidence rather than treating every completed-task reference as stale ownership.
+  - Define the canonical repository description and verified homepage before changing remote metadata.
+  - Create a deterministic public-governance runbook with preconditions, mutation order, read-back checks, failure handling, and recovery guidance.
+  - Define an atomic visibility-transition sequence that minimizes the interval between public visibility and security hardening.
+  - Require a separate explicit operator approval before any repository visibility or GitHub security-setting mutation.
+  - After explicit approval, update the repository description and homepage and transition ruldenhq/rulden from private to public.
+  - Verify public visibility through both authenticated metadata and an unauthenticated repository request.
+  - After public visibility, enable and read back GitHub private vulnerability reporting when the repository API supports it.
+  - Configure either a repository ruleset or branch protection for main according to the capabilities available after public visibility.
+  - Require pull-request delivery and the current Rulden contract and full-history secret-scan checks before protected main changes.
+  - Prevent force pushes and branch deletion on protected main where the available GitHub governance surface supports those controls.
+  - Restrict repository GitHub Actions policy to the minimum practical reviewed action set.
+  - Enable repository-level SHA-pinning enforcement when supported and independently verify that source workflows remain SHA-pinned.
+  - Add and configure a dedicated release environment for the npm publication workflow without publishing a package.
+  - Add the release environment reference to the existing npm publication workflow without changing the reviewed beta version or executing the workflow.
+  - Update SECURITY.md only after a supported private vulnerability reporting path has been enabled and verified.
+  - Update the authoritative release-readiness record and related publication strategy documents with exact post-mutation evidence and unresolved limitations.
+  - Add deterministic repository tests for the local governance contract, roadmap numbering, workflow environment reference, and source-level action pinning.
+  - Run focused tests, canonical verification, contract validation, diff checks, and the complete lifecycle artifact chain.
+  - Ensure evidence and diagnostics contain no access tokens, authorization headers, secret values, or unredacted credential material.
+
+out_of_scope:
+  - Performing any repository visibility or GitHub security-setting mutation before separate explicit operator approval.
+  - Publishing an npm package or executing the npm publication workflow.
+  - Restoring npm authentication, changing npm account settings, configuring npm trusted publishing, or modifying npm 2FA and recovery settings.
+  - Creating or modifying Git tags, GitHub Releases, release assets, or npm dist-tags.
+  - Changing the package version, package name, package author, license, repository URL, homepage field, or publishConfig.
+  - Resolving the public package-author attribution decision required before the first real npm publication.
+  - Modifying GitHub organization membership, organization ownership, billing plan, subscription, or payment settings.
+  - Requesting additional GitHub token scopes unless separately approved by the operator.
+  - Rewriting Git history, force-pushing, rebasing shared history, deleting branches, or deleting repository content.
+  - Changing the canonical repository owner or repository name.
+  - Adding Dependabot, Renovate, or unrelated dependency-update automation.
+  - Refactoring CLI runtime behavior or changing the TASK-0084 help and exit-code contract.
+  - Modifying completed task contracts or completed task artifacts.
+  - Treating terminal-rendering word joins as source defects without file-level evidence.
+
+allowed_files:
+  - .forge/tasks/TASK-0085.yaml
+  - docs/TASKS.md
+  - .forge/artifacts/TASK-0085/plan-001.md
+  - .forge/artifacts/TASK-0085/build-report-001.md
+  - .forge/artifacts/TASK-0085/test-report-001.md
+  - .forge/artifacts/TASK-0085/review-report-001.md
+  - README.md
+  - SECURITY.md
+  - docs/DECISIONS.md
+  - docs/RELEASE_READINESS_1_0.md
+  - docs/REPOSITORY_PUBLICATION_STRATEGY.md
+  - docs/PUBLIC_LAUNCH_READINESS.md
+  - docs/PUBLIC_RELEASE_CHECKLIST.md
+  - docs/NPM_TRUSTED_PUBLISHING_BOOTSTRAP.md
+  - docs/GITHUB_PUBLIC_GOVERNANCE_RUNBOOK.md
+  - .github/workflows/npm-publish.yml
+  - tools/forge-validator/test/public-governance-contract.test.mjs
+
+protected_files:
+  - package.json
+  - pnpm-lock.yaml
+  - tools/forge-validator/package.json
+  - .github/workflows/forge-contracts.yml
+  - .github/workflows/pages.yml
+  - .github/workflows/security-history-scan.yml
+  - .forge/workflows/feature.yaml
+  - .forge/roles/planner.md
+  - .forge/roles/builder.md
+  - .forge/roles/tester.md
+  - .forge/roles/reviewer.md
+  - tools/forge-validator/src
+  - completed TASK-0001..TASK-0084 contracts and artifacts
+
+acceptance_criteria:
+  - id: AC-01
+    description: The task records the authenticated and unauthenticated GitHub baseline, including private visibility, stale repository metadata, unavailable private-repository rulesets and branch protection, unrestricted Actions policy, one github-pages environment, and unavailable private vulnerability reporting.
+  - id: AC-02
+    description: The release-readiness roadmap assigns TASK-0085 to public repository governance and shifts the previously planned npm publisher, beta publication, onboarding, platform matrix, consumer, stabilization, rehearsal, and 1.0 release tasks to non-colliding identifiers.
+  - id: AC-03
+    description: Open finding dependencies are updated to the corrected roadmap, while already closed findings retain completed-task references as historical closure evidence.
+  - id: AC-04
+    description: A repository-owned governance runbook defines exact preconditions, approved mutation order, read-back evidence, failure handling, rollback limitations, and explicit operator confirmation boundaries.
+  - id: AC-05
+    description: No external repository mutation occurs until the operator separately approves repository visibility and security-setting changes.
+  - id: AC-06
+    description: The canonical repository description identifies Rulden as a contract-driven CLI and workflow for evidence-based AI-assisted software delivery.
+  - id: AC-07
+    description: The canonical repository homepage is set only to a verified Rulden-owned destination and is read back from GitHub after mutation.
+  - id: AC-08
+    description: After explicit approval, GitHub reports ruldenhq/rulden as public and an unauthenticated repository API request returns HTTP 200.
+  - id: AC-09
+    description: Private vulnerability reporting is enabled and read back after public visibility when the supported GitHub endpoint becomes available.
+  - id: AC-10
+    description: SECURITY.md names only a verified private vulnerability reporting route and does not claim support before remote read-back succeeds.
+  - id: AC-11
+    description: Main is protected by a ruleset or branch-protection contract that requires pull-request delivery and the current Rulden contract and full-history secret-scan checks.
+  - id: AC-12
+    description: Protected main rejects force pushes and branch deletion wherever the available GitHub governance controls support those restrictions.
+  - id: AC-13
+    description: Repository Actions policy is restricted to the minimum practical reviewed action surface, or an exact platform or permission limitation is documented with evidence.
+  - id: AC-14
+    description: Repository SHA-pinning enforcement is enabled when supported, and every external action reference in repository workflows remains pinned to an immutable commit SHA.
+  - id: AC-15
+    description: A dedicated release environment exists and the npm publication workflow references it without executing a publication.
+  - id: AC-16
+    description: No npm authentication, trusted-publisher, package publication, tag, Release, branch deletion, history rewrite, or organization billing mutation occurs.
+  - id: AC-17
+    description: Remote read-back evidence is captured after every approved GitHub mutation and does not expose credentials or token material.
+  - id: AC-18
+    description: README, SECURITY.md, strategy documents, and the authoritative release-readiness record describe the actual post-task state without contradictory private or public visibility claims.
+  - id: AC-19
+    description: Deterministic tests verify corrected roadmap numbering, the release environment workflow contract, and immutable action pinning without performing live GitHub mutation.
+  - id: AC-20
+    description: Focused tests, full canonical verification, contract validation, diff checks, remote governance read-back, and the complete lifecycle artifact chain pass.
+
+required_checks:
+  - verify

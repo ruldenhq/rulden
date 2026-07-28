@@ -231,3 +231,35 @@ distribution, consumer, documentation, or public-beta gates.
   mutation, or history rewrite.
 - Canonical runbook:
   `docs/REPOSITORY_PUBLICATION_STRATEGY.md`.
+
+### TASK-0085 roadmap and public-governance boundary
+
+- Decision: TASK-0085 owns the previously skipped public repository
+  governance stage because TASK-0084 was completed as the public CLI help and
+  beta exit-code baseline.
+- Decision: unreleased roadmap identifiers are shifted through TASK-0093
+  without rewriting completed task history.
+- Decision: the canonical repository description is
+  `Contract-driven CLI and workflow for evidence-based AI-assisted software delivery.`
+- Decision: the homepage remains unset until control and public reachability
+  of a Rulden-owned destination are independently verified.
+- Decision: local preparation does not authorize remote GitHub mutation.
+- Decision: visibility and security-setting changes require separate explicit
+  operator approval naming the intended mutation categories.
+- Decision: public visibility must be followed by verified private
+  vulnerability reporting, main governance, Actions restrictions,
+  SHA-pinning read-back, and an `npm-release` environment.
+- Decision: no automatic visibility rollback, npm publication, tag, Release,
+  force push, history rewrite, branch deletion, billing change, or token-scope
+  expansion is authorized by this decision.
+
+### TASK-0085 applied remote governance result
+
+- `ruldenhq/rulden` is the public canonical repository.
+- Private vulnerability reporting is the verified security intake.
+- Ruleset `19858669` governs the default branch.
+- Actions are restricted to the reviewed SHA-pinned surface.
+- `npm-release` is the dedicated publication environment.
+- The homepage remains unset until a Rulden-owned destination is verified.
+- TASK-0085 performed no npm publication, tag, Release, branch deletion,
+  history rewrite, or organization billing mutation.

@@ -1,5 +1,13 @@
 # npm trusted-publishing bootstrap for Rulden
 
+## Current repository-state notice
+
+The canonical repository is now public and the `npm-release` environment
+exists.
+
+npm authentication, trusted-publisher configuration, registry publication,
+dist-tags, and provenance read-back remain unverified.
+
 ## Purpose
 
 This document defines the security and release boundary for the first npm
