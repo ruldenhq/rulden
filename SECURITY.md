@@ -4,7 +4,10 @@
 
 Rulden is currently preparing the `0.7.0-beta.1` prerelease candidate.
 
-Until a public release exists, security fixes are applied to the current development branch and the latest maintained beta candidate. Historical Forge releases are preserved as evidence and are not promised ongoing security support.
+The npm package is not published. Security fixes are applied to the current
+development branch and the latest maintained beta candidate. Historical Forge
+releases are preserved as evidence and are not promised ongoing security
+support.
 
 ## Reporting a vulnerability
 
@@ -44,7 +47,7 @@ Security-relevant areas include:
 - dependency and supply-chain behavior;
 - secret scanning and accidental credential exposure.
 
-Product requests, general bugs without security impact, and unsupported environment questions belong in the normal issue process after the public repository is available.
+Product requests, general bugs without security impact, and unsupported environment questions belong in the normal public issue process.
 
 ## Safe-harbor expectations
 

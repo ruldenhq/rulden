@@ -2,7 +2,11 @@
 
 For a visual walkthrough of the lifecycle, see [GitHub Pages Visual Demo](GITHUB_PAGES_DEMO.md).
 
-This demo shows how Rulden guides a small AI-assisted development task through a safe, reviewable workflow.
+This demo visualizes Rulden's strict eight-stage maximum-traceability research workflow.
+
+It is a reference implementation, not the planned default user experience for ordinary teams.
+
+The walkthrough follows a small AI-assisted development task through a safe, reviewable workflow.
 
 The example is intentionally small:
 
@@ -56,7 +60,7 @@ Without Rulden, the workflow might look like this:
 
 1. Ask an AI assistant to edit the README.
 2. Paste a large change.
-3. Ruldent the exact scope.
+3. Lose track of the exact scope.
 4. Skip a formal review.
 5. Merge because the text "looks fine."
 

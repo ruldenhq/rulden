@@ -2,21 +2,27 @@
 
 ## Status
 
-TASK-0069 corrects the local public beta candidate to
-`@ruldenhq/cli@0.7.0-beta.1` and the future repository identity to
-`ruldenhq/rulden`.
+Rulden is currently a public-source research beta and reference
+implementation.
 
-TASK-0069 does not transfer or expose the repository, publish the package,
-mutate the npm organization, register the trusted publisher, create a Git tag
-or GitHub Release, or change repository visibility.
+Current verified state:
 
-Repository transfer and public-readiness are deferred to a separate future
-task. Trusted-publisher configuration and the first npm publication are
-deferred to another separate future task.
+- canonical repository: public at `ruldenhq/rulden`;
+- package candidate: `@ruldenhq/cli@0.7.0-beta.1`;
+- npm distribution: not published;
+- current executable path: source checkout;
+- dedicated GitHub release environment: `npm-release`;
+- trusted-publisher configuration: unverified;
+- npm provenance: unverified.
 
-Historical v0.6.0 and v0.6.1 GitHub Release evidence remains immutable under
-the former Forge identity. Those releases do not define the current public
-Rulden package contract.
+The original TASK-0069 distribution decision is preserved by this document,
+but its repository-transfer deferral has been superseded by TASK-0085.
+
+No npm publication, new Git tag, GitHub Release, trusted-publisher mutation,
+or provenance claim is authorized by this document.
+
+Registry installation instructions below apply only after a separately
+approved publication succeeds and the exact package is independently verified.
 
 ## Public package identity
 
