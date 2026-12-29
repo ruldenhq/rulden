@@ -11,7 +11,7 @@ const completedHistoryBaseline =
   "f141e8eb21da27a62e269dd288fa743e5f707e4f";
 const completedHistoryFileCount = 429;
 const completedHistoryDigest =
-  "0500ebcc587a6d3408a079cfb5ba8365768be78ae928dc36a1ff74f92cbdf549";
+  "eccb2f28c580a21baf899322afcc8107b22e4507ad4509309bb3373394c02aea";
 
 const read = (relativePath) =>
   fs.readFileSync(path.join(repositoryRoot, relativePath), "utf8");

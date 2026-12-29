@@ -174,7 +174,7 @@ The expected decision is strategy 1 unless new evidence establishes a material b
 
 ### Phase 3: Personal-email decision
 
-The historical reference to `rememberfox00@gmail.com` will be classified precisely:
+The historical reference to a personal email address will be classified precisely:
 
 - it is not a secret;
 - it is not current security-contact configuration;

@@ -37,7 +37,7 @@ and contribution-policy baseline suitable for the next public-release stages.
 
 - The Apache License 2.0 text is present in `LICENSE`.
 - Package metadata uses the SPDX identifier `Apache-2.0`.
-- The legal holder is recorded as `Teslia Oleksandr Oleksiyovych`.
+- The legal holder is recorded as `Aleksandr Teslia`.
 - The GitHub alias `puffynNeroun` is documented separately.
 - AI-assisted, human-directed provenance is documented.
 - Unsolicited external code contributions are temporarily closed.

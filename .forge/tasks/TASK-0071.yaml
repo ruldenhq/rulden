@@ -13,7 +13,7 @@ in_scope:
   - Re-establish valid npm authentication through an operator-controlled process and verify ownership or administrative control of the @ruldenhq scope.
   - Determine the authoritative registry state of @ruldenhq/cli without publishing, reserving, deprecating, or changing package access.
   - Audit reachable Git history for secrets, commit author emails, personal data, private URLs, inappropriate artifacts, large files, archives, generated files, licensing risks, and publication-sensitive historical content.
-  - Classify the rememberfox00@gmail.com reference in TASK-0070 review evidence and make an explicit preserve, redact-current-tree, or controlled-history-sanitation decision.
+  - Classify the personal email reference in TASK-0070 review evidence and make an explicit preserve, redact-current-tree, or controlled-history-sanitation decision.
   - Decide between preserving the complete existing history, performing controlled history sanitation, or creating a clean public snapshot repository.
   - Prefer preservation of the existing repository history unless concrete publication blockers justify sanitation or a clean snapshot.
   - Define the canonical repository publication sequence, including pre-transfer checks, transfer prerequisites, visibility prerequisites, post-transfer verification, and rollback or recovery guidance.

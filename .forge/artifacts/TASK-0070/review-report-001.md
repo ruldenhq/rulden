@@ -34,7 +34,7 @@ No blocking findings remain.
 
 ### Security review
 
-- `SECURITY.md` no longer contains the unverified `rememberfox00@gmail.com` address.
+- `SECURITY.md` no longer contains the unverified personal email address.
 - The policy does not claim GitHub private vulnerability reporting is enabled.
 - The policy explicitly states that a verified private reporting route must be enabled and documented before public vulnerability intake begins.
 - No credentials, secret values, or publication credentials were introduced.
