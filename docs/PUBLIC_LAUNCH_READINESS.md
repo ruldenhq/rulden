@@ -226,7 +226,7 @@ public repository preparation remain blocking.
 
 ## TASK-0067 licensing gate update
 
-The ownership and licensing implementation adopts Apache-2.0, records Teslia Oleksandr Oleksiyovych as the current personal copyright holder, and temporarily closes unsolicited external code contributions. The gate is implementation-complete but remains pending independent Tester and Reviewer acceptance and merge.
+The ownership and licensing implementation adopts Apache-2.0, records Aleksandr Teslia as the current personal copyright holder, and temporarily closes unsolicited external code contributions. The gate is implementation-complete but remains pending independent Tester and Reviewer acceptance and merge.
 
 ## TASK-0068 package and publication gate update
 

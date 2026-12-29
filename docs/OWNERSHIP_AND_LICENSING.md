@@ -15,7 +15,7 @@ exists.
 
 ## Confirmed ownership context
 
-Teslia Oleksandr Oleksiyovych confirmed that Project Forge / Rulden is an
+Aleksandr Teslia confirmed that Project Forge / Rulden is an
 independent personal project created for portfolio use, audience growth,
 audience use, and possible future monetization. No employer, client,
 university, contractor, collaborator, or other organization is known to hold
@@ -28,7 +28,7 @@ proof that every expression is unique.
 
 Copyright holder:
 
-`Teslia Oleksandr Oleksiyovych` (`puffynNeroun` on GitHub)
+`Aleksandr Teslia` (`puffynNeroun` on GitHub)
 
 ## Repository evidence
 
