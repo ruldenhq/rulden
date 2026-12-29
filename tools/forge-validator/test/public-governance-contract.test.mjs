@@ -307,7 +307,7 @@ test('pre-mutation documentation and package state remain truthful', () => {
   assert.equal(packageMetadata.version, '0.7.0-beta.1');
   assert.equal(
     packageMetadata.author,
-    'Teslia Oleksandr Oleksiyovych',
+    'Aleksandr Teslia',
   );
 });
 

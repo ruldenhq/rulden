@@ -556,7 +556,7 @@ enabled and tested.
 
 Confirmed package metadata currently contains:
 
-- package author: `Teslia Oleksandr Oleksiyovych`;
+- package author: `Aleksandr Teslia`;
 - license: Apache-2.0;
 - repository history authors: GitHub noreply identity;
 - observed commit-email domain: `users.noreply.github.com`.

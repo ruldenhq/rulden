@@ -29,7 +29,7 @@
     "rulden": "./src/cli.mjs"
   },
   "license": "Apache-2.0",
-  "author": "Teslia Oleksandr Oleksiyovych",
+  "author": "Aleksandr Teslia",
   "description": "Local-first, evidence-gated workflow for governing AI-assisted software delivery.",
   "repository": {
     "type": "git",
