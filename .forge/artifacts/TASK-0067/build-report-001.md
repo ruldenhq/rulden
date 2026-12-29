@@ -38,7 +38,7 @@ visibility changes, or other external mutations.
 ## Implemented decisions
 
 - Adopted license: Apache-2.0.
-- Copyright holder: Teslia Oleksandr Oleksiyovych.
+- Copyright holder: Aleksandr Teslia.
 - GitHub attribution alias: `puffynNeroun`.
 - Production dependency: `yaml@2.9.0`, ISC, separately installed and not bundled.
 - Root NOTICE: omitted because no required incorporated notice was identified.
